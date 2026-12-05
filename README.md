@@ -54,6 +54,7 @@ Drop the last stage to see the raw OCSF Detection Finding. More paths: [`docs/QU
 | Need | Read |
 |---|---|
 | Understand the demo | [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) |
+| Evaluate on your logs | [`docs/ADOPTION_PILOT.md`](docs/ADOPTION_PILOT.md) |
 | Pick a skill | [`docs/SKILL_INDEX.md`](docs/SKILL_INDEX.md) |
 | Wire an agent (MCP) | [`docs/AGENT_QUICKSTART.md`](docs/AGENT_QUICKSTART.md) |
 | Ship a SOC workflow | [`docs/HARNESS.md`](docs/HARNESS.md) |

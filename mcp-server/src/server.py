@@ -227,21 +227,46 @@ def _result_response(request_id: Any, result: Any) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": request_id, "result": result}
 
 
+# Bound framing before allocating a client-declared payload. These caps apply
+# to stdio; SSE has its own HTTP body limit.
+MAX_HEADER_BYTES = 8192
+MAX_MESSAGE_BYTES = 1024 * 1024
+
+
 def _read_message(stream: BinaryIO) -> dict[str, Any] | None:
     headers: dict[str, str] = {}
+    header_bytes = 0
     while True:
-        line = stream.readline()
+        line = stream.readline(MAX_HEADER_BYTES - header_bytes + 1)
         if not line:
+            if header_bytes:
+                raise ValueError("truncated message headers")
             return None
+        header_bytes += len(line)
+        if header_bytes > MAX_HEADER_BYTES:
+            raise ValueError("message headers exceed 8192 bytes")
         if line in (b"\r\n", b"\n"):
             break
-        name, value = line.decode("utf-8").split(":", 1)
-        headers[name.strip().lower()] = value.strip()
+        if b":" not in line:
+            raise ValueError("invalid message header")
+        name, value = line.decode("ascii").split(":", 1)
+        name = name.strip().lower()
+        if name in headers:
+            raise ValueError("duplicate message header")
+        headers[name] = value.strip()
 
-    length = int(headers.get("content-length", "0"))
-    if length <= 0:
-        return None
-    payload = stream.read(length)
+    raw_length = headers.get("content-length", "")
+    if not raw_length.isascii() or not raw_length.isdigit() or len(raw_length) > 10:
+        raise ValueError("invalid Content-Length")
+    length = int(raw_length)
+    if not 0 < length <= MAX_MESSAGE_BYTES:
+        raise ValueError("message body must be between 1 and 1048576 bytes")
+    payload = bytearray()
+    while len(payload) < length:
+        chunk = stream.read(length - len(payload))
+        if not chunk:
+            raise ValueError("truncated message body")
+        payload.extend(chunk)
     decoded = json.loads(payload.decode("utf-8"))
     if not isinstance(decoded, dict):
         raise ValueError("JSON-RPC message payload must be an object")
@@ -793,7 +818,13 @@ def serve() -> int:
         sys.stderr.flush()
         return 2
     while True:
-        message = _read_message(sys.stdin.buffer)
+        try:
+            message = _read_message(sys.stdin.buffer)
+        except (ValueError, UnicodeError, RecursionError):
+            # Frame boundaries are no longer trusted. End this connection;
+            # do not parse trailing attacker-controlled bytes as another call.
+            sys.stderr.write("[mcp] invalid or oversized input frame; closing stdio\n")
+            return 2
         if message is None:
             return 0
         response = _handle_request(message)
