@@ -35,7 +35,9 @@ Branch protection requires `lint`, `skill-contract`, `safe-skill-bar`,
 - `validate-iac`
   - cfn-lint, `terraform validate`, tflint, Bicep build, and shellcheck
 - `agent-bom`
-  - advisory artifact and SARIF generation
+  - advisory artifact and SARIF generation; scanner failures remain visible in step outcomes
+  - uploads IaC SARIF only after a successful scanner exit and publication-envelope validation; missing, malformed, or explicitly unsuccessful reports are retained as raw artifacts where available, never replaced with empty findings
+  - unavailable scans produce a warning and job summary; previously uploaded code-scanning results may be stale
 - `release-assets`
   - rebuilds and attaches the signed CycloneDX SBOM set to published GitHub Releases
 - `Auto Merge`
