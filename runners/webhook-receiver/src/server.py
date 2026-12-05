@@ -12,6 +12,7 @@ the specific reason goes to the audit record only. Bodies above
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
@@ -40,6 +41,7 @@ for _path in (CURRENT_DIR, MCP_SRC):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
+from admission import Admission  # noqa: E402
 from arg_policy import is_wrapper_only_env  # noqa: E402  pylint: disable=wrong-import-position
 from auth import (  # noqa: E402  pylint: disable=wrong-import-position
     ReplayCache,
@@ -78,6 +80,7 @@ hmac_secrets()
 timestamp_tolerance_seconds()
 MAX_BODY_BYTES = _max_body_bytes()
 REPLAY_CACHE = ReplayCache()
+ADMISSION = Admission(os.environ)
 
 
 class _PayloadTooLarge(Exception):
@@ -90,9 +93,9 @@ async def _read_body(request: Request) -> bytes:
         raise _PayloadTooLarge
     body = bytearray()
     async for chunk in request.stream():
-        body.extend(chunk)
-        if len(body) > MAX_BODY_BYTES:
+        if len(body) + len(chunk) > MAX_BODY_BYTES:
             raise _PayloadTooLarge
+        body.extend(chunk)
     return bytes(body)
 
 
@@ -192,6 +195,16 @@ async def webhook(skill_name: str, request: Request) -> Response:
         "result": "pending",
     }
 
+    retry_after = ADMISSION.acquire()
+    if retry_after:
+        audit_event["result"] = "error"
+        audit_event["error_type"] = "ingress_overloaded"
+        audit_event["duration_ms"] = int((time.monotonic() - started) * 1000)
+        _emit_audit(audit_event)
+        raise HTTPException(
+            status_code=429, detail="ingress_overloaded", headers={"Retry-After": str(retry_after)}
+        )
+    worker_task: asyncio.Task[Any] | None = None
     try:
         try:
             body = await _read_body(request)
@@ -226,25 +239,29 @@ async def webhook(skill_name: str, request: Request) -> Response:
         # 3) Skill execution — feed the raw body to stdin, capture OCSF JSONL.
         skill = resolution.skill
         assert skill is not None and skill.entrypoint is not None
-        completed = subprocess.run(
-            [sys.executable, str(skill.entrypoint)],
-            input=body,
-            capture_output=True,
-            cwd=REPO_ROOT,
-            env={
-                **{
-                    k: v
-                    for k, v in os.environ.items()
-                    if k.startswith("CLOUD_SECURITY_") and not is_wrapper_only_env(k)
+        worker_task = asyncio.create_task(
+            asyncio.to_thread(
+                subprocess.run,
+                [sys.executable, str(skill.entrypoint)],
+                input=body,
+                capture_output=True,
+                cwd=REPO_ROOT,
+                env={
+                    **{
+                        k: v
+                        for k, v in os.environ.items()
+                        if k.startswith("CLOUD_SECURITY_") and not is_wrapper_only_env(k)
+                    },
+                    "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                    "PYTHONPATH": os.environ.get("PYTHONPATH", ""),
+                    "PYTHONUNBUFFERED": "1",
+                    "SKILL_CORRELATION_ID": correlation_id,
                 },
-                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
-                "PYTHONPATH": os.environ.get("PYTHONPATH", ""),
-                "PYTHONUNBUFFERED": "1",
-                "SKILL_CORRELATION_ID": correlation_id,
-            },
-            check=False,
-            timeout=120,
+                check=False,
+                timeout=120,
+            )
         )
+        completed = await asyncio.shield(worker_task)
         audit_event["skill_exit_code"] = completed.returncode
         audit_event["stdout_length"] = len(completed.stdout)
         if completed.returncode != 0:
@@ -263,7 +280,10 @@ async def webhook(skill_name: str, request: Request) -> Response:
             )
 
         # 4) Sink fan-out — best effort, surface per-target results.
-        sink_results = fan_out(completed.stdout, correlation_id)
+        worker_task = asyncio.create_task(
+            asyncio.to_thread(fan_out, completed.stdout, correlation_id)
+        )
+        sink_results = await asyncio.shield(worker_task)
         audit_event["sink_results"] = _sink_results_to_dict(sink_results)
         audit_event["result"] = "success"
         return Response(
@@ -279,6 +299,10 @@ async def webhook(skill_name: str, request: Request) -> Response:
             media_type="application/json",
             status_code=200,
         )
+    except asyncio.CancelledError:
+        audit_event["result"] = "cancelled"
+        audit_event["error_type"] = "request_cancelled"
+        raise
     except HTTPException:
         raise
     except subprocess.TimeoutExpired as exc:
@@ -292,5 +316,17 @@ async def webhook(skill_name: str, request: Request) -> Response:
         audit_event["error_message"] = str(exc)
         raise
     finally:
+        # A disconnected client must not free a slot while its subprocess or
+        # sink thread is still running. Shield preserves the task until done.
+        if worker_task is not None and not worker_task.done():
+
+            def release_when_done(task: asyncio.Task[Any]) -> None:
+                if not task.cancelled():
+                    task.exception()  # retrieve errors from disconnected work
+                ADMISSION.release()
+
+            worker_task.add_done_callback(release_when_done)
+        else:
+            ADMISSION.release()
         audit_event["duration_ms"] = int((time.monotonic() - started) * 1000)
         _emit_audit(audit_event)

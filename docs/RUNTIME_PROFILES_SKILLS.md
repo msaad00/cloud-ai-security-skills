@@ -205,3 +205,26 @@ The next tightening step is a repo-wide `runtime_profile` field in `SKILL.md`
 frontmatter so each skill can declare its own intended envelope directly.
 
 Until then, this document is the source of truth for runtime sizing guidance.
+
+## HTTP throttling and ingestion budgets
+
+Raw-HTTP clients using `skills/_shared/http.py` retain a bounded attempt count
+(default 8, controlled by `CLOUD_SECURITY_HTTP_MAX_ATTEMPTS`). Status retries
+also have a cumulative sleep budget of 120 seconds per request, configurable
+through `max_retry_sleep` on the client/transport factory. Each individual
+sleep is limited to 60 seconds. If a valid server `Retry-After` exceeds either
+remaining budget, the original response is returned to the caller without
+retrying early or sleeping beyond the budget. Callers must handle that
+throttle response as a deferred/failed operation, not a successful empty batch.
+
+Discarded retry responses are closed without reading their bodies into memory.
+The final response remains available to the caller. This may sacrifice reuse
+of that connection but avoids buffering an arbitrarily large error body merely
+to retry. These are sleep/allocation safeguards, not a total request deadline:
+network timeouts, connection retries and final response consumption still have
+their own budgets. This is not a process-wide or distributed requests-per-second
+limiter; operators must bound batch size and concurrency for provider quotas.
+AWS/GCP/Azure SDK retry policies remain separate.
+
+References: [HTTP Retry-After semantics](https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after)
+and [HTTPX transport retries](https://www.python-httpx.org/advanced/transports/).

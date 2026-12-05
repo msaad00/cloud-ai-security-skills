@@ -197,3 +197,64 @@ def test_retrying_client_passes_through_client_kwargs():
     assert resp.status_code == 200
     assert resp.request.url == httpx.URL("https://svc.test/api/v1/thing")
     assert resp.request.headers["Authorization"] == "SSWS token"
+
+
+@pytest.mark.parametrize("header", ["61", "999999999999999999999999999999999", "9" * 1000])
+def test_long_retry_after_returns_original_response_without_early_retry(header):
+    recorder = _Recorder([429, 200], headers_by_call={0: {"Retry-After": header}})
+    sleeps = []
+    with _build(recorder, sleeps=sleeps) as client:
+        response = client.get("https://svc.test/x")
+    assert response.status_code == 429
+    assert response.headers["Retry-After"] == header
+    assert response.text == "call-0"
+    assert recorder.calls == 1
+    assert sleeps == []
+
+
+def test_total_sleep_budget_returns_last_throttle_response():
+    recorder = _Recorder([429] * 10, headers_by_call={i: {"Retry-After": "50"} for i in range(10)})
+    sleeps = []
+    with _build(recorder, sleeps=sleeps, max_retry_sleep=100) as client:
+        response = client.get("https://svc.test/x")
+    assert response.status_code == 429
+    assert recorder.calls == 3
+    assert sleeps == [50, 50]
+
+
+def test_discarded_error_body_is_closed_without_reading():
+    class UnboundedErrorBody(httpx.SyncByteStream):
+        closed = False
+
+        def __iter__(self):
+            raise AssertionError("retry must not buffer the discarded body")
+
+        def close(self):
+            self.closed = True
+
+    body = UnboundedErrorBody()
+    calls = []
+
+    def respond(request):
+        calls.append(request)
+        return (
+            httpx.Response(503, stream=body) if len(calls) == 1 else httpx.Response(200, text="ok")
+        )
+
+    with _build(respond, sleeps=[]) as client:
+        assert client.get("https://svc.test/x").text == "ok"
+    assert body.closed
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("budget", [-1, float("inf"), float("nan")])
+def test_invalid_sleep_budget_rejected(budget):
+    with pytest.raises(ValueError, match="max_retry_sleep"):
+        _build(_Recorder([200]), sleeps=[], max_retry_sleep=budget)
+
+
+def test_zero_budget_returns_throttle_without_waiting():
+    recorder = _Recorder([429, 200])
+    with _build(recorder, sleeps=[], max_retry_sleep=0) as client:
+        assert client.get("https://svc.test/x").status_code == 429
+    assert recorder.calls == 1
