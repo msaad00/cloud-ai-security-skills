@@ -380,3 +380,100 @@ def test_skill_env_excludes_wrapper_secrets(monkeypatch):
     assert "CLOUD_SECURITY_AUDIT_HMAC_KEY" not in env
     assert "CLOUD_SECURITY_MCP_AUDIT_LOG" not in env
     assert env["CLOUD_SECURITY_HTTP_MAX_ATTEMPTS"] == "3"
+
+
+def test_admission_refill_and_inflight_are_independent(monkeypatch):
+    server = _load_server(monkeypatch)
+    now = [0.0]
+    gate = server.Admission(
+        {
+            "WEBHOOK_MAX_INFLIGHT": "1",
+            "WEBHOOK_REQUESTS_PER_SECOND": "1",
+            "WEBHOOK_REQUEST_BURST": "1",
+        },
+        clock=lambda: now[0],
+    )
+    assert gate.acquire() == 0
+    now[0] = 2
+    assert gate.acquire() == 1  # elapsed time does not free running work
+    gate.release()
+    assert gate.acquire() == 0
+    gate.release()
+    assert gate.acquire() == 1  # release does not replenish rate tokens
+    now[0] = 3
+    assert gate.acquire() == 0
+    gate.release()
+
+
+@pytest.mark.parametrize(
+    "name", ["WEBHOOK_MAX_INFLIGHT", "WEBHOOK_REQUESTS_PER_SECOND", "WEBHOOK_REQUEST_BURST"]
+)
+@pytest.mark.parametrize("value", ["0", "-1", "invalid"])
+def test_invalid_admission_configuration_fails_startup(monkeypatch, name, value):
+    monkeypatch.setenv(name, value)
+    with pytest.raises(ValueError):
+        _load_server(monkeypatch)
+
+
+def test_overload_does_not_consume_signed_replay_key(monkeypatch):
+    server = _hmac_server(monkeypatch, WEBHOOK_MAX_INFLIGHT="1")
+    body = b"{}"
+    headers = _signed("secret", body)
+    assert server.ADMISSION.acquire() == 0
+    client = TestClient(server.app)
+    rejected = client.post("/webhook/ingest-cloudtrail-ocsf", content=body, headers=headers)
+    assert rejected.status_code == 429
+    assert rejected.headers["retry-after"] == "1"
+    server.ADMISSION.release()
+    assert (
+        client.post("/webhook/ingest-cloudtrail-ocsf", content=body, headers=headers).status_code
+        == 200
+    )
+
+
+def test_slow_ingestion_keeps_health_responsive_and_slot_after_cancel(monkeypatch):
+    import asyncio
+    import threading
+
+    server = _hmac_server(monkeypatch, WEBHOOK_MAX_INFLIGHT="1")
+    started = threading.Event()
+    finish = threading.Event()
+
+    def slow_run(*args, **kwargs):
+        started.set()
+        assert finish.wait(5), "test did not release worker"
+        return _Done()
+
+    monkeypatch.setattr(server.subprocess, "run", slow_run)
+
+    async def scenario():
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=server.app), base_url="http://test"
+        ) as client:
+            pending = asyncio.create_task(
+                client.post(
+                    "/webhook/ingest-cloudtrail-ocsf",
+                    content=b"{}",
+                    headers=_signed("secret", b"{}"),
+                )
+            )
+            try:
+                assert await asyncio.to_thread(started.wait, 2)
+                health = await asyncio.wait_for(client.get("/healthz"), 1)
+                assert health.status_code == 200
+                assert (await client.post("/webhook/anything", content=b"{}")).status_code == 429
+                pending.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await pending
+                assert server.ADMISSION.acquire() == 1
+            finally:
+                finish.set()
+            for _ in range(100):
+                await asyncio.sleep(0.01)
+                if server.ADMISSION.acquire() == 0:
+                    server.ADMISSION.release()
+                    break
+            else:
+                pytest.fail("worker slot leaked after cancellation")
+
+    asyncio.run(scenario())

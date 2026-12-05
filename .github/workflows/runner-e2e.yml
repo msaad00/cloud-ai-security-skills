@@ -55,6 +55,9 @@ jobs:
       - name: Install Python deps
         run: uv sync --frozen --group dev --group webhook --group mcp-sse --group http-runtime
 
+      - name: Test webhook authentication and overload boundaries
+        run: uv run --frozen pytest runners/webhook-receiver/tests/ -q
+
       - name: Run runner end-to-end harness
         run: bash scripts/runner_e2e.sh
 

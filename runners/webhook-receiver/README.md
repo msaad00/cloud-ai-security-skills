@@ -214,3 +214,29 @@ docker run --rm -p 8080:8080 \
 The same controls in Kubernetes: see [`templates/helm/`](templates/helm/) — `securityContext.runAsNonRoot: true`, `readOnlyRootFilesystem: true`, `capabilities.drop: ["ALL"]`, `seccompProfile.type: RuntimeDefault`, `pids-limit` via the resource block, `emptyDir{medium: Memory}` for `/tmp`.
 
 For the MCP server itself (stdio, no listening socket), see [`../../mcp-server/Dockerfile`](../../mcp-server/Dockerfile) — same hardened posture, no `EXPOSE`.
+
+### Ingress overload controls
+
+Each receiver process defaults to four in-flight requests
+(`WEBHOOK_MAX_INFLIGHT=4`), a token refill rate of ten requests per second
+(`WEBHOOK_REQUESTS_PER_SECOND=10`), and a burst of twenty
+(`WEBHOOK_REQUEST_BURST=20`). All values must be positive integers. These
+are conservative admission defaults, not measured throughput guarantees.
+Admission happens before reading a body or consuming HMAC replay state.
+Overload returns `429 ingress_overloaded` with `Retry-After`; retry with
+backoff and jitter while the signed timestamp remains valid, or re-sign it.
+An admitted authentication failure still returns the uniform 401 response.
+
+There is no pending execution queue. Ingest and sink subprocess waits run
+off the event loop, keeping health checks responsive. An active worker keeps
+its slot after client cancellation until its thread finishes. No cancellation
+can undo an already executed sink write; retain your idempotency strategy.
+The body cap is checked before extending the application buffer.
+
+Limits are shared across all routes in one process, including unauthorized
+traffic, and reset on restart. Multiple workers/replicas each get their own
+budget. Configure a gateway for deployment-wide/per-tenant quotas, connection
+limits and slow-upload timeouts; these local controls do not replace it.
+Stdout capture still uses the existing subprocess behavior and needs container
+memory limits; this change does not claim bounded output or production load
+qualification.
