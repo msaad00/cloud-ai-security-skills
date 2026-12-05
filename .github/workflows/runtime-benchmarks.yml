@@ -3,6 +3,7 @@ name: Runtime Benchmarks
 on:
   pull_request:
     paths:
+      - ".github/workflows/runtime-benchmarks.yml"
       - "docs/benchmarks/runtime-profiles-2026-04-16.json"
       - "pyproject.toml"
       - "uv.lock"
@@ -25,7 +26,8 @@ concurrency:
 
 jobs:
   benchmark-regression:
-    runs-on: macos-14
+    # macOS 14 retired on 2026-11-02; retain a macOS scaling comparison.
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
