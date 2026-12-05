@@ -296,3 +296,18 @@ a bespoke JSON-RPC-over-HTTP) keeps the wrapper interoperable with the
 common MCP client libraries. The synchronous `/rpc` endpoint is an
 audited convenience for programmatic callers and tests; it does not
 replace the SSE pair.
+
+## Stdio input bounds
+
+The local stdio reader accepts at most 8 KiB of framing headers and 1 MiB of
+UTF-8 JSON body per message. The byte cap is checked before reading a declared
+body. Missing, duplicate, negative, zero, malformed or oversized lengths,
+truncated frames, and non-object JSON terminate that stdio connection with
+exit status 2 and a payload-free diagnostic. Reconnect with a valid bounded
+request; trailing bytes after a rejected frame are never dispatched.
+
+These are allocation limits, not a read deadline or a throughput guarantee.
+The stdio client owns the pipe and process lifecycle. Split larger ingestion
+jobs into bounded batches where the skill permits it, or use the documented
+CLI/runner path. SSE continues to use its separate `MCP_SSE_MAX_BODY_BYTES`
+setting; child-process resource/output limits remain independent.
