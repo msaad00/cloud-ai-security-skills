@@ -476,57 +476,44 @@ jobs:
           sync-args: skip
           tools: agent-bom
       - name: Scan code for AI components
-        run: agent-bom code skills/ -f json -o code-scan.json || true
+        continue-on-error: true
+        run: agent-bom code skills/ -f json -o code-scan.json
       - name: Audit skill definitions
-        run: agent-bom skills scan skills/ -f json -o skills-audit.json --verbose || true
+        continue-on-error: true
+        run: agent-bom skills scan skills/ -f json -o skills-audit.json --verbose
       - name: Scan filesystem for packages and CVEs
-        run: agent-bom fs skills/ -f json -o fs-scan.json || true
+        continue-on-error: true
+        run: agent-bom fs skills/ -f json -o fs-scan.json
       - name: Scan IaC (CloudFormation + Terraform)
+        continue-on-error: true
         run: |
           agent-bom iac \
             skills/remediation/iam-departures-aws/infra/cloudformation.yaml \
             skills/remediation/iam-departures-aws/infra/cross_account_stackset.yaml \
             skills/remediation/iam-departures-aws/infra/terraform/main.tf \
-            -f json -o iac-scan.json || true
+            -f json -o iac-scan.json
       - name: Scan IaC (SARIF for code scanning)
+        id: iac-sarif
+        continue-on-error: true
         run: |
           agent-bom iac \
             skills/remediation/iam-departures-aws/infra/cloudformation.yaml \
             skills/remediation/iam-departures-aws/infra/cross_account_stackset.yaml \
             skills/remediation/iam-departures-aws/infra/terraform/main.tf \
-            -f sarif -o iac-scan.sarif || true
-      - name: Normalise SARIF (handle agent-bom empty-result quirk)
-        if: always()
+            -f sarif -o iac-scan.sarif
+      - name: Validate scanner SARIF without replacing evidence
+        id: validate-sarif
+        if: ${{ !cancelled() && steps.iac-sarif.outcome == 'success' }}
+        continue-on-error: true
+        run: python3 scripts/validate_scan_sarif.py iac-scan.sarif
+      - name: Report unavailable code scanning evidence
+        if: ${{ !cancelled() && (steps.iac-sarif.outcome != 'success' || steps.validate-sarif.outcome != 'success') }}
         run: |
-          python3 - <<'PY'
-          import json, os
-          path = "iac-scan.sarif"
-          stub = {
-              "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
-              "version": "2.1.0",
-              "runs": [{
-                  "tool": {"driver": {"name": "agent-bom-iac", "version": "0.76.2", "informationUri": "https://github.com/msaad00/agent-bom"}},
-                  "results": []
-              }]
-          }
-          if not os.path.exists(path):
-              json.dump(stub, open(path, "w"))
-              print("wrote stub SARIF (file missing)")
-          else:
-              try:
-                  doc = json.load(open(path))
-              except Exception as e:
-                  json.dump(stub, open(path, "w"))
-                  print(f"wrote stub SARIF (json parse failed: {e})")
-              else:
-                  if not (isinstance(doc, dict) and "runs" in doc):
-                      json.dump(stub, open(path, "w"))
-                      print("wrote stub SARIF (not SARIF-shaped)")
-                  else:
-                      print(f"SARIF ok: {len(doc.get('runs', []))} runs")
-          PY
+          echo "::warning::IaC scan evidence unavailable; no SARIF uploaded. Previous code-scanning results may be stale."
+          echo "### IaC scan unavailable" >> "$GITHUB_STEP_SUMMARY"
+          echo "No SARIF uploaded. Inspect scan logs and raw artifacts; previous alerts may be stale." >> "$GITHUB_STEP_SUMMARY"
       - name: Upload IaC SARIF to GitHub code scanning
-        if: always()
+        if: ${{ !cancelled() && steps.validate-sarif.outcome == 'success' }}
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: iac-scan.sarif
