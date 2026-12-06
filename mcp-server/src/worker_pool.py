@@ -384,6 +384,7 @@ class WorkerPool:
             raise _WorkerCrashError(
                 f"worker for {worker.skill_name} not running (exit={process.returncode})"
             )
+        max_bytes = _max_bytes()
         request = {
             "jsonrpc": "2.0",
             "id": 1,
@@ -392,6 +393,7 @@ class WorkerPool:
                 "args": args,
                 "input": stdin_text,
                 "timeout_seconds": timeout,
+                "output_limit_bytes": max_bytes,
                 "context_env": {
                     key: value for key, value in env.items() if key.startswith("SKILL_")
                 },
@@ -402,7 +404,6 @@ class WorkerPool:
         except (BrokenPipeError, OSError) as exc:
             raise _WorkerCrashError(str(exc)) from exc
 
-        max_bytes = _max_bytes()
         # The parent deadline covers both blocked writes and reply reads.
         payload, overflow = _read_framed(process.stdout, max_bytes)
         if overflow:
@@ -437,6 +438,8 @@ class WorkerPool:
                 args=args,
             )
 
+        if result.get("output_overflow") is True:
+            raise _WorkerOverflowError()
         stdout = str(result.get("stdout", ""))
         stderr = str(result.get("stderr", ""))
         returncode = int(result.get("exit_code", 0))

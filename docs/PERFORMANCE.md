@@ -65,7 +65,7 @@ work, not import) is consistent.
 |---|---|---|
 | `CLOUD_SECURITY_MCP_WORKER_POOL` | unset (off) | Truthy values: `1`, `true`, `yes`, `on`. |
 | `CLOUD_SECURITY_MCP_WORKER_IDLE_SECONDS` | 300 | A worker idle longer than this is killed on the next dispatch and re-spawned cold next call. |
-| `CLOUD_SECURITY_MCP_WORKER_MAX_BYTES` | 10485760 (10 MB) | Single-call output cap, applied to worker and one-shot calls alike. A worker that exceeds it on stdout is killed; a one-shot child that exceeds it on stdout or stderr is killed. Either way the call returns exit 1 with a diagnostic. |
+| `CLOUD_SECURITY_MCP_WORKER_MAX_BYTES` | 10485760 (10 MB) | Single-call output cap. Warm workers share this UTF-8 byte budget across captured stdout and stderr; their serialized reply is also capped. One-shot children cap stdout and stderr separately. An overflowing child is killed. Either way the call returns exit 1 with a diagnostic. |
 
 ### What the pool does NOT change
 
@@ -93,7 +93,10 @@ values or environment digests are emitted to callers.
 Same-skill calls serialize within their timeout budget. The parent enforces the
 remaining deadline around pipe writes and reads; it kills a stalled worker and
 allows the next call to start fresh. Reply headers are capped at 8 KiB before
-allocation. Idle reaping skips workers with an active call.
+allocation. Warm-worker stdout and stderr share a capture budget enforced before
+retaining each write, including UTF-8 multibyte text. Overflow discards partial
+output and kills the worker even if the skill catches the write exception.
+Idle reaping skips workers with an active call.
 
 SSE and webhook rate/concurrency limits apply **per server process**, not across
 replicas. Keep aggregate admission within downstream quotas or add an
@@ -104,7 +107,8 @@ scheduling. See [runtime profiles](RUNTIME_PROFILES.md) for synthetic evidence.
 ### Failure modes
 
 - **Output overflow.** A single call producing more than
-  `CLOUD_SECURITY_MCP_WORKER_MAX_BYTES` of stdout kills the worker. The
+  `CLOUD_SECURITY_MCP_WORKER_MAX_BYTES` across captured stdout and stderr,
+  or in its serialized reply, kills the worker. The
   current call returns exit 1 with stderr explaining the cap; the next
   call re-spawns cold.
 - **Deadline.** Queue wait and execution are bounded. A stalled worker is killed and the wrapper returns a timeout error; the next call can recover.

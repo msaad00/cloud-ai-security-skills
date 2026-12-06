@@ -39,6 +39,38 @@ from collections.abc import Callable
 from typing import Any, BinaryIO
 
 
+class _OutputLimitExceeded(Exception):
+    pass
+
+
+class _CaptureBudget:
+    def __init__(self, limit: int):
+        self.remaining = limit
+        self.exceeded = False
+
+
+class _BoundedCapture(io.StringIO):
+    """Share a UTF-8 byte budget across stdout and stderr before retaining text."""
+
+    def __init__(self, budget: _CaptureBudget):
+        super().__init__()
+        self.budget = budget
+
+    def write(self, text: str) -> int:
+        # Count in bounded chunks: encoding a single huge write must not itself
+        # allocate another huge buffer. Overflow remains latched if caught by a skill.
+        if self.budget.exceeded:
+            raise _OutputLimitExceeded()
+        size = 0
+        for offset in range(0, len(text), 4096):
+            size += len(text[offset : offset + 4096].encode("utf-8"))
+            if size > self.budget.remaining:
+                self.budget.exceeded = True
+                raise _OutputLimitExceeded()
+        self.budget.remaining -= size
+        return super().write(text)
+
+
 def _read_framed(stream: BinaryIO) -> dict[str, Any] | None:
     headers: dict[str, str] = {}
     while True:
@@ -98,8 +130,12 @@ def _dispatch_one(main: Callable[[], Any], params: dict[str, Any]) -> dict[str, 
     saved_stdout = sys.stdout
     saved_stderr = sys.stderr
 
-    captured_stdout = io.StringIO()
-    captured_stderr = io.StringIO()
+    limit = params.get("output_limit_bytes", 10485760)
+    if type(limit) is not int or limit < 1024:
+        return {"stdout": "", "stderr": "invalid worker output limit", "exit_code": 1}
+    budget = _CaptureBudget(limit)
+    captured_stdout = _BoundedCapture(budget)
+    captured_stderr = _BoundedCapture(budget)
     exit_code = 0
 
     try:
@@ -129,6 +165,8 @@ def _dispatch_one(main: Callable[[], Any], params: dict[str, Any]) -> dict[str, 
         else:
             if isinstance(result, int):
                 exit_code = result
+    except _OutputLimitExceeded:
+        budget.exceeded = True
     finally:
         for key in list(os.environ):
             if key.startswith("SKILL_"):
@@ -139,6 +177,13 @@ def _dispatch_one(main: Callable[[], Any], params: dict[str, Any]) -> dict[str, 
         sys.stdout = saved_stdout
         sys.stderr = saved_stderr
 
+    if budget.exceeded:
+        return {
+            "stdout": "",
+            "stderr": "worker output limit exceeded",
+            "exit_code": 1,
+            "output_overflow": True,
+        }
     return {
         "stdout": captured_stdout.getvalue(),
         "stderr": captured_stderr.getvalue(),
