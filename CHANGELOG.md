@@ -29,6 +29,8 @@ upgrade note below before replaying stored access-key findings.
 
 ### Fixed
 
+- MCP initialization reports the repository release version instead of a stale
+  hard-coded wrapper version.
 - MCP macOS sandbox profiles use correctly escaped path strings and are passed
   inline, fixing execution in repositories with spaces/quotes and eliminating
   per-call temporary profile files. Linux sandbox mount ordering preserves
