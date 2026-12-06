@@ -13,7 +13,7 @@
 ## Threat framework
 
 - **MITRE ATT&CK T1059.004 Unix Shell** — https://attack.mitre.org/techniques/T1059/004/
-- **MITRE ATT&CK T1546 Boot or Logon Initialization Scripts** — https://attack.mitre.org/techniques/T1546/
+- **MITRE ATT&CK T1037 Boot or Logon Initialization Scripts** — https://attack.mitre.org/techniques/T1037/
 - **MITRE ATT&CK TA0002 Execution tactic** — https://attack.mitre.org/tactics/TA0002/
 - **MITRE ATT&CK TA0003 Persistence tactic** — https://attack.mitre.org/tactics/TA0003/
 - **OWASP Top 10 A08:2021 Software and Data Integrity Failures** — https://owasp.org/Top10/A08_2021-Software_and_Data_Integrity_Failures/

@@ -117,6 +117,7 @@ jobs:
       - run: uv run python scripts/validate_dependency_consistency.py
       - run: uv run python scripts/validate_framework_coverage.py
       - run: uv run python scripts/validate_framework_depth.py
+      - run: uv run python scripts/validate_mitre_mappings.py
       - run: uv run python scripts/validate_remediation_infra.py
       - run: uv run python scripts/validate_ocsf_metadata.py
       - run: uv run python scripts/validate_skill_count_consistency.py

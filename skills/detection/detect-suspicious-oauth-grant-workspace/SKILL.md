@@ -81,3 +81,9 @@ cat workspace-admin.ocsf.jsonl | python src/detect.py > workspace-oauth-findings
 ## Delivery note
 
 Delivered as part of Google Workspace vendor story issue #32.
+
+## Mapping interpretation
+
+T1550.001 / Lateral Movement describes potential use of the granted application
+access token. This rule observes an OAuth grant, not subsequent token use or
+confirmed lateral movement; correlate with application access logs.

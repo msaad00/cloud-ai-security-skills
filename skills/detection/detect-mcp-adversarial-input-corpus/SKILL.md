@@ -33,12 +33,11 @@ concurrency_safety: stateless
 
 ## Attack pattern
 
-Adversaries seed MCP requests with prompts crafted to override the agent's
-system prompt, exfiltrate it, role-play around safety filters, or smuggle
-encoded payloads through tool calls. Each of these is a well-documented
-pattern with a deterministic fingerprint — the public prompt-injection
-catalogs are now mature enough that a frozen regex set covers a large slice
-of the in-the-wild traffic.
+Adversaries may place instruction overrides, extraction requests, role-play
+bypasses or encoded payloads in MCP requests. This catalog recognizes selected
+text patterns. It has no measured in-the-wild coverage guarantee; benign
+security documentation can also match, and paraphrased or obfuscated attacks
+may not match. A finding is a review signal, not proof of exploitation.
 
 This is the **MITRE ATLAS AML.T0043 Craft Adversarial Data** technique on
 the prompt side of the loop, with secondary mappings into OWASP LLM Top 10
@@ -48,11 +47,12 @@ match prompts a downstream tool to render the payload), and LLM07
 
 ## Detection logic
 
-At import time the detector loads `src/fingerprints.json` — a frozen
-catalog of `{name, mitre_id, regex_pattern, severity, source}` entries.
-If the file is missing or malformed, the detector logs a single stderr
-warning and **fails open** (no findings, no crash). Operators are expected
-to ship the catalog alongside the skill.
+Before each invocation the detector validates all of `src/fingerprints.json`.
+Missing, unreadable, malformed, empty or oversized catalogs, duplicate names,
+invalid metadata, and invalid regexes fail the call with a nonzero exit and a
+payload-free `skill_error` envelope (`error_class: config`). No partial catalog
+is accepted. Validation precedes opening an output file, preserving any prior
+report on configuration failure. Operators must ship the catalog with the skill.
 
 For each MCP Application Activity event, the detector scans:
 
@@ -117,3 +117,9 @@ prompt-injection-cheat-sheet repo, etc.) — the catalog is auditable and
 every entry traces back to publicly documented research. Catalog entries
 are not exhaustive coverage; they are a deterministic floor for the
 common cases.
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.

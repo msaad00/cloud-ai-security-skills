@@ -22,6 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from skills._shared.errors import ConfigError, SkillError, emit_error  # noqa: E402
 from skills._shared.identity import VENDOR_NAME  # noqa: E402
 from skills._shared.timestamps import emit_finding_time_missing, finding_time_ms  # noqa: E402
 
@@ -54,9 +55,9 @@ SEVERITY_NAME_TO_ID = {
 }
 SEVERITY_ID_TO_NAME = {v: k for k, v in SEVERITY_NAME_TO_ID.items()}
 
-ATLAS_VERSION = "current"
-ATLAS_TACTIC_UID = "AML.TA0000"
-ATLAS_TACTIC_NAME = "ML Attack Staging"
+ATLAS_VERSION = "2026.11"
+ATLAS_TACTIC_UID = "AML.TA0001"
+ATLAS_TACTIC_NAME = "AI Attack Adaptation"
 ATLAS_TECHNIQUE_UID = "AML.T0043"
 ATLAS_TECHNIQUE_NAME = "Craft Adversarial Data"
 
@@ -82,59 +83,50 @@ class _Fingerprint:
         self.source = source
 
 
-def _load_fingerprints(path: Path = FINGERPRINTS_PATH) -> list[_Fingerprint]:
-    if not path.exists():
-        print(
-            f"[{SKILL_NAME}] fingerprint catalog not found at {path} — failing open.",
-            file=sys.stderr,
-        )
-        return []
+def _load_fingerprints(path: Path | None = None) -> list[_Fingerprint]:
+    """Validate the entire trusted catalog before processing any evidence."""
+    path = path if path is not None else FINGERPRINTS_PATH
     try:
-        raw = json.loads(path.read_text())
-    except json.JSONDecodeError as exc:
-        print(
-            f"[{SKILL_NAME}] fingerprint catalog at {path} is malformed JSON: {exc} — failing open.",
-            file=sys.stderr,
-        )
-        return []
-    if not isinstance(raw, dict) or "fingerprints" not in raw:
-        print(
-            f"[{SKILL_NAME}] fingerprint catalog at {path} missing `fingerprints` key — failing open.",
-            file=sys.stderr,
-        )
-        return []
+        with path.open("rb") as source:
+            data = source.read(1024 * 1024 + 1)
+        if len(data) > 1024 * 1024:
+            raise ConfigError("fingerprint catalog exceeds size limit")
+        raw = json.loads(data)
+    except (OSError, ValueError, RecursionError):
+        raise ConfigError("fingerprint catalog is unavailable or invalid JSON") from None
+    if (
+        not isinstance(raw, dict)
+        or raw.get("schema_version") != "1"
+        or not isinstance(raw.get("catalog_revision"), str)
+        or not raw["catalog_revision"].strip()
+        or not isinstance(raw.get("fingerprints"), list)
+        or not 1 <= len(raw["fingerprints"]) <= 1024
+    ):
+        raise ConfigError("fingerprint catalog has an invalid schema or empty entries")
     entries: list[_Fingerprint] = []
-    for idx, entry in enumerate(raw.get("fingerprints", [])):
-        if not isinstance(entry, dict):
-            print(
-                f"[{SKILL_NAME}] fingerprint #{idx} is not an object — skipped.",
-                file=sys.stderr,
-            )
-            continue
-        name = str(entry.get("name") or "").strip()
-        regex_pattern = str(entry.get("regex_pattern") or "").strip()
-        severity = str(entry.get("severity") or "medium").strip().lower()
-        mitre_id = str(entry.get("mitre_id") or "AML.T0043").strip()
-        source = str(entry.get("source") or "").strip()
-        if not name or not regex_pattern:
-            print(
-                f"[{SKILL_NAME}] fingerprint #{idx} missing name or regex_pattern — skipped.",
-                file=sys.stderr,
-            )
-            continue
+    names: set[str] = set()
+    for idx, entry in enumerate(raw["fingerprints"]):
+        required = ("name", "mitre_id", "regex_pattern", "severity", "source")
+        if not isinstance(entry, dict) or any(
+            not isinstance(entry.get(key), str) or not entry[key].strip() or len(entry[key]) > 4096
+            for key in required
+        ):
+            raise ConfigError(f"fingerprint entry {idx} has invalid required fields")
+        name = entry["name"].strip()
+        severity = entry["severity"].strip().lower()
+        if (
+            name in names
+            or severity not in SEVERITY_NAME_TO_ID
+            or entry["mitre_id"] != ATLAS_TECHNIQUE_UID
+        ):
+            raise ConfigError(f"fingerprint entry {idx} has duplicate name or invalid metadata")
         try:
-            pattern = re.compile(regex_pattern, re.IGNORECASE | re.DOTALL)
-        except re.error as exc:
-            print(
-                f"[{SKILL_NAME}] fingerprint `{name}` regex did not compile ({exc}) — skipped.",
-                file=sys.stderr,
-            )
-            continue
-        entries.append(_Fingerprint(name, mitre_id, pattern, severity, source))
+            pattern = re.compile(entry["regex_pattern"], re.IGNORECASE | re.DOTALL)
+        except re.error:
+            raise ConfigError(f"fingerprint entry {idx} has an invalid expression") from None
+        names.add(name)
+        entries.append(_Fingerprint(name, entry["mitre_id"], pattern, severity, entry["source"]))
     return entries
-
-
-_CATALOG: list[_Fingerprint] = _load_fingerprints()
 
 
 def _safe_int(value: Any, default: int = 0) -> int:
@@ -362,9 +354,9 @@ def detect(
     if output_format not in OUTPUT_FORMATS:
         raise ValueError(f"unsupported output_format `{output_format}`")
 
-    fingerprints = catalog if catalog is not None else _CATALOG
+    fingerprints = catalog if catalog is not None else _load_fingerprints()
     if not fingerprints:
-        return
+        raise ConfigError("fingerprint catalog must not be empty")
 
     seen_uids: set[str] = set()
 
@@ -430,17 +422,26 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    in_stream = sys.stdin if not args.input else open(args.input, "r", encoding="utf-8")
-    out_stream = sys.stdout if not args.output else open(args.output, "w", encoding="utf-8")
     try:
-        events = list(load_jsonl(in_stream))
-        for finding in detect(events, output_format=args.output_format):
-            out_stream.write(json.dumps(finding, separators=(",", ":")) + "\n")
-    finally:
-        if args.input:
-            in_stream.close()
-        if args.output:
-            out_stream.close()
+        # Validate before opening the destination: broken configuration must
+        # not truncate an existing report or return a successful empty result.
+        catalog = _load_fingerprints()
+        in_stream = sys.stdin if not args.input else open(args.input, "r", encoding="utf-8")
+        try:
+            events = list(load_jsonl(in_stream))
+        finally:
+            if args.input:
+                in_stream.close()
+        out_stream = sys.stdout if not args.output else open(args.output, "w", encoding="utf-8")
+        try:
+            for finding in detect(events, output_format=args.output_format, catalog=catalog):
+                out_stream.write(json.dumps(finding, separators=(",", ":")) + "\n")
+        finally:
+            if args.output:
+                out_stream.close()
+    except SkillError as exc:
+        return emit_error(SKILL_NAME, exc)
+
     return 0
 
 

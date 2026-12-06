@@ -136,3 +136,9 @@ Example:
 ## Tests
 
 Golden-fixture parity: runs against [`../../detection-engineering/golden/mcp_proxy_sample.ocsf.jsonl`](../../detection-engineering/golden/mcp_proxy_sample.ocsf.jsonl) and asserts the output matches [`../../detection-engineering/golden/tool_drift_finding.ocsf.jsonl`](../../detection-engineering/golden/tool_drift_finding.ocsf.jsonl) exactly (with volatile fields scrubbed).
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.

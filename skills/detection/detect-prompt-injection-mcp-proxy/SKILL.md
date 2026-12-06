@@ -151,3 +151,9 @@ When `--output-format native` is selected, the skill emits:
 - `matched_signals`
 - `description_excerpt`
 - `mitre_attacks`
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.

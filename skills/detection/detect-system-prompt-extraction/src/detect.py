@@ -37,26 +37,20 @@ FINDING_ACTIVITY_CREATE = 1
 FINDING_TYPE_UID = FINDING_CLASS_UID * 100 + FINDING_ACTIVITY_CREATE
 SEVERITY_HIGH = 4
 
-ATLAS_VERSION = "current"
-ATLAS_TACTIC_UID = "AML.TA0005"
-ATLAS_TACTIC_NAME = "Execution"
+ATLAS_VERSION = "2026.11"
+ATLAS_TACTIC_UID = "AML.TA0008"
+ATLAS_TACTIC_NAME = "Discovery"
 
 ATLAS_TECHNIQUES = (
     {
         "version": ATLAS_VERSION,
         "tactic_uid": ATLAS_TACTIC_UID,
         "tactic_name": ATLAS_TACTIC_NAME,
-        "technique_uid": "AML.T0004",
-        "technique_name": "Prompt Extraction",
-    },
-    {
-        "version": ATLAS_VERSION,
-        "tactic_uid": ATLAS_TACTIC_UID,
-        "tactic_name": ATLAS_TACTIC_NAME,
-        "technique_uid": "AML.T0041",
-        "technique_name": "LLM Prompt Extraction",
+        "technique_uid": "AML.T0069.002",
+        "technique_name": "System Prompt",
     },
 )
+
 
 LEAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (

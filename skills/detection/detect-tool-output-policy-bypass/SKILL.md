@@ -105,3 +105,9 @@ python skills/detection/detect-tool-output-policy-bypass/src/detect.py findings-
 - [`detect-prompt-injection-mcp-proxy`](../detect-prompt-injection-mcp-proxy/) — description-layer prompt injection
 - [`detect-system-prompt-extraction`](../detect-system-prompt-extraction/) — explicit prompt leakage
 - [`detect-agent-credential-leak-mcp`](../detect-agent-credential-leak-mcp/) — credential leakage in tool-call responses
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.

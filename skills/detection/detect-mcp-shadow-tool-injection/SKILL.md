@@ -128,3 +128,9 @@ MCP_TOOL_BASELINE_PATH=/var/lib/mcp/tool-baseline.json \
   | python src/detect.py \
   > shadow-tool-findings.ocsf.jsonl
 ```
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.

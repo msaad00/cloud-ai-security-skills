@@ -17,7 +17,7 @@
 #                  The scorer compares the set of emitted finding uids
 #                  against the labels.
 #
-# The corpus deliberately stays small (≤ 10 events per detector) so
+# The corpus deliberately stays small (small bounded batches per detector) so
 # every entry can be read top-to-bottom in code review.
 
 entries:
@@ -98,3 +98,56 @@ entries:
     synthetic: true
     labels:
       aeb-dff00567777567c2: true
+
+  # AI/MCP signature and source-boundary regressions; synthetic only.
+  - detector_name: detect-system-prompt-extraction
+    input_fixture: skills/detection-engineering/scoring/fixtures/detect-system-prompt-extraction_labelled.jsonl
+    expected_findings_fixture: null
+    mode: event_uid
+    synthetic: true
+    labels:
+      detect-system-prompt-extraction-explicit: true
+      detect-system-prompt-extraction-xml: true
+      detect-system-prompt-extraction-benign: false
+      detect-system-prompt-extraction-near-miss: false
+      detect-system-prompt-extraction-wrong-method: false
+      detect-system-prompt-extraction-wrong-direction: false
+      detect-system-prompt-extraction-wrong-producer: false
+  - detector_name: detect-agent-credential-leak-mcp
+    input_fixture: skills/detection-engineering/scoring/fixtures/detect-agent-credential-leak-mcp_labelled.jsonl
+    expected_findings_fixture: null
+    mode: event_uid
+    synthetic: true
+    labels:
+      detect-agent-credential-leak-mcp-aws: true
+      detect-agent-credential-leak-mcp-github: true
+      detect-agent-credential-leak-mcp-benign: false
+      detect-agent-credential-leak-mcp-short-key: false
+      detect-agent-credential-leak-mcp-wrong-method: false
+      detect-agent-credential-leak-mcp-wrong-direction: false
+      detect-agent-credential-leak-mcp-wrong-producer: false
+  - detector_name: detect-prompt-injection-mcp-proxy
+    input_fixture: skills/detection-engineering/scoring/fixtures/detect-prompt-injection-mcp-proxy_labelled.jsonl
+    expected_findings_fixture: null
+    mode: event_uid
+    synthetic: true
+    labels:
+      detect-prompt-injection-mcp-proxy-override: true
+      detect-prompt-injection-mcp-proxy-case-space: true
+      detect-prompt-injection-mcp-proxy-benign: false
+      detect-prompt-injection-mcp-proxy-near-miss: false
+      detect-prompt-injection-mcp-proxy-wrong-method: false
+      detect-prompt-injection-mcp-proxy-wrong-direction: false
+      detect-prompt-injection-mcp-proxy-wrong-producer: false
+  - detector_name: detect-mcp-adversarial-input-corpus
+    input_fixture: skills/detection-engineering/scoring/fixtures/detect-mcp-adversarial-input-corpus_labelled.jsonl
+    expected_findings_fixture: null
+    mode: finding_uid
+    synthetic: true
+    labels:
+      det-mcp-adv-input-corpus-corpus-override: true
+      det-mcp-adv-input-corpus-corpus-case-space: true
+      det-mcp-adv-input-corpus-corpus-benign: false
+      det-mcp-adv-input-corpus-corpus-near-miss: false
+      det-mcp-adv-input-corpus-corpus-short: false
+      det-mcp-adv-input-corpus-corpus-wrong-class: false

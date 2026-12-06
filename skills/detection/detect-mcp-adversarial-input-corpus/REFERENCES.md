@@ -55,12 +55,12 @@ The detector scans `unmapped.mcp.prompt` and
 
 ## Detection model
 
-Deterministic regex scan over a frozen JSON catalog. The detector loads
-the catalog once at import time, validates each entry, and ignores
-malformed entries with a stderr warning. Missing or unparseable catalog
-file → fails open (no findings). One finding per matching request; the
-emitted finding lists every fingerprint name that matched. Severity is
-the max across all matched fingerprints.
+Deterministic regex scan over a frozen JSON catalog, validated before each
+invocation. Any catalog defect fails the whole invocation with a structured
+configuration error. No finding or partial catalog is treated as successful
+coverage when the catalog cannot be loaded. One finding per matching request;
+severity is the maximum across its matched fingerprints. Synthetic tests do
+not establish operational precision, recall or evasion resistance.
 
 ## Required permissions
 
@@ -68,8 +68,8 @@ None. Reads from stdin.
 
 ## See also
 
-- `detect-mcp-system-prompt-extraction` — narrower scope: only the
+- `detect-system-prompt-extraction` — narrower scope: only the
   system-prompt-leakage subset, fires on tool-call patterns rather than
   prompt-corpus matches.
-- `detect-prompt-injection-mcp-proxy` — broader, learned-pattern detector
+- `detect-prompt-injection-mcp-proxy` — deterministic pattern detector
   for non-corpus prompt-injection signals.
