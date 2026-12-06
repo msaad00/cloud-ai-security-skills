@@ -56,6 +56,7 @@ from sinks import (  # noqa: E402  pylint: disable=wrong-import-position
     SinkResult,
     fan_out,
     new_correlation_id,
+    sink_config,
 )
 
 MAX_BODY_ENV = "WEBHOOK_MAX_BODY_BYTES"
@@ -81,6 +82,7 @@ timestamp_tolerance_seconds()
 MAX_BODY_BYTES = _max_body_bytes()
 REPLAY_CACHE = ReplayCache()
 ADMISSION = Admission(os.environ)
+sink_config(os.environ)
 
 
 class _PayloadTooLarge(Exception):
@@ -144,6 +146,8 @@ def _sink_results_to_dict(results: list[SinkResult]) -> list[dict[str, Any]]:
             "exit_code": r.exit_code,
             "correlation_id": r.correlation_id,
             "error": r.error,
+            "status": r.status,
+            "receipt": r.receipt,
         }
         for r in results
     ]
@@ -285,7 +289,21 @@ async def webhook(skill_name: str, request: Request) -> Response:
         )
         sink_results = await asyncio.shield(worker_task)
         audit_event["sink_results"] = _sink_results_to_dict(sink_results)
-        audit_event["result"] = "success"
+        delivery = (
+            "not_configured"
+            if not sink_results
+            else (
+                "failed"
+                if any(not r.ok for r in sink_results)
+                else "dry_run"
+                if all(r.status == "dry_run" for r in sink_results)
+                else "delivered"
+                if all(r.status == "delivered" for r in sink_results)
+                else "mixed"
+            )
+        )
+        audit_event["delivery_status"] = delivery
+        audit_event["result"] = "delivery_failed" if delivery == "failed" else "success"
         return Response(
             content=json.dumps(
                 {
@@ -294,10 +312,11 @@ async def webhook(skill_name: str, request: Request) -> Response:
                     "skill_exit_code": completed.returncode,
                     "stdout_length": len(completed.stdout),
                     "sink_results": _sink_results_to_dict(sink_results),
+                    "delivery_status": delivery,
                 }
             ),
             media_type="application/json",
-            status_code=200,
+            status_code=502 if delivery == "failed" else 200,
         )
     except asyncio.CancelledError:
         audit_event["result"] = "cancelled"
