@@ -13,6 +13,12 @@ The format is loosely based on Keep a Changelog.
 
 ### Fixed
 
+- Library and webhook ingest/sink subprocesses now cap stdout and stderr at
+  10 MiB each by default, using the shared POSIX deadline/cleanup runner.
+  Configure `SkillsClient.max_output_bytes` or `WEBHOOK_MAX_OUTPUT_BYTES` for
+  larger finite batches. Overflow fails without partial output; non-POSIX
+  library/webhook execution now fails closed. MCP text behavior is preserved.
+
 - Warm MCP workers now bound captured stdout and stderr before retaining output,
   using a shared UTF-8 byte budget. Overflow discards partial output and retires
   the worker; the next call starts fresh. This closes a memory-growth gap before

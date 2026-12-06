@@ -95,8 +95,8 @@ separate evidence levels.
 | Agent behavior | Example harness policies and regression tests | Real host delegation, cancellation and adversarial handoff trials |
 
 The most valuable next investments are authenticated host-side delegation for
-any shared deployment, output bounds on the library/webhook capture paths,
-and broader representative detector evaluations. These are qualification and
+any shared deployment, validated native skill exports, and broader
+representative detector evaluations. These are qualification and
 implementation work, not capabilities conferred by this document. See
 [architecture](ARCHITECTURE.md), [performance](PERFORMANCE.md), and
 [evidence limits](ADOPTION_PILOT.md).

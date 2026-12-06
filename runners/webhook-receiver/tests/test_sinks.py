@@ -104,7 +104,7 @@ def test_invalid_configuration_never_launches(config, monkeypatch):
     def forbidden(*a, **k):
         pytest.fail("invalid configuration launched a child")
 
-    monkeypatch.setattr(sinks.subprocess, "run", forbidden)
+    monkeypatch.setattr(sinks, "run_bytes", forbidden)
     with pytest.raises(ValueError):
         sinks.fan_out(
             b"{}",
@@ -126,7 +126,7 @@ def test_apply_requires_receipt_and_scoped_credentials(monkeypatch):
             b"",
         )
 
-    monkeypatch.setattr(sinks.subprocess, "run", fake)
+    monkeypatch.setattr(sinks, "run_bytes", fake)
     approval = {"approver": "alice", "role": "security_lead", "reference": "change-1"}
     config = {
         "s3": {
@@ -167,7 +167,7 @@ def test_apply_requires_receipt_and_scoped_credentials(monkeypatch):
 def test_zero_exit_without_valid_receipt_is_failure(stdout, monkeypatch):
     sinks = _load_sinks()
     monkeypatch.setattr(
-        sinks.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess([], 0, stdout, b"")
+        sinks, "run_bytes", lambda *a, **k: subprocess.CompletedProcess([], 0, stdout, b"")
     )
     result = sinks.fan_out(
         b"{}",
@@ -179,3 +179,33 @@ def test_zero_exit_without_valid_receipt_is_failure(stdout, monkeypatch):
     )[0]
     assert not result.ok
     assert result.status == "failed"
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_sink_output_overflow_is_failed_delivery(monkeypatch, tmp_path, stream):
+    sinks = _load_sinks()
+    script = tmp_path / "flood.py"
+    script.write_text(f"import sys; sys.{stream}.buffer.write(b'x' * 2048)")
+    monkeypatch.setattr(sinks, "_sink_entrypoint", lambda name: script)
+    results = sinks.fan_out(
+        b"{}\n",
+        "test",
+        env={
+            "WEBHOOK_SINK_TARGETS": "s3",
+            "WEBHOOK_MAX_OUTPUT_BYTES": "1024",
+            "WEBHOOK_SINK_CONFIG": json.dumps(
+                {"s3": {"bucket": "example-bucket", "prefix": "test"}}
+            ),
+        },
+    )
+    assert len(results) == 1
+    assert not results[0].ok
+    assert results[0].exit_code == 1
+    assert "partial" in results[0].error
+    assert results[0].receipt == {}
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "bad"])
+def test_invalid_capture_limit(value):
+    with pytest.raises(ValueError):
+        _load_sinks().output_capture_limit({"WEBHOOK_MAX_OUTPUT_BYTES": value})

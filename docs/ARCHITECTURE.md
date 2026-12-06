@@ -63,13 +63,15 @@ Use [OCSF_CONTRACT.md](../skills/detection-engineering/OCSF_CONTRACT.md),
 | CLI / CI | Calls a selected entrypoint directly | Skill-local validation; caller owns credentials, timeouts, retries and output handling |
 | Event runners | Provider event → bounded reference pipeline | Provider-specific checkpoints, retries and failure handling; inspect the selected runner |
 | MCP stdio / optional SSE | Registry → argument policy → guarded child process | Allowlist, safe-write gate, timeout, output cap, resource limits; optional sandbox and configured audit chain |
-| Webhook | Authenticated allowlisted atomic ingester → optional sink fan-out | Request byte limit, admission budget and timeout; separate execution and request-audit path |
-| `SkillsClient` | Registry command in a child process | Allowlist, safe-write gate, timeout, POSIX resource limits, optional sandbox, audit callback or stderr |
+| Webhook | Authenticated allowlisted atomic ingester → optional sink fan-out | Request byte limit, admission budget, child output cap and timeout; separate request audit |
+| `SkillsClient` | Registry command in a child process | Allowlist, safe-write gate, output cap, timeout, POSIX resource limits, optional sandbox, audit callback or stderr |
 
 MCP and `SkillsClient` refuse write-capable apply calls even when approval
 metadata is supplied. They do not delegate to the same execution function.
-The library and webhook subprocess capture do not inherit MCP's output cap or
-chained audit sink. Treat that as a sizing constraint when selecting a runtime.
+On POSIX, library and webhook children share MCP’s bounded pipe runner, with
+separate 10 MiB stdout/stderr defaults. They do not inherit its chained audit
+sink. Their byte runner fails closed on non-POSIX hosts. Capture limits bound
+buffered bytes, not total application RSS or downstream response copies.
 See [MCP_TRANSPORT.md](MCP_TRANSPORT.md),
 [RUNTIME_ISOLATION.md](RUNTIME_ISOLATION.md) and the
 [webhook README](../runners/webhook-receiver/README.md) for configuration.

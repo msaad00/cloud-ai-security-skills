@@ -22,6 +22,16 @@ if str(_MCP_SRC) not in sys.path:
     sys.path.insert(0, str(_MCP_SRC))
 
 from arg_policy import is_wrapper_only_env  # noqa: E402  pylint: disable=wrong-import-position
+from one_shot import run_bytes  # noqa: E402
+
+
+def output_capture_limit(env: Mapping[str, str] | None = None) -> int:
+    src = os.environ if env is None else env
+    value = int(src.get("WEBHOOK_MAX_OUTPUT_BYTES", "10485760"))
+    if value <= 0:
+        raise ValueError("WEBHOOK_MAX_OUTPUT_BYTES must be positive")
+    return value
+
 
 # Map of operator-friendly sink name -> shipped skill entrypoint.
 _SINK_SKILL_NAMES: dict[str, str] = {
@@ -147,13 +157,12 @@ def fan_out(
             command.extend([f"--{key}", options[key]])
         command.append("--apply" if apply else "--dry-run")
         try:
-            completed = subprocess.run(
+            completed = run_bytes(
                 command,
                 input=body,
-                capture_output=True,
+                max_bytes=output_capture_limit(src),
                 cwd=REPO_ROOT,
                 env=_build_child_env(src, cid, target),
-                check=False,
                 timeout=120,
             )
             if completed.returncode:
