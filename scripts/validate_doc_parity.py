@@ -35,11 +35,11 @@ def _check_ingest_count_in_docs_architecture(expected: int) -> str | None:
     path = REPO_ROOT / "docs" / "ARCHITECTURE.md"
     text = path.read_text(encoding="utf-8")
     match = re.search(
-        r"L1 ingest \| shipping \| (\d+) source-specific ingesters",
+        r"\| Ingestion \| (\d+) ingesters and four source adapters \|",
         text,
     )
     if not match:
-        return f"{path.relative_to(REPO_ROOT)}: L1 ingest row pattern missing"
+        return f"{path.relative_to(REPO_ROOT)}: Ingestion row pattern missing"
     got = int(match.group(1))
     if got != expected:
         return (
