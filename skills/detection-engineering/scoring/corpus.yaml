@@ -65,3 +65,36 @@ entries:
       aws-corpus-aakc-failed: false
       aws-corpus-create-user: false
       aws-corpus-wrong-producer: false
+
+  # Behavioral regressions informed by cloud intrusion scenarios, not ARTEX attribution.
+  - detector_name: detect-entra-credential-addition
+    input_fixture: skills/detection-engineering/scoring/fixtures/entra-credential-addition_labelled_input.ocsf.jsonl
+    expected_findings_fixture: null
+    mode: event_uid
+    finding_event_uid_path: evidence.raw_event_uids
+    synthetic: true
+    labels:
+      corpus-entra-credential-addition-success: true
+      corpus-entra-credential-addition-failed: false
+      corpus-entra-credential-addition-other-operation: false
+      corpus-entra-credential-addition-wrong-producer: false
+      corpus-entra-credential-addition-wrong-class: false
+  - detector_name: detect-entra-role-grant-escalation
+    input_fixture: skills/detection-engineering/scoring/fixtures/entra-role-grant-escalation_labelled_input.ocsf.jsonl
+    expected_findings_fixture: null
+    mode: event_uid
+    finding_event_uid_path: evidence.raw_event_uids
+    synthetic: true
+    labels:
+      corpus-entra-role-grant-escalation-success: true
+      corpus-entra-role-grant-escalation-failed: false
+      corpus-entra-role-grant-escalation-other-operation: false
+      corpus-entra-role-grant-escalation-wrong-producer: false
+      corpus-entra-role-grant-escalation-wrong-class: false
+  - detector_name: detect-aws-enumeration-burst
+    input_fixture: skills/detection-engineering/scoring/fixtures/aws_enumeration_labelled_input.ocsf.jsonl
+    expected_findings_fixture: skills/detection-engineering/scoring/fixtures/aws_enumeration_expected.ocsf.jsonl
+    mode: finding_uid
+    synthetic: true
+    labels:
+      aeb-dff00567777567c2: true

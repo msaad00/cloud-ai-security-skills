@@ -18,6 +18,7 @@ on:
       - "runners/**"
       - "mcp-server/**"
       - "skills/_shared/**"
+      - "scripts/benchmark_ingress_capacity.py"
       - "scripts/runner_e2e.sh"
       - "scripts/_runner_e2e_harness.py"
       - "scripts/build_runtime_profiles_doc.py"
@@ -57,6 +58,17 @@ jobs:
 
       - name: Test webhook authentication and overload boundaries
         run: uv run --frozen pytest runners/webhook-receiver/tests/ -q
+
+      - name: Verify admission capacity and recovery
+        run: uv run python scripts/benchmark_ingress_capacity.py --output ingress-capacity.json
+
+      - name: Upload synthetic capacity evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ingress-capacity
+          path: ingress-capacity.json
+          if-no-files-found: warn
 
       - name: Run runner end-to-end harness
         run: bash scripts/runner_e2e.sh

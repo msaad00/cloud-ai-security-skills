@@ -209,3 +209,7 @@ def test_cross_account_findings_keep_distinct_ids_through_sarif_export():
         first["recipientAccountId"],
         second["recipientAccountId"],
     }
+
+
+def test_oversized_line_is_a_payload_free_contract_error():
+    assert_rejected(run(INGEST, SECRET + "x" * (1024 * 1024)))

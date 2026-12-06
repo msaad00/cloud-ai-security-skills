@@ -36,6 +36,8 @@ import json
 import os
 import secrets
 import sys
+import threading
+import time
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -159,9 +161,9 @@ async def _read_json_object(request: Request, max_bytes: int) -> dict[str, Any]:
         raise _BodyError(413, "payload_too_large")
     body = bytearray()
     async for chunk in request.stream():
-        body.extend(chunk)
-        if len(body) > max_bytes:
+        if len(body) + len(chunk) > max_bytes:
             raise _BodyError(413, "payload_too_large")
+        body.extend(chunk)
     try:
         payload = json.loads(bytes(body))
     except ValueError as exc:
@@ -188,34 +190,77 @@ def _verify_bearer(request: Request, key_store: KeyStore) -> bool:
     return bool(key_store.verify_token(presented))
 
 
+def _positive(src: Mapping[str, str], name: str, default: int) -> int:
+    try:
+        value = int(src.get(name, str(default)))
+    except ValueError:
+        raise ValueError(f"{name} must be a positive integer") from None
+    if value <= 0:
+        raise ValueError(f"{name} must be a positive integer")
+    return value
+
+
+class _Admission:
+    def __init__(self, limit: int, rate: int, burst: int) -> None:
+        self.limit, self.rate, self.burst = limit, rate, burst
+        self.active = 0
+        self.tokens = float(burst)
+        self.updated = time.monotonic()
+        self.lock = threading.Lock()
+
+    def acquire(self) -> bool:
+        with self.lock:
+            now = time.monotonic()
+            self.tokens = min(self.burst, self.tokens + (now - self.updated) * self.rate)
+            self.updated = now
+            if self.active >= self.limit or self.tokens < 1:
+                return False
+            self.active += 1
+            self.tokens -= 1
+            return True
+
+    def release(self) -> None:
+        with self.lock:
+            self.active -= 1
+
+
 class _Session:
-    """One SSE stream + its inbound queue.
+    def __init__(self, max_bytes: int = 2 * 1024 * 1024) -> None:
+        self.queue: asyncio.Queue[str | None] = asyncio.Queue(maxsize=64)
+        self.max_bytes = max_bytes
+        self.queued_bytes = 0
+        self.pending = 0
+        self.closed = False
 
-    The session owns an `asyncio.Queue` of dicts; the POST handler
-    writes JSON-RPC responses into it, the SSE handler drains them
-    onto the wire. Cap the queue at a small bound so a stuck client
-    cannot OOM the server.
-    """
+    def put(self, response: dict[str, Any]) -> bool:
+        encoded = json.dumps(response, sort_keys=True)
+        size = len(encoded.encode("utf-8"))
+        if self.closed or self.queue.full() or self.queued_bytes + size > self.max_bytes:
+            return False
+        self.queue.put_nowait(encoded)
+        self.queued_bytes += size
+        return True
 
-    def __init__(self) -> None:
-        self.queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue(maxsize=64)
+    async def get(self) -> str | None:
+        value = await self.queue.get()
+        if value is not None:
+            self.queued_bytes -= len(value.encode("utf-8"))
+        return value
 
 
 class _SessionRegistry:
-    """Process-local map of session token -> session.
-
-    Sessions are created by `GET /sse` and torn down when the client
-    disconnects. Tokens are 256-bit URL-safe randoms — `secrets.token_urlsafe(32)`.
-    """
-
-    def __init__(self) -> None:
+    def __init__(self, max_sessions: int = 64, queue_bytes: int = 2 * 1024 * 1024) -> None:
         self._lock = asyncio.Lock()
         self._sessions: dict[str, _Session] = {}
+        self.max_sessions = max_sessions
+        self.queue_bytes = queue_bytes
 
     async def open(self) -> tuple[str, _Session]:
-        token = secrets.token_urlsafe(32)
-        session = _Session()
         async with self._lock:
+            if len(self._sessions) >= self.max_sessions:
+                raise _BodyError(429, "session_capacity_exceeded")
+            token = secrets.token_urlsafe(32)
+            session = _Session(self.queue_bytes)
             self._sessions[token] = session
         return token, session
 
@@ -227,8 +272,13 @@ class _SessionRegistry:
         async with self._lock:
             session = self._sessions.pop(token, None)
         if session is not None:
-            # Sentinel wakes the SSE generator so it exits cleanly.
-            await session.queue.put(None)
+            session.closed = True
+            # No reader may remain. Discard pending responses and wake any
+            # surviving reader without waiting for queue capacity.
+            while not session.queue.empty():
+                session.queue.get_nowait()
+            session.queued_bytes = 0
+            session.queue.put_nowait(None)
 
 
 def create_app(
@@ -270,7 +320,21 @@ def create_app(
         sys.stderr.flush()
         raise SystemExit(2) from exc
 
-    registry = _SessionRegistry()
+    registry = _SessionRegistry(
+        _positive(src, "MCP_SSE_MAX_SESSIONS", 64),
+        _positive(src, "MCP_SSE_QUEUE_BYTES", 2 * 1024 * 1024),
+    )
+    admission = _Admission(
+        _positive(src, "MCP_SSE_MAX_INFLIGHT", 8),
+        _positive(src, "MCP_SSE_REQUESTS_PER_SECOND", 20),
+        _positive(src, "MCP_SSE_REQUEST_BURST", 40),
+    )
+    body_timeout = _positive(src, "MCP_SSE_BODY_TIMEOUT_SECONDS", 15)
+    idle_timeout = _positive(src, "MCP_SSE_IDLE_TIMEOUT_SECONDS", 300)
+    send_timeout = _positive(src, "MCP_SSE_SEND_TIMEOUT_SECONDS", 30)
+
+    def overloaded(error: str = "request_capacity_exceeded") -> Response:
+        return JSONResponse({"error": error}, status_code=429, headers={"Retry-After": "1"})
 
     async def healthz(request: Request) -> Response:  # noqa: ARG001
         return JSONResponse({"status": "ok", "service": "mcp-sse"})
@@ -278,75 +342,98 @@ def create_app(
     async def sse(request: Request) -> Response:
         if not _verify_bearer(request, key_store):
             return JSONResponse({"error": "unauthorized"}, status_code=401)
-        token, session = await registry.open()
+        if not admission.acquire():
+            return overloaded()
+        try:
+            token, session = await registry.open()
+        except _BodyError as exc:
+            return overloaded(exc.error)
+        finally:
+            admission.release()
 
         async def event_stream() -> Any:
-            # Hand the client the URL it should POST inbound JSON-RPC to.
-            yield {
-                "event": "endpoint",
-                "data": f"/messages?session={token}",
-            }
             try:
+                yield {"event": "endpoint", "data": f"/messages?session={token}"}
                 while True:
-                    message = await session.queue.get()
+                    try:
+                        message = await asyncio.wait_for(session.get(), idle_timeout)
+                    except TimeoutError:
+                        return
                     if message is None:
                         return
-                    yield {
-                        "event": "message",
-                        "data": json.dumps(message, sort_keys=True),
-                    }
+                    yield {"event": "message", "data": message}
             finally:
                 await registry.close(token)
 
-        return EventSourceResponse(event_stream())
+        return EventSourceResponse(event_stream(), send_timeout=send_timeout)
+
+    async def execute(request: Request, *, streaming: bool) -> Response:
+        if not _verify_bearer(request, key_store):
+            return JSONResponse({"error": "unauthorized"}, status_code=401)
+        if not admission.acquire():
+            return overloaded()
+        task: asyncio.Task[Any] | None = None
+        session: _Session | None = None
+        reserved = False
+        try:
+            try:
+                payload = await asyncio.wait_for(
+                    _read_json_object(request, max_body_bytes), body_timeout
+                )
+            except TimeoutError:
+                return JSONResponse({"error": "body_timeout"}, status_code=408)
+            except _BodyError as exc:
+                return JSONResponse({"error": exc.error}, status_code=exc.status_code)
+            if streaming:
+                token = request.query_params.get("session", "")
+                if not token:
+                    return JSONResponse({"error": "missing_session"}, status_code=400)
+                session = await registry.get(token)
+                if session is None or session.closed:
+                    return JSONResponse({"error": "unknown_session"}, status_code=404)
+                if (
+                    session.queue.qsize() + session.pending >= session.queue.maxsize
+                    or session.queued_bytes >= session.max_bytes
+                ):
+                    return overloaded("session_queue_full")
+                session.pending += 1
+                reserved = True
+            task = asyncio.create_task(
+                asyncio.to_thread(dispatch.handle_request, payload, transport=SSE_TRANSPORT_LABEL)
+            )
+            response = await asyncio.shield(task)
+            if streaming:
+                assert session is not None
+                if response is not None and not session.put(response):
+                    await registry.close(token)
+                    return JSONResponse(
+                        {"error": "session_response_capacity_exceeded"}, status_code=503
+                    )
+                return JSONResponse({"accepted": True}, status_code=202)
+            return Response(status_code=204) if response is None else JSONResponse(response)
+        finally:
+            if reserved and session is not None:
+                session.pending -= 1
+            # Cancellation cannot undo a running dispatch thread. Keep its
+            # admission slot until the work actually completes.
+            if task is not None and not task.done():
+
+                def done(completed: asyncio.Task[Any]) -> None:
+                    if not completed.cancelled():
+                        completed.exception()
+                    admission.release()
+
+                task.add_done_callback(done)
+            else:
+                admission.release()
 
     async def messages(request: Request) -> Response:
-        if not _verify_bearer(request, key_store):
-            return JSONResponse({"error": "unauthorized"}, status_code=401)
-        try:
-            payload = await _read_json_object(request, max_body_bytes)
-        except _BodyError as exc:
-            return JSONResponse({"error": exc.error}, status_code=exc.status_code)
-        token = request.query_params.get("session", "")
-        if not token:
-            return JSONResponse({"error": "missing_session"}, status_code=400)
-        session = await registry.get(token)
-        if session is None:
-            return JSONResponse({"error": "unknown_session"}, status_code=404)
-
-        # Dispatch off the event loop — the per-tool subprocess can take
-        # multiple seconds and we don't want to wedge the listener.
-        response = await asyncio.to_thread(
-            dispatch.handle_request, payload, transport=SSE_TRANSPORT_LABEL
-        )
-        if response is not None:
-            await session.queue.put(response)
-        return JSONResponse({"accepted": True}, status_code=202)
+        return await execute(request, streaming=True)
 
     async def rpc(request: Request) -> Response:
-        """Synchronous JSON-RPC convenience endpoint.
+        return await execute(request, streaming=False)
 
-        The canonical MCP SSE pair (`GET /sse` + `POST /messages`) is
-        the right shape for streaming clients; programmatic callers
-        and tests do not need a session — they can POST one JSON-RPC
-        message and read the JSON response inline. Audit emission is
-        identical (`transport="sse"`) so this stays one auditable
-        surface, not two.
-        """
-        if not _verify_bearer(request, key_store):
-            return JSONResponse({"error": "unauthorized"}, status_code=401)
-        try:
-            payload = await _read_json_object(request, max_body_bytes)
-        except _BodyError as exc:
-            return JSONResponse({"error": exc.error}, status_code=exc.status_code)
-        response = await asyncio.to_thread(
-            dispatch.handle_request, payload, transport=SSE_TRANSPORT_LABEL
-        )
-        if response is None:
-            return Response(status_code=204)
-        return JSONResponse(response)
-
-    return Starlette(
+    app = Starlette(
         debug=False,
         routes=[
             Route("/healthz", healthz, methods=["GET"]),
@@ -355,6 +442,9 @@ def create_app(
             Route("/rpc", rpc, methods=["POST"]),
         ],
     )
+    app.state.admission = admission
+    app.state.sessions = registry
+    return app
 
 
 def serve() -> int:
