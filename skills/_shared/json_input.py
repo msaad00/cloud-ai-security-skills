@@ -97,6 +97,10 @@ def split_json_document(
             raise JsonInputError("JSON nesting limit exceeded") from None
         except json.JSONDecodeError:
             return None, iter(buf)
+        except ValueError:
+            raise JsonInputError("JSON number exceeds parser limits") from None
+    except ValueError:
+        raise JsonInputError("JSON number exceeds parser limits") from None
 
     first_index = len(head) - 1
     for line in it:

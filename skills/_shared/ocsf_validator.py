@@ -158,17 +158,15 @@ def validate_event(event: dict[str, Any]) -> list[str]:
                 f"`category_uid` {category_uid} does not match class {class_uid} "
                 f"({class_name_pin}); expected {expected_category}"
             )
-        # type_uid invariant per OCSF 1.8
-        if activity_id is not None and type_uid is not None:
-            expected_type_uid = class_uid * 100 + activity_id
-            if type_uid != expected_type_uid:
-                errors.append(
-                    f"`type_uid` must equal class_uid*100 + activity_id "
-                    f"= {expected_type_uid}, got {type_uid}"
-                )
-    # Unknown class_uid is allowed — caller may be emitting a class not yet
-    # registered in CLASS_ACTIVITY_NAMES. Cross-field invariants are skipped
-    # but core scalar checks above still run.
+    # The type_uid relationship is universal, even for extension/new classes.
+    # Only category and activity enumeration checks need a known class catalog.
+    if class_uid is not None and activity_id is not None and type_uid is not None:
+        expected_type_uid = class_uid * 100 + activity_id
+        if type_uid != expected_type_uid:
+            errors.append(
+                f"`type_uid` must equal class_uid*100 + activity_id "
+                f"= {expected_type_uid}, got {type_uid}"
+            )
 
     # status_id is [rec] not [req] by OCSF 1.8 but pinned as expected-when-present.
     status_id = event.get("status_id")

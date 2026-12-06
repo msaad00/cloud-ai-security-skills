@@ -235,3 +235,12 @@ def test_parser_recursion_failure_is_a_contract_error(monkeypatch, mode):
     with pytest.raises(JI.JsonInputError) as error:
         JI.split_json_document(["[]"], mode=mode)
     assert error.value.error_class == "contract"
+
+
+@pytest.mark.parametrize("prefix", ["", '{\n"n":'])
+def test_integer_parser_limit_is_a_payload_free_contract_error(prefix):
+    text = prefix + "9" * 5000 + ("}" if prefix else "")
+    with pytest.raises(JI.JsonInputError) as error:
+        JI.split_json_document(io_lines(text))
+    assert error.value.error_class == "contract"
+    assert "99999" not in str(error.value)

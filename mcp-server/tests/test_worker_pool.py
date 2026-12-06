@@ -427,3 +427,133 @@ def test_malformed_reply_returns_error_record(tmp_path, monkeypatch):
     r = pool.invoke(skill, [], "", os.environ.copy(), 5, spawn_command=spawn_command)
     assert r.returncode == 1
     pool.shutdown()
+
+
+def test_worker_hang_has_parent_deadline_and_recovers(tmp_path):
+    import threading
+
+    pool = _make_pool()
+    script = tmp_path / "hung.py"
+    script.write_text("import time\ntime.sleep(30)\n")
+    skill = _FakeSkill(name="deadline", entrypoint=script)
+    watchdog = threading.Timer(3, pool.shutdown)
+    watchdog.start()
+    started = time.monotonic()
+    try:
+        with pytest.raises(subprocess.TimeoutExpired):
+            pool.invoke(
+                skill, [], "", os.environ.copy(), 0.1, spawn_command=[sys.executable, str(script)]
+            )
+        assert time.monotonic() - started < 2
+        assert not pool._has_worker(skill.name)
+        good = _stub_worker_script(tmp_path)
+        result = pool.invoke(
+            skill,
+            ["--echo", "recovered"],
+            "",
+            os.environ.copy(),
+            5,
+            spawn_command=[sys.executable, str(good), "--worker"],
+        )
+        assert result.returncode == 0
+    finally:
+        watchdog.cancel()
+        pool.shutdown()
+
+
+def test_reply_headers_are_bounded_before_allocation():
+    import io
+
+    stream = io.BytesIO(b"X: " + b"x" * 100000)
+    _, overflow = WP._read_framed(stream, 1024)
+    assert overflow
+    assert stream.tell() <= 8193
+
+
+def test_warm_worker_scopes_identity_and_restarts_on_config_change(tmp_path):
+    import json
+
+    script = tmp_path / "context.py"
+    script.write_text(
+        "import sys, os, json\n"
+        f"sys.path.insert(0, {str(REPO_ROOT)!r})\n"
+        "from skills._shared.worker_harness import run_worker\n"
+        "def main():\n"
+        "    print(json.dumps([os.getpid(), os.environ.get('SKILL_CALLER_ID'), "
+        "os.environ.get('SKILL_CORRELATION_ID'), os.environ.get('TEST_CREDENTIAL')]))\n"
+        "run_worker(main)\n"
+    )
+    pool = _make_pool()
+    skill = _FakeSkill(name="context", entrypoint=script)
+    base = {k: v for k, v in os.environ.items() if not k.startswith("SKILL_")}
+
+    def invoke(extra):
+        result = pool.invoke(
+            skill, [], "", base | extra, 5, spawn_command=[sys.executable, str(script)]
+        )
+        assert result.returncode == 0
+        return json.loads(result.stdout)
+
+    try:
+        first = invoke({"SKILL_CALLER_ID": "alice", "SKILL_CORRELATION_ID": "one"})
+        second = invoke({"SKILL_CALLER_ID": "bob", "SKILL_CORRELATION_ID": "two"})
+        anonymous = invoke({})
+        changed = invoke({"TEST_CREDENTIAL": "synthetic-only"})
+        assert first[0] == second[0] == anonymous[0]
+        assert first[1:3] == ["alice", "one"]
+        assert second[1:3] == ["bob", "two"]
+        assert anonymous[1:3] == [None, None]
+        assert changed[0] != first[0]
+        assert changed[3] == "synthetic-only"
+    finally:
+        pool.shutdown()
+
+
+def test_busy_worker_is_not_reaped_as_idle(tmp_path, monkeypatch):
+    pool = _make_pool()
+    script = _stub_worker_script(tmp_path)
+    skill = _FakeSkill(name="busy", entrypoint=script)
+    try:
+        pool.invoke(
+            skill,
+            [],
+            "",
+            os.environ.copy(),
+            5,
+            spawn_command=[sys.executable, str(script), "--worker"],
+        )
+        worker = pool._workers[skill.name]
+        worker.last_used = time.monotonic() - 1000
+        with worker.lock:
+            pool._reap_idle()
+            assert pool._has_worker(skill.name)
+            assert worker.process.poll() is None
+    finally:
+        pool.shutdown()
+
+
+def test_queued_call_times_out_without_killing_active_worker(tmp_path):
+    import threading
+
+    pool = _make_pool()
+    script = _stub_worker_script(tmp_path)
+    skill = _FakeSkill(name="queued", entrypoint=script)
+    try:
+        pool.invoke(
+            skill,
+            [],
+            "",
+            os.environ.copy(),
+            5,
+            spawn_command=[sys.executable, str(script), "--worker"],
+        )
+        worker = pool._workers[skill.name]
+        admission = pool._invoke_locks[skill.name]
+        assert isinstance(admission, type(threading.Lock()))
+        with admission:
+            with pytest.raises(subprocess.TimeoutExpired):
+                pool.invoke(skill, [], "", os.environ.copy(), 0.02)
+        assert worker.process.poll() is None
+        assert pool._workers[skill.name] is worker
+    finally:
+        pool.shutdown()

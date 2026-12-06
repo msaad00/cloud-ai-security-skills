@@ -227,7 +227,8 @@ class TestExtractAttacks:
             product_fields={"aws/securityhub/annotations/mitre-technique": "T1552.005"},
         )
         attacks = extract_attacks(f)
-        assert attacks[0]["technique"]["uid"] == "T1552.005"
+        assert attacks[1]["technique"]["uid"] == "T1552.005"
+        assert "tactic" not in attacks[1]
 
     def test_product_fields_technique_creates_attack_if_no_tactic(self):
         f = _minimal_asff(
@@ -441,3 +442,18 @@ class TestGoldenFixture:
         assert len(produced) == len(expected)
         for p, e in zip(produced, expected):
             assert p == e
+
+
+def test_multiple_provider_techniques_are_preserved_without_invented_relationships():
+    finding = _minimal_asff(
+        types=["TTPs/Initial Access/Foo"],
+        product_fields={
+            "first/mitre-technique": "T1552.005",
+            "second/mitre-technique": "T1078",
+            "duplicate/mitre-technique": "T1078",
+        },
+    )
+    attacks = extract_attacks(finding)
+    assert attacks[0] == {"version": "v14", "tactic": {"uid": "TA0001", "name": "Initial Access"}}
+    assert [a["technique"]["uid"] for a in attacks if "technique" in a] == ["T1552.005", "T1078"]
+    assert all("tactic" not in a for a in attacks if "technique" in a)

@@ -360,13 +360,13 @@ def _validate_context(raw_context: Any, field_name: str) -> dict[str, Any] | Non
                 f"`{field_name}.{key}` is not a recognised field; "
                 f"allowed keys are {sorted(allowed)}"
             )
-        if isinstance(value, str):
-            validated[key] = value
-            continue
-        if isinstance(value, list) and all(isinstance(item, str) for item in value):
-            validated[key] = cast(list[str], value)
-            continue
-        raise ValueError(f"`{field_name}.{key}` must be a string or array of strings")
+        array_field = key in {"roles", "allowed_skills", "approver_ids", "approver_emails"}
+        if array_field:
+            if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+                raise ValueError(f"`{field_name}.{key}` must be an array of strings")
+        elif not isinstance(value, str):
+            raise ValueError(f"`{field_name}.{key}` must be a string")
+        validated[key] = value
     return validated
 
 

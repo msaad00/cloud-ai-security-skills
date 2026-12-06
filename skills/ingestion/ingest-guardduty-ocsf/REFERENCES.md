@@ -22,7 +22,7 @@
 - **Security Finding (2001) deprecation notice** — https://schema.ocsf.io/1.8.0/classes/security_finding
   Deprecated since OCSF 1.1. Our contract pins Detection Finding 2004 as the only finding class.
 
-## MITRE ATT&CK v14
+## MITRE ATT&CK baselines
 
 - **Enterprise matrix** — https://attack.mitre.org/versions/v14/matrices/enterprise/
 - **Techniques referenced by the curated type table**:
@@ -36,7 +36,7 @@
   - T1485 Data Destruction — https://attack.mitre.org/versions/v14/techniques/T1485/
   - T1496 Resource Hijacking — https://attack.mitre.org/versions/v14/techniques/T1496/
   - T1499 Endpoint Denial of Service — https://attack.mitre.org/versions/v14/techniques/T1499/
-  - T1530 Data from Cloud Storage Object — https://attack.mitre.org/versions/v14/techniques/T1530/
+  - T1530 Data from Cloud Storage — https://attack.mitre.org/versions/v14/techniques/T1530/
   - T1552 Unsecured Credentials — https://attack.mitre.org/versions/v14/techniques/T1552/
   - T1552.005 Cloud Instance Metadata API — https://attack.mitre.org/versions/v14/techniques/T1552/005/
   - T1562 Impair Defenses — https://attack.mitre.org/versions/v14/techniques/T1562/
@@ -45,3 +45,9 @@
   - T1580 Cloud Infrastructure Discovery — https://attack.mitre.org/versions/v14/techniques/T1580/
   - T1595 Active Scanning — https://attack.mitre.org/versions/v14/techniques/T1595/
   - T1048 Exfiltration Over Alternative Protocol — https://attack.mitre.org/versions/v14/techniques/T1048/
+
+Current normalization uses the pinned ATT&CK v20.1 catalog; historical v14 links
+above document the prior mapping. Current cloud-log impairment mapping:
+- https://attack.mitre.org/techniques/T1685/002/
+- https://attack.mitre.org/techniques/T1530/
+- https://attack.mitre.org/techniques/T1552/005/

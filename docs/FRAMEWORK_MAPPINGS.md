@@ -17,20 +17,21 @@ from individual `SKILL.md` files.
 
 ## Current posture
 
-| Framework | Status | Where it appears |
+| Framework / baseline | Implemented scope | Evidence and boundary |
 |---|---|---|
-| **OCSF 1.8** | core wire contract | all ingestion, detection, and view flows |
-| **MITRE ATT&CK v14** | legacy compatibility baseline | 81 mapped skills across cloud, identity, Kubernetes, container, MCP, SaaS, Databricks, and remediation paths. Auto-generated rollup in [`docs/FRAMEWORK_COVERAGE.md`](FRAMEWORK_COVERAGE.md); per-skill mapping in [`docs/framework-coverage.json`](framework-coverage.json) |
-| **MITRE ATT&CK v20.1** | migrated logging and firewall mappings | 5 mapped skills: four cloud-log impairment detectors and Snowflake network-policy disablement; tactic TA0112. See the [migration contract](../skills/detection-engineering/frameworks/README.md). |
-| **MITRE ATLAS** | partial but real | AI-oriented evaluation, discovery, MCP prompt-injection plus response-layer override and exfiltration detection, and the first AWS + GCP cloud-native model-artifact collection slices |
-| **CIS Benchmarks / Controls** | strong | AWS, GCP, Azure, Kubernetes, container evaluation skills |
-| **NIST CSF 2.0** | strong | evaluation and some remediation skills |
-| **OWASP LLM Top 10** | partial and growing | model-serving controls plus `detect-prompt-injection-mcp-proxy`, `detect-agent-credential-leak-mcp`, `detect-system-prompt-extraction`, `detect-tool-output-policy-bypass`, `detect-tool-output-exfiltration-instructions`, `detect-aws-model-artifact-download`, and `detect-gcp-model-artifact-download` |
-| **OWASP MCP Top 10** | partial and growing | `detect-mcp-tool-drift`, `detect-prompt-injection-mcp-proxy`, `detect-agent-credential-leak-mcp`, `detect-system-prompt-extraction`, `detect-tool-output-policy-bypass`, `detect-tool-output-exfiltration-instructions`, and MCP-related repo controls |
-| **SOC 2 TSC** | partial | evaluation and remediation mappings |
-| **ISO 27001:2022** | partial | CSPM/evaluation mappings |
-| **PCI DSS 4.0** | partial | AWS posture mappings today |
-| **NIST AI RMF** | real and growing | model-serving security, cloud control evidence, AI BOM, and roadmap items |
+| **OCSF 1.8.0** | Ingested events and detection findings; views consume OCSF and emit SARIF or Mermaid | [Pinned wire contract](../skills/detection-engineering/OCSF_CONTRACT.md), envelope checks and replayed fixtures. Native/bridge outputs have separate contracts. |
+| **MITRE ATT&CK v14 / 14.1** | Compatibility baseline for existing skill mappings | [Generated skill counts](FRAMEWORK_COVERAGE.md) and [registry](framework-coverage.json). A tagged skill is not a measured technique-coverage percentage. |
+| **MITRE ATT&CK v20.1** | Five migrated logging/firewall detectors plus GuardDuty normalization | [Pinned catalogs and migration contract](../skills/detection-engineering/frameworks/README.md). Checks IDs, names, tactics, parent relationships and retirement; other skills retain their declared baseline. |
+| **MITRE ATLAS 2026.11** | AI/MCP detectors, selected evaluation/discovery and model-artifact collection | Catalog validation for detector mappings; [labelled synthetic quality evidence](DETECTION_QUALITY.md) covers a subset of rules. No full-matrix or production-recall claim. |
+| **CIS Benchmarks / Controls** | Selected AWS, GCP, Azure, Kubernetes and container checks | [Per-control depth](COVERAGE_SNAPSHOT.md) distinguishes implemented checks from skill tags. Results depend on granted read permissions and assessed resources. |
+| **NIST CSF 2.0** | Evaluation and selected remediation control mappings | Explicit control references; supports evidence collection and review, not certification or organization-wide compliance. |
+| **OWASP LLM / MCP Top 10** | Selected model-serving controls and MCP input, output, credential and tool-drift detectors | [Per-control depth](COVERAGE_SNAPSHOT.md) and [quality cases](DETECTION_QUALITY.md); signature matches require analyst review. |
+| **SOC 2 TSC / ISO 27001:2022 / PCI DSS 4.0** | Selected evaluation, remediation and posture mappings | Technical evidence support; operating effectiveness and assessor conclusions remain outside the repo. |
+| **NIST AI RMF** | Model-serving checks, cloud evidence and AI BOM mappings | Shipped scope is listed in the registry; roadmap work is not counted as implemented coverage. |
+
+Counts and control depth live in the generated reports above so this overview
+does not maintain a second, drifting scoreboard. Taxonomy validation, synthetic
+detection tests, and operational effectiveness are separate evidence levels.
 
 ## By layer
 
@@ -45,7 +46,7 @@ from individual `SKILL.md` files.
 
 ## MITRE ATT&CK
 
-Strongest current ATT&CK coverage:
+Representative ATT&CK workflows:
 
 | Skill | Coverage |
 |---|---|

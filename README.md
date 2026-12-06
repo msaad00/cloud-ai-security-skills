@@ -67,12 +67,11 @@ Drop the last stage to see the raw OCSF Detection Finding. More paths: [`docs/QU
 | Map to frameworks | [Framework coverage](docs/FRAMEWORK_COVERAGE.md) |
 | Browse every doc | [Documentation index](docs/README.md) |
 
-## What this is
+## Why use it
 
-- **Deterministic skills, not prompts.** Each skill has an explicit contract, Python source, tests, and official references. Ingest and detect exchange JSONL; views produce SARIF or Mermaid, and discovery and evaluation use their documented formats. Detection rules produce findings from input evidence; models can orchestrate the workflow.
-- **A real contract on the wire.** Ingest and detect speak [OCSF 1.8](skills/detection-engineering/OCSF_CONTRACT.md); detections are Detection Finding `2004` with MITRE ATT&CK / ATLAS mappings, frozen by golden fixtures so a refactor that changes the shape fails CI.
-- **Writes are gated, audited, and re-verified.** Remediation defaults to dry-run. Each skill defines its approval, scope, audit stores, and verification path. A successful action is distinct from a later verification result; scheduling and evidence retention need operator configuration. Policy: [`docs/HITL_POLICY.md`](docs/HITL_POLICY.md).
-- **One codebase, every surface.** CLI, CI, MCP, the Python library, and reference runners reuse the shipped entrypoints. Their routing, credentials, audit, and execution limits differ; choose a surface for the workflow you need.
+- **From source evidence to an actionable finding.** Normalize provider logs, run explicit detection rules, and export findings to SARIF, Mermaid, or a configured data lake.
+- **Inspectable security logic.** Every skill includes a contract, Python source, tests, and official references. Agents select and compose skills; the rules determine the result.
+- **Portable workflows.** CLI, CI, MCP, the Python library, and reference runners reuse the same entrypoints. Start with the credential-free demo, then choose a deployment surface.
 
 ## How the loop closes
 
@@ -96,7 +95,7 @@ Details: [`docs/REMEDIATION_VERIFICATION.md`](docs/REMEDIATION_VERIFICATION.md) 
 | Output | 3 | S3 · Snowflake · ClickHouse |
 | Sources | 4 | warehouse query adapters |
 
-**134 shipped skills.** Live counts: [`docs/COVERAGE_SNAPSHOT.md`](docs/COVERAGE_SNAPSHOT.md). Vendor ingest matrix: [`docs/INGEST_COVERAGE.md`](docs/INGEST_COVERAGE.md). Why not roll your own: [`docs/WHY.md`](docs/WHY.md).
+Coverage by provider and framework: [`docs/COVERAGE_SNAPSHOT.md`](docs/COVERAGE_SNAPSHOT.md). Vendor ingest matrix: [`docs/INGEST_COVERAGE.md`](docs/INGEST_COVERAGE.md).
 
 ## Architecture
 
@@ -122,10 +121,9 @@ Deployment case study: [GCP event delivery and replay suppression](docs/GCP_RUNN
 
 Design rationale: [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) · [Security controls](SECURITY_BAR.md). Tests and CI gates: [`docs/CI_WORKFLOW.md`](docs/CI_WORKFLOW.md) · [`docs/TESTING.md`](docs/TESTING.md).
 
-**Invariant:** skills own facts, schemas, mappings, confidence, and audit. Orchestrators own workflow state and model choice only.
-
 ## Evidence and operating limits
 
+- **Mapping integrity:** [pinned ATT&CK and ATLAS catalogs](skills/detection-engineering/frameworks/README.md) check IDs, names, tactic relationships and retirement. OCSF fixtures are replayed through the wire-contract validator.
 - **Detection evidence:** framework tags identify rule mappings, not full ATT&CK
   or ATLAS coverage. The [quality gate](skills/detection-engineering/golden/README.md)
   uses synthetic positives and negatives; it does not establish production precision.
@@ -133,6 +131,7 @@ Design rationale: [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) · [Sec
   Retries and concurrent deliveries can produce duplicates; consumers must deduplicate
   by finding UID. Configure retention, retries and DLQs using the
   [runner contracts](runners/README.md).
+- **Bounded execution:** MCP and webhook admission limits cap concurrent work and request bursts. Warm workers enforce deadlines, isolate per-call identity context, and restart when credentials or runtime configuration change. Limits apply per process; see [performance controls](docs/PERFORMANCE.md).
 - **Capacity:** [runtime profiles](docs/RUNTIME_PROFILES.md) distinguish local tests
   from provider evidence. Validate throughput and failure recovery in your deployment.
 
@@ -174,7 +173,6 @@ automatically enabled by invoking a detector.
 |---|---|
 | Trust posture | [Security policy](SECURITY.md) · [Security controls](SECURITY_BAR.md) |
 | Fixture provenance | [Synthetic scenarios](skills/detection-engineering/golden/README.md) · [Captured-traffic evidence status](skills/detection-engineering/captured/README.md) |
-| MCP audit contract | [MCP audit contract](docs/MCP_AUDIT_CONTRACT.md) |
 | Framework mappings | [Mapping methodology](docs/FRAMEWORK_MAPPINGS.md) |
 | Security grades | [Security grades](docs/SECURITY_GRADES.md) |
 | Install | [Installation guide](docs/INSTALL.md) |
@@ -189,19 +187,7 @@ Full per-skill matrix: [Framework coverage](docs/FRAMEWORK_COVERAGE.md) · [`doc
 
 </details>
 
-<details>
-<summary><b>Layer output formats</b> — when OCSF vs native</summary>
 
-| Layer | Default | Why |
-|---|---|---|
-| Ingest · Detect | OCSF 1.8 | SIEM interop |
-| Evaluate | native | ops dashboards |
-| Discover | native / CycloneDX | not an event stream |
-| Remediate | native | state + audit trail |
-| View | SARIF / Mermaid | human review |
-| Output | pass-through | producer format |
-
-</details>
 
 ## Roadmap · contributing
 

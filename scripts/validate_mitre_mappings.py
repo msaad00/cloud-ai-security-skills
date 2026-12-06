@@ -73,6 +73,13 @@ def declarations(text: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         if not isinstance(child, ast.Dict):
             continue
         record = resolve(child, values)
+        # OCSF uses nested objects. Preserve their relationship context;
+        # checking each uid/name object alone misses wrong tactics and parents.
+        for field in ("technique", "sub_technique", "tactic"):
+            nested = record.get(field)
+            if isinstance(nested, dict):
+                record[field + "_uid"] = nested.get("uid")
+                record[field + "_name"] = nested.get("name")
         for field in ("technique", "sub_technique", "tactic"):
             uid = record.get(field + "_uid")
             if isinstance(uid, str) and ID.fullmatch(uid):
@@ -149,6 +156,32 @@ def check_source(
     return sorted(set(errors)), sorted(set(drift))
 
 
+def check_attack(attack: Any, catalogs: dict[str, Any]) -> list[str]:
+    """Validate an emitted OCSF mapping against its own declared baseline."""
+    if not isinstance(attack, dict):
+        return ["attack mapping must be an object"]
+    technique = attack.get("technique")
+    if technique is None and isinstance(attack.get("tactic"), dict):
+        technique = attack["tactic"]
+    if not isinstance(technique, dict) or not isinstance(technique.get("uid"), str):
+        return ["attack mapping requires technique.uid or tactic.uid"]
+    for field in ("technique", "sub_technique", "tactic"):
+        if field not in attack:
+            continue
+        value = attack[field]
+        if not isinstance(value, dict) or not isinstance(value.get("uid"), str):
+            return [f"{field}.uid must be a string"]
+        if not ID.fullmatch(value["uid"]):
+            return [f"invalid {field}.uid"]
+    version = attack.get("version")
+    if technique["uid"].startswith("AML."):
+        declaration = f"ATLAS_VERSION = {version!r}"
+    else:
+        declaration = f"MITRE_VERSION = {version!r}"
+    errors, drift = check_source(f"{declaration}\nmapping = {attack!r}", catalogs)
+    return errors + drift
+
+
 def main() -> int:
     catalogs = load_catalogs()
     errors: list[str] = []
@@ -159,6 +192,29 @@ def main() -> int:
         failures, notices = check_source(path.read_text(), catalogs, python=path.suffix == ".py")
         errors.extend(f"{path.relative_to(ROOT)}: {e}" for e in failures)
         drift.extend(f"{path.parent.parent.name}: {e}" for e in notices)
+    # Replayed golden outputs also exercise computed mappings that the source
+    # AST cannot resolve. Use each emitted mapping's version, not a file default.
+    for path in sorted((ROOT / "skills/detection-engineering/golden").glob("*.ocsf.jsonl")):
+        for lineno, line in enumerate(path.read_text().splitlines(), 1):
+            if not line.strip():
+                continue
+            event = json.loads(line)
+            if not isinstance(event, dict) or event.get("class_uid") != 2004:
+                continue
+            finding = event.get("finding_info")
+            attacks = finding.get("attacks") if isinstance(finding, dict) else None
+            feature = (
+                event.get("metadata", {}).get("product", {}).get("feature", {}).get("name", "")
+            )
+            if not attacks and feature.startswith("ingest-"):
+                continue  # Managed findings need not carry MITRE annotations.
+            if not isinstance(attacks, list) or not attacks:
+                errors.append(f"{path.name}:{lineno}: missing finding_info.attacks")
+                continue
+            for attack in attacks:
+                errors.extend(
+                    f"{path.name}:{lineno}: {error}" for error in check_attack(attack, catalogs)
+                )
     for entry in errors:
         print(entry)
     for entry in drift:

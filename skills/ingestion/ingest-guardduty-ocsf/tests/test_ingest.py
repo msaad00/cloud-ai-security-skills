@@ -106,8 +106,8 @@ class TestMapTypeToAttacks:
         )
         assert len(attacks) == 1
         a = attacks[0]
-        assert a["version"] == "v14"
-        assert a["tactic"]["uid"] == "TA0001"
+        assert a["version"] == "v20.1"
+        assert a["tactic"]["uid"] == "TA0006"
         assert a["technique"]["uid"] == "T1552"
         assert a["sub_technique"]["uid"] == "T1552.005"
 
@@ -122,7 +122,7 @@ class TestMapTypeToAttacks:
         attacks = map_type_to_attacks("Exfiltration:IAMUser/SomeNewVariant.A")
         assert len(attacks) == 1
         assert attacks[0]["tactic"]["uid"] == "TA0010"
-        assert attacks[0]["technique"]["uid"] == ""
+        assert "technique" not in attacks[0]
 
     def test_unknown_threat_purpose_empty(self):
         assert map_type_to_attacks("FooBarBaz:IAMUser/Nothing") == []
@@ -453,3 +453,19 @@ class TestGoldenFixture:
         assert len(produced) == len(expected)
         for p, e in zip(produced, expected):
             assert p == e
+
+
+def test_every_curated_mapping_matches_pinned_catalog():
+    from ingest import _TYPE_TECHNIQUE
+
+    from scripts.validate_mitre_mappings import check_attack, load_catalogs
+
+    catalogs = load_catalogs()
+    for finding_type in _TYPE_TECHNIQUE:
+        for attack in map_type_to_attacks(finding_type):
+            assert check_attack(attack, catalogs) == [], finding_type
+
+
+def test_s3_public_access_change_does_not_claim_compute_technique():
+    attacks = map_type_to_attacks("Policy:S3/BucketBlockPublicAccessDisabled")
+    assert attacks and "technique" not in attacks[0]

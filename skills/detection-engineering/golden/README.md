@@ -28,7 +28,7 @@ inputs — the snapshot proves a *contract*, not a *capture*.
 
 - The ingester accepts the documented vendor schema.
 - The detector / converter is deterministic for that input.
-- The OCSF envelope is valid against the OCSF JSON Schema.
+- The OCSF envelope satisfies the repo's pinned wire-contract validator (not a full upstream JSON Schema validation).
 - Re-running the same input produces byte-identical output.
 
 ## What these fixtures do NOT verify

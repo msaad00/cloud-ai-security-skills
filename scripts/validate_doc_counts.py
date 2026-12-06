@@ -74,12 +74,11 @@ def main() -> int:
     readme = REPO_ROOT / "README.md"
     skill_index = REPO_ROOT / "docs" / "SKILL_INDEX.md"
     agents = REPO_ROOT / "AGENTS.md"
-    mappings = REPO_ROOT / "docs" / "FRAMEWORK_MAPPINGS.md"
     architecture = REPO_ROOT / "ARCHITECTURE.md"
 
     candidates: list[str | None] = [
         check(readme, r"(\d+)\s+deterministic security skills", total, "README total"),
-        check(readme, r"\*\*(\d+)\s+shipped skills\.\*\*", total, "README total (footer)"),
+        check(readme, r"(\d+)\s+composable skills", total, "README intro total"),
         check(readme, r"\| Ingest \| (\d+) \|", layers["ingestion"], "README ingest"),
         check(readme, r"\| Discover \| (\d+) \|", layers["discovery"], "README discover"),
         check(readme, r"\| Detect \| (\d+) \|", layers["detection"], "README detect"),
@@ -126,18 +125,8 @@ def main() -> int:
             "AGENTS remediation",
         ),
         check(agents, r"`output/`\*\*:\s+(\d+)\s+append-only", layers["output"], "AGENTS output"),
-        check(
-            mappings,
-            r"MITRE ATT&CK v14\*\*\s+\|\s+[^|]+\|\s+(\d+)\s+mapped skills",
-            fws.get("mitre-attack-v14", 0),
-            "FRAMEWORK_MAPPINGS ATT&CK v14",
-        ),
-        check(
-            mappings,
-            r"MITRE ATT&CK v20\.1\*\*\s+\|\s+[^|]+\|\s+(\d+)\s+mapped skills",
-            fws.get("mitre-attack-v20.1", 0),
-            "FRAMEWORK_MAPPINGS ATT&CK v20.1",
-        ),
+        # Framework prose links to generated rollups instead of repeating
+        # counts. generate_framework_coverage_doc.py --check owns those totals.
         check(architecture, r"repo ships \*\*(\d+) skills\*\*", total, "ARCHITECTURE total"),
         check(
             architecture, r"(\d+) ingest skills plus", layers["ingestion"], "ARCHITECTURE ingest"

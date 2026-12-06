@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "repo_version": "0.15.0",
   "frameworks": [
     {
@@ -2634,7 +2634,7 @@
       ],
       "frameworks": [
         "ocsf-1.8",
-        "mitre-attack-v14"
+        "mitre-attack-v20.1"
       ],
       "coverage_status": "validated",
       "execution_modes": [

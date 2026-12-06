@@ -128,3 +128,42 @@ def test_name_optional_valid_mapping_passes(catalogs):
         catalogs,
     )
     assert errors == []
+
+
+@pytest.mark.parametrize(
+    "mapping,fragment",
+    [
+        ({"technique": {"uid": "T1078"}, "tactic": {"uid": "TA0006"}}, "tactic"),
+        ({"technique": {"uid": "TA0006"}}, "kind"),
+        ({"technique": {"uid": "T1078"}, "sub_technique": {"uid": "T1098.001"}}, "parent"),
+        ({"technique": {"uid": "T1078"}, "sub_technique": {"uid": "T1078"}}, "sub-technique"),
+    ],
+)
+def test_nested_ocsf_relationships_are_checked(mapping, fragment, catalogs):
+    errors, _ = check_source(f"mapping = {mapping!r}", catalogs)
+    assert any(fragment in error for error in errors)
+
+
+def test_emitted_golden_mapping_is_checked_with_its_version(tmp_path, monkeypatch):
+    import scripts.validate_mitre_mappings as validator
+
+    golden = tmp_path / "skills/detection-engineering/golden"
+    golden.mkdir(parents=True)
+    event = {
+        "class_uid": 2004,
+        "finding_info": {
+            "attacks": [
+                {
+                    "version": "v20.1",
+                    "technique": {"uid": "T1562.008"},
+                }
+            ]
+        },
+    }
+    path = golden / "regression.ocsf.jsonl"
+    path.write_text(json.dumps(event))
+    monkeypatch.setattr(validator, "ROOT", tmp_path)
+    assert validator.main() == 1
+    event["finding_info"]["attacks"][0]["technique"]["uid"] = "T1685.002"
+    path.write_text(json.dumps(event))
+    assert validator.main() == 0

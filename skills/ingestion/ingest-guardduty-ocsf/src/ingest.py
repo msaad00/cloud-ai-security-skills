@@ -28,7 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from skills._shared.identity import VENDOR_NAME  # noqa: E402
+from skills._shared.identity import VENDOR_NAME, require_source_id  # noqa: E402
 from skills._shared.json_input import split_json_document  # noqa: E402
 from skills._shared.timestamps import (  # noqa: E402
     TimestampUnparseable,
@@ -58,7 +58,7 @@ SEVERITY_MEDIUM = 3
 SEVERITY_HIGH = 4
 SEVERITY_CRITICAL = 5
 
-MITRE_VERSION = "v14"
+MITRE_VERSION = "v20.1"
 
 
 # ---------------------------------------------------------------------------
@@ -143,32 +143,26 @@ _TYPE_TECHNIQUE: dict[str, tuple[str, str, str | None, str | None]] = {
         None,
     ),
     "Discovery:S3/TorIPCaller": ("T1580", "Cloud Infrastructure Discovery", None, None),
-    "Exfiltration:S3/ObjectRead.Unusual": ("T1530", "Data from Cloud Storage Object", None, None),
-    "Exfiltration:S3/MaliciousIPCaller": ("T1530", "Data from Cloud Storage Object", None, None),
+    "Exfiltration:S3/ObjectRead.Unusual": ("T1530", "Data from Cloud Storage", None, None),
+    "Exfiltration:S3/MaliciousIPCaller": ("T1530", "Data from Cloud Storage", None, None),
     "Impact:S3/MaliciousIPCaller.Custom": ("T1485", "Data Destruction", None, None),
     "Stealth:IAMUser/CloudTrailLoggingDisabled": (
-        "T1562",
-        "Impair Defenses",
-        "T1562.008",
-        "Disable or Modify Cloud Logs",
+        "T1685",
+        "Disable or Modify Tools",
+        "T1685.002",
+        "Disable or Modify Cloud Log",
     ),
     "Stealth:IAMUser/LoggingConfigurationModified": (
-        "T1562",
-        "Impair Defenses",
-        "T1562.008",
-        "Disable or Modify Cloud Logs",
+        "T1685",
+        "Disable or Modify Tools",
+        "T1685.002",
+        "Disable or Modify Cloud Log",
     ),
     "Stealth:S3/ServerAccessLoggingDisabled": (
-        "T1562",
-        "Impair Defenses",
-        "T1562.008",
-        "Disable or Modify Cloud Logs",
-    ),
-    "Policy:S3/BucketBlockPublicAccessDisabled": (
-        "T1578",
-        "Modify Cloud Compute Infrastructure",
-        None,
-        None,
+        "T1685",
+        "Disable or Modify Tools",
+        "T1685.002",
+        "Disable or Modify Cloud Log",
     ),
     "PrivilegeEscalation:IAMUser/AdministrativePermissions": (
         "T1098",
@@ -177,6 +171,21 @@ _TYPE_TECHNIQUE: dict[str, tuple[str, str, str | None, str | None]] = {
         "Additional Cloud Roles",
     ),
     "Persistence:IAMUser/AnomalousBehavior": ("T1098", "Account Manipulation", None, None),
+}
+
+
+# A vendor ThreatPurpose is not a MITRE tactic. Exact technique mappings
+# override it where their catalog relationships differ.
+_TECHNIQUE_TACTIC: dict[str, tuple[str, str]] = {
+    "T1552": ("Credential Access", "TA0006"),
+    "T1110": ("Credential Access", "TA0006"),
+    "T1499": ("Impact", "TA0040"),
+    "T1048": ("Exfiltration", "TA0010"),
+    "T1071": ("Command and Control", "TA0011"),
+    "T1580": ("Discovery", "TA0007"),
+    "T1046": ("Discovery", "TA0007"),
+    "T1530": ("Collection", "TA0009"),
+    "T1685": ("Defense Impairment", "TA0112"),
 }
 
 
@@ -218,13 +227,16 @@ def map_type_to_attacks(finding_type: str) -> list[dict[str, Any]]:
     exact = _TYPE_TECHNIQUE.get(finding_type)
     if exact:
         tech_uid, tech_name, sub_uid, sub_name = exact
+        if tech_uid in _TECHNIQUE_TACTIC:
+            tactic_name, tactic_uid = _TECHNIQUE_TACTIC[tech_uid]
+            attack["tactic"] = {"name": tactic_name, "uid": tactic_uid}
         attack["technique"] = {"name": tech_name, "uid": tech_uid}
         if sub_uid and sub_name:
             attack["sub_technique"] = {"name": sub_name, "uid": sub_uid}
     else:
         # Tactic-only fallback: no technique known for this exact Type.
         # Still emit the tactic so downstream pivots work.
-        attack["technique"] = {"name": "Unknown", "uid": ""}
+        pass  # Omit unknown technique; retain the known tactic.
 
     return [attack]
 
@@ -313,12 +325,12 @@ def _build_resources(resource: dict[str, Any] | None) -> list[dict[str, Any]]:
 
 
 def _short(s: str) -> str:
-    return hashlib.sha256((s or "").encode()).hexdigest()[:8]
+    return hashlib.sha256((s or "").encode()).hexdigest()[:32]
 
 
 def _build_canonical_finding(raw: dict[str, Any]) -> dict[str, Any]:
     """Convert one raw GuardDuty finding into the repo's canonical finding shape."""
-    gd_id = raw.get("Id", "") or ""
+    gd_id = require_source_id(raw.get("Id"))
     finding_type = raw.get("Type", "") or ""
     title = raw.get("Title", "") or finding_type
     desc = raw.get("Description", "") or title
@@ -336,7 +348,8 @@ def _build_canonical_finding(raw: dict[str, Any]) -> dict[str, Any]:
 
     attacks = map_type_to_attacks(finding_type)
 
-    finding_uid = f"det-gd-{_short(gd_id)}"
+    identity_material = json.dumps([account_id, region, gd_id], separators=(",", ":"))
+    finding_uid = f"det-gd-v2-{_short(identity_material)}"
 
     time_ms = require_ts_ms(updated)
     first_seen_ms = parse_ts_ms(first_seen) or time_ms

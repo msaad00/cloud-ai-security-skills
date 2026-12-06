@@ -44,3 +44,17 @@ def information_uri() -> str:
 VENDOR_NAME = vendor_name()
 PRODUCT_NAME = product_name()
 INFORMATION_URI = information_uri()
+
+
+def require_source_id(value: object) -> str:
+    """Reject malformed provider IDs without echoing untrusted identity data."""
+    if (
+        not isinstance(value, str)
+        or not value.strip()
+        or len(value) > 4096
+        or not value.isprintable()
+    ):
+        raise ValueError(
+            "source identity must be a nonblank printable string of at most 4096 characters"
+        )
+    return value
