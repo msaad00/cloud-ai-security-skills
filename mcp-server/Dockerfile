@@ -57,6 +57,8 @@ RUN groupadd --system --gid 65532 nonroot \
 COPY --from=build /install /usr/local
 
 # Only what the server runtime needs.
+# MCP initialization reports the repository release version.
+COPY --chown=65532:65532 pyproject.toml /app/pyproject.toml
 COPY --chown=65532:65532 mcp-server/src /app/mcp-server/src
 COPY --chown=65532:65532 skills         /app/skills
 

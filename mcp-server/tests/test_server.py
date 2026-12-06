@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -46,6 +47,8 @@ def _initialize(proc: subprocess.Popen[bytes]) -> None:
     _send_message(proc, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     response = _read_message(proc)
     assert response["result"]["serverInfo"]["name"] == "cloud-ai-security-skills"
+    version = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())["project"]["version"]
+    assert response["result"]["serverInfo"]["version"] == version
     _send_message(proc, {"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}})
 
 

@@ -77,6 +77,8 @@ COPY --from=build /install /usr/local
 # public-facing), so we can't import it as a Python package — the CMD
 # below uses `--app-dir` to put the source directory on sys.path and
 # load `server:app` by module name instead.
+# MCP initialization reports the repository release version.
+COPY --chown=65532:65532 pyproject.toml /app/pyproject.toml
 COPY --chown=65532:65532 mcp-server/src                 /app/mcp-server/src
 COPY --chown=65532:65532 skills                         /app/skills
 COPY --chown=65532:65532 runners/webhook-receiver/src   /app/runners/webhook-receiver/src
