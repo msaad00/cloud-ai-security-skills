@@ -54,6 +54,9 @@ map to Credential Access; cloud object reads map to Collection; discovery
 maps to Discovery; denial of service maps to Impact; cloud-log impairment maps
 to T1685.002 / TA0112. Source finding types remain available in the output.
 
+S3 public-access policy changes do not claim the compute-infrastructure
+technique T1578; they retain only the recognized purpose tactic.
+
 Unknown exact types keep a recognized tactic without an empty technique UID.
 Unknown purposes have no MITRE annotation. These are normalization mappings,
 not a new detection or proof of the attack mechanism.

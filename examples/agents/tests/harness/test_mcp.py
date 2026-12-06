@@ -193,3 +193,11 @@ class TestSdkPresetOverlay:
         monkeypatch.setenv("CLOUD_SECURITY_MCP_PRESET", str(preset_path))
         with pytest.raises(ValueError, match="empty"):
             load_sdk_profile()
+
+
+def test_sdk_caller_roles_follow_mcp_schema():
+    from sdk_agent_common import caller_context_from_profile
+
+    for raw, expected in [("reader, analyst", ["reader", "analyst"]), (["reader"], ["reader"])]:
+        context = caller_context_from_profile({"caller_context": {"roles": raw}})
+        assert context["roles"] == expected

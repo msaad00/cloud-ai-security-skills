@@ -464,3 +464,8 @@ def test_every_curated_mapping_matches_pinned_catalog():
     for finding_type in _TYPE_TECHNIQUE:
         for attack in map_type_to_attacks(finding_type):
             assert check_attack(attack, catalogs) == [], finding_type
+
+
+def test_s3_public_access_change_does_not_claim_compute_technique():
+    attacks = map_type_to_attacks("Policy:S3/BucketBlockPublicAccessDisabled")
+    assert attacks and "technique" not in attacks[0]

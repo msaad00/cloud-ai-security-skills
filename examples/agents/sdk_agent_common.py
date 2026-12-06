@@ -164,11 +164,16 @@ def caller_context_from_profile(profile: dict[str, Any]) -> dict[str, Any]:
         allowed_skills = [part.strip() for part in allowed.split(",") if part.strip()]
     else:
         allowed_skills = [skill for skill in allowed if isinstance(skill, str) and skill.strip()]
+    roles = caller.get("roles", ["security_engineer"])
+    if isinstance(roles, str):
+        roles = [role.strip() for role in roles.split(",") if role.strip()]
+    if not isinstance(roles, list) or not all(isinstance(role, str) for role in roles):
+        raise ValueError("caller roles must be strings")
     return {
         "user_id": str(caller.get("user_id", "sdk-agent")),
         "email": str(caller.get("email", "sdk-agent@example.com")),
         "session_id": str(caller.get("session_id", "sdk-demo-session")),
-        "roles": str(caller.get("roles", "security_engineer")),
+        "roles": roles,
         "allowed_skills": allowed_skills,
     }
 

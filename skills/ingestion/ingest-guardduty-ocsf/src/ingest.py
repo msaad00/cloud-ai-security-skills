@@ -164,12 +164,6 @@ _TYPE_TECHNIQUE: dict[str, tuple[str, str, str | None, str | None]] = {
         "T1685.002",
         "Disable or Modify Cloud Log",
     ),
-    "Policy:S3/BucketBlockPublicAccessDisabled": (
-        "T1578",
-        "Modify Cloud Compute Infrastructure",
-        None,
-        None,
-    ),
     "PrivilegeEscalation:IAMUser/AdministrativePermissions": (
         "T1098",
         "Account Manipulation",
@@ -192,7 +186,6 @@ _TECHNIQUE_TACTIC: dict[str, tuple[str, str]] = {
     "T1046": ("Discovery", "TA0007"),
     "T1530": ("Collection", "TA0009"),
     "T1685": ("Defense Impairment", "TA0112"),
-    "T1578": ("Defense Impairment", "TA0112"),
 }
 
 
