@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from scripts.validate_sfn_iam import INFRA, validate
@@ -31,7 +33,8 @@ def test_cloudformation_rejects_added_grant():
 
 
 def test_duplicate_exception_statement_is_rejected():
-    changed = TF.replace('Sid      = "XRayTracing"', 'Sid      = "CloudWatchLogs"')
+    changed = re.sub(r'Sid\s*=\s*"XRayTracing"', 'Sid = "CloudWatchLogs"', TF)
+    assert changed != TF
     with pytest.raises(ValueError):
         validate(changed, CFN)
 
