@@ -45,6 +45,8 @@ def test_receiver_boots_from_dockerfile_layout(tmp_path):
         if src == "skills":
             # Large tree and read-only use: a symlink is enough.
             target.symlink_to(REPO_ROOT / src, target_is_directory=True)
+        elif (REPO_ROOT / src).is_file():
+            shutil.copy2(REPO_ROOT / src, target)
         else:
             shutil.copytree(REPO_ROOT / src, target)
     app_dir = image_root / _app_dir(stage).lstrip("/")
