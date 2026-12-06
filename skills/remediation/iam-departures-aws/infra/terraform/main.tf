@@ -472,18 +472,19 @@ resource "aws_iam_role_policy" "sfn" {
         Sid    = "CloudWatchLogs"
         Effect = "Allow"
         Action = [
-          "logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents",
           "logs:CreateLogDelivery", "logs:GetLogDelivery", "logs:UpdateLogDelivery",
           "logs:DeleteLogDelivery", "logs:ListLogDeliveries",
           "logs:PutResourcePolicy", "logs:DescribeResourcePolicies", "logs:DescribeLogGroups"
         ]
+        # agent-bom: ignore[TF-SEC-004] expires=2027-03-05 owner=msaad00 AWS requires unscoped log-delivery APIs; exact actions gated by validate_sfn_iam.py. See docs/IAM_WILDCARD_REVIEW.md.
         Resource = "*"
       },
       {
         # WILDCARD_OK: X-Ray telemetry APIs require Resource = "*".
-        Sid      = "XRayTracing"
-        Effect   = "Allow"
-        Action   = ["xray:PutTraceSegments", "xray:PutTelemetryRecords", "xray:GetSamplingRules", "xray:GetSamplingTargets"]
+        Sid    = "XRayTracing"
+        Effect = "Allow"
+        Action = ["xray:PutTraceSegments", "xray:PutTelemetryRecords", "xray:GetSamplingRules", "xray:GetSamplingTargets"]
+        # agent-bom: ignore[TF-SEC-004] expires=2027-03-05 owner=msaad00 AWS requires unscoped X-Ray tracing APIs; exact actions gated by validate_sfn_iam.py. See docs/IAM_WILDCARD_REVIEW.md.
         Resource = "*"
       }
     ]
