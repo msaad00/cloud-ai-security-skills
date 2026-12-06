@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SINKS_PATH = REPO_ROOT / "runners" / "webhook-receiver" / "src" / "sinks.py"
@@ -54,3 +58,124 @@ def test_sinks_uses_shared_wrapper_only_rule():
     import arg_policy
 
     assert sinks.is_wrapper_only_env is arg_policy.is_wrapper_only_env
+
+
+@pytest.mark.parametrize(
+    "target,options",
+    [
+        ("s3", {"bucket": "example-security-lake", "prefix": "findings"}),
+        ("snowflake", {"table": "security.events"}),
+        ("clickhouse", {"table": "security.events"}),
+    ],
+)
+def test_real_entrypoint_dry_run_receipt(target, options):
+    sinks = _load_sinks()
+    result = sinks.fan_out(
+        b'{"id":1}\n',
+        "test",
+        env={"WEBHOOK_SINK_TARGETS": target, "WEBHOOK_SINK_CONFIG": json.dumps({target: options})},
+    )[0]
+    assert result.ok, result.error
+    assert result.status == "dry_run"
+    assert result.receipt["dry_run"] is True
+    assert result.receipt["input_records"] == 1
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        {},
+        {"s3": {"bucket": "x"}},
+        {"s3": {"bucket": "x", "prefix": "p", "args": ["--apply"]}},
+        {"s3": {"bucket": "x", "prefix": "p", "mode": "apply"}},
+        {
+            "s3": {
+                "bucket": "x",
+                "prefix": "p",
+                "mode": "apply",
+                "approval": {"approver": "alice", "role": "viewer", "reference": "change-1"},
+            }
+        },
+    ],
+)
+def test_invalid_configuration_never_launches(config, monkeypatch):
+    sinks = _load_sinks()
+
+    def forbidden(*a, **k):
+        pytest.fail("invalid configuration launched a child")
+
+    monkeypatch.setattr(sinks.subprocess, "run", forbidden)
+    with pytest.raises(ValueError):
+        sinks.fan_out(
+            b"{}",
+            "test",
+            env={"WEBHOOK_SINK_TARGETS": "s3", "WEBHOOK_SINK_CONFIG": json.dumps(config)},
+        )
+
+
+def test_apply_requires_receipt_and_scoped_credentials(monkeypatch):
+    sinks = _load_sinks()
+    calls = []
+
+    def fake(command, **kwargs):
+        calls.append((command, kwargs))
+        return subprocess.CompletedProcess(
+            command,
+            0,
+            b'{"record_type":"sink_result","sink":"s3","dry_run":false,"input_records":1,"written_records":1}',
+            b"",
+        )
+
+    monkeypatch.setattr(sinks.subprocess, "run", fake)
+    approval = {"approver": "alice", "role": "security_lead", "reference": "change-1"}
+    config = {
+        "s3": {
+            "bucket": "example-security-lake",
+            "prefix": "findings",
+            "mode": "apply",
+            "approval": approval,
+        }
+    }
+    result = sinks.fan_out(
+        b"{}\n",
+        "test",
+        env={
+            "WEBHOOK_SINK_TARGETS": "s3",
+            "WEBHOOK_SINK_CONFIG": json.dumps(config),
+            "AWS_SESSION_TOKEN": "test-token",
+            "SNOWFLAKE_PASSWORD": "other-secret",
+            "WEBHOOK_BEARER_TOKEN": "wrapper-secret",
+        },
+    )[0]
+    assert result.status == "delivered"
+    assert result.receipt["approval"] == approval
+    command, kwargs = calls[0]
+    assert command[-1] == "--apply"
+    assert kwargs["env"]["AWS_SESSION_TOKEN"] == "test-token"
+    assert "SNOWFLAKE_PASSWORD" not in kwargs["env"]
+    assert "WEBHOOK_BEARER_TOKEN" not in kwargs["env"]
+
+
+@pytest.mark.parametrize(
+    "stdout",
+    [
+        b"",
+        b"{}",
+        b'{"record_type":"sink_result","sink":"s3","dry_run":true,"input_records":1,"written_records":1}',
+    ],
+)
+def test_zero_exit_without_valid_receipt_is_failure(stdout, monkeypatch):
+    sinks = _load_sinks()
+    monkeypatch.setattr(
+        sinks.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess([], 0, stdout, b"")
+    )
+    result = sinks.fan_out(
+        b"{}",
+        "test",
+        env={
+            "WEBHOOK_SINK_TARGETS": "s3",
+            "WEBHOOK_SINK_CONFIG": json.dumps({"s3": {"bucket": "example", "prefix": "p"}}),
+        },
+    )[0]
+    assert not result.ok
+    assert result.status == "failed"
