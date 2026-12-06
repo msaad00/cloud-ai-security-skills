@@ -38,6 +38,7 @@ Pre-1.0 MINOR release with breaking identity and mapping changes. Follow the
 
 ### Fixed
 
+- Updated pinned Python dependencies and GitHub Actions since 0.15.0.
 - Warm MCP workers enforce parent deadlines, bound response headers, preserve
   busy workers during idle reaping, isolate caller/audit context per request,
   and restart on credential or runtime-configuration changes.
