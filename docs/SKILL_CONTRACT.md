@@ -1,6 +1,9 @@
 # Skill Contract
 
-This document defines the minimum contract for a shipped skill in `cloud-ai-security-skills`.
+This document defines the minimum repo-specific contract for a shipped skill in
+`cloud-ai-security-skills`. Extended fields and structured metadata are consumed
+by this repo’s registry. Native client portability requires a separate validated
+projection; see [native skill portability](AGENT_DESIGN.md#native-skill-portability-is-a-separate-contract).
 
 The goal is to keep skills:
 

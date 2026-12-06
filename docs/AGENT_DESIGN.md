@@ -19,6 +19,20 @@ run focused positive, negative and failure-path tests. Regenerate affected
 artifacts through their owning scripts. A mapping identifier or successful
 synthetic example is not evidence of production detection accuracy.
 
+### Native skill portability is a separate contract
+
+The repo's frontmatter is an extended internal contract, not a claim of strict
+Agent Skills format compliance. The [Agent Skills specification](https://agentskills.io/specification)
+limits descriptions to 1,024 characters and defines metadata values as strings.
+Some bundles exceed that description limit, and this repo uses structured
+framework/cloud lists in metadata. MCP consumes the repo contract directly;
+that does not prove a strict native skill loader will accept the same files.
+
+Before publishing native client bundles, add a validated export adapter that
+preserves concise routing, guardrails and references while projecting extended
+metadata into the target format. Test the actual target loader; do not silently
+truncate safety instructions or change the internal registry to satisfy it.
+
 ## Delegate bounded work
 
 Use the host's delegation feature only when permitted and useful. Independent
