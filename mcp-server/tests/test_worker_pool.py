@@ -557,3 +557,83 @@ def test_queued_call_times_out_without_killing_active_worker(tmp_path):
         assert pool._workers[skill.name] is worker
     finally:
         pool.shutdown()
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_capture_overflow_kills_worker_and_next_call_recovers(tmp_path, monkeypatch, stream):
+    monkeypatch.setenv("CLOUD_SECURITY_MCP_WORKER_MAX_BYTES", "1024")
+    script = tmp_path / "capture.py"
+    script.write_text(
+        "import sys\n"
+        f"sys.path.insert(0, {str(REPO_ROOT)!r})\n"
+        "from skills._shared.worker_harness import run_worker\n"
+        "def main():\n"
+        "    if '--overflow' in sys.argv:\n"
+        f"        sys.{stream}.write('é' * 600)\n"
+        "    else:\n"
+        "        print('recovered')\n"
+        "run_worker(main)\n"
+    )
+    pool = _make_pool()
+    skill = _FakeSkill(name="capture", entrypoint=script)
+    try:
+        result = pool.invoke(
+            skill,
+            ["--overflow"],
+            "",
+            os.environ.copy(),
+            5,
+            spawn_command=[sys.executable, str(script)],
+        )
+        assert result.returncode == 1
+        assert result.stdout == ""
+        assert "exceeded" in result.stderr
+        assert not pool._has_worker(skill.name)
+        recovered = pool.invoke(
+            skill,
+            [],
+            "",
+            os.environ.copy(),
+            5,
+            spawn_command=[sys.executable, str(script)],
+        )
+        assert recovered.returncode == 0
+        assert recovered.stdout == "recovered\n"
+    finally:
+        pool.shutdown()
+
+
+def test_capture_shared_budget_latches_overflow_and_restores_streams():
+    from skills._shared.worker_harness import _dispatch_one
+
+    original = (sys.stdout, sys.stderr, sys.stdin)
+
+    def main():
+        sys.stdout.write("x" * 600)
+        try:
+            sys.stderr.write("y" * 600)
+        except Exception:
+            pass
+        return 0
+
+    result = _dispatch_one(main, {"output_limit_bytes": 1024})
+    assert result["output_overflow"] is True
+    assert result["stdout"] == ""
+    assert result["exit_code"] == 1
+    assert (sys.stdout, sys.stderr, sys.stdin) == original
+    assert _dispatch_one(lambda: print("ok"), {"output_limit_bytes": 1024})["stdout"] == "ok\n"
+
+
+def test_capture_enforces_limit_before_retaining_large_write():
+    from skills._shared.worker_harness import (
+        _BoundedCapture,
+        _CaptureBudget,
+        _OutputLimitExceeded,
+    )
+
+    capture = _BoundedCapture(_CaptureBudget(1024))
+    capture.write("é" * 512)
+    assert len(capture.getvalue()) == 512
+    with pytest.raises(_OutputLimitExceeded):
+        capture.write("sensitive" * 100000)
+    assert capture.getvalue() == "é" * 512

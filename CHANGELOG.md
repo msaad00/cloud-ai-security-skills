@@ -11,7 +11,12 @@ The format is loosely based on Keep a Changelog.
 
 ## [Unreleased]
 
-No changes yet.
+### Fixed
+
+- Warm MCP workers now bound captured stdout and stderr before retaining output,
+  using a shared UTF-8 byte budget. Overflow discards partial output and retires
+  the worker; the next call starts fresh. This closes a memory-growth gap before
+  the parent reply-size check. Normal findings and mapping contracts are unchanged.
 
 ## [0.16.0] — 2026-12-06 — Identity and mapping integrity
 
