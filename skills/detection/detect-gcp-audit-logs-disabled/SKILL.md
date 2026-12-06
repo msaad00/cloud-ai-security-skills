@@ -4,7 +4,7 @@ description: >-
   Detect successful GCP Cloud Logging `DeleteSink` and `DeleteLog` API calls
   from OCSF 1.8 API Activity records emitted by ingest-gcp-audit-ocsf. Emits
   an OCSF 1.8 Detection Finding (class 2004) tagged with MITRE ATT&CK
-  T1562.001 (Disable or Modify Tools) when a log sink or log stream is
+  T1685.002 (Disable or Modify Cloud Log) when a log sink or log stream is
   explicitly deleted. Use when the user mentions "GCP audit logs disabled,"
   "logging sink deleted," "DeleteLog," or "defense evasion in GCP logging."
   Do NOT use as a posture-at-rest check, to infer IAM auditConfig changes, or
@@ -30,10 +30,10 @@ metadata:
   author: msaad00
   homepage: https://github.com/msaad00/cloud-ai-security-skills
   source: https://github.com/msaad00/cloud-ai-security-skills/tree/main/skills/detection/detect-gcp-audit-logs-disabled
-  version: 0.1.0
+  version: 0.2.0
   frameworks:
     - OCSF 1.8
-    - MITRE ATT&CK v14
+    - MITRE ATT&CK v20.1
     - CIS GCP Foundations
   cloud: gcp
   capability: read-only
@@ -49,7 +49,7 @@ detector instead of broadening ATT&CK claims without shipped code.
 
 - You stream GCP audit logs through `ingest-gcp-audit-ocsf` and want near-real-time defense-evasion findings
 - You want to catch explicit deletion of logging sinks or log streams
-- You are closing ATT&CK T1562.001 coverage with a read-only GCP detector
+- You are closing ATT&CK T1685.002 coverage with a read-only GCP detector
 
 ## Do NOT use
 
@@ -69,8 +69,8 @@ A finding fires on every successful Cloud Logging event from `ingest-gcp-audit-o
 
 OCSF 1.8 Detection Finding (class 2004), severity HIGH (`severity_id=4`), with:
 
-- `finding_info.attacks[].tactic.uid = TA0005` (Defense Evasion)
-- `finding_info.attacks[].technique.uid = T1562.001` (Disable or Modify Tools)
+- `finding_info.attacks[].tactic.uid = TA0112` (Defense Impairment)
+- `finding_info.attacks[].technique.uid = T1685.002` (Disable or Modify Cloud Log)
 - `observables[]` including `target.name`, `target.type`, `account.uid`, `actor.name`, and `api.operation`
 
 The native projection (`--output-format native`) keeps the target and actor/account context in a flatter shape.
@@ -92,3 +92,11 @@ python skills/detection/detect-gcp-audit-logs-disabled/src/detect.py findings-in
 - [`ingest-gcp-audit-ocsf`](../../ingestion/ingest-gcp-audit-ocsf/) — upstream ingester
 - [`cspm-gcp-cis-benchmark`](../../evaluation/cspm-gcp-cis-benchmark/) — posture-at-rest logging coverage
 - [`detect-cloudtrail-disabled`](../detect-cloudtrail-disabled/) — sibling AWS logging impairment detector
+
+## Framework migration
+
+ATT&CK-tagged output now declares ATT&CK Enterprise v20.1 and tactic TA0112 (Defense
+Impairment). Consumers filtering on the former T1562 technique IDs or TA0005
+must update those filters. Matching predicates, finding identities, severity,
+and evidence fields are unchanged. Historical findings keep their original
+framework version; do not reinterpret them using the new taxonomy.

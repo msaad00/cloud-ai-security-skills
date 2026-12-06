@@ -3,8 +3,7 @@
 Reads OCSF 1.8 API Activity (class 6003) records carrying the Snowflake-shaped
 `unmapped.snowflake.{policy_name,allowed_ip_list,blocked_ip_list,
 operation_kind}` block and emits OCSF 1.8 Detection Finding (class 2004)
-tagged with MITRE ATT&CK T1562.007 Impair Defenses: Disable or Modify Cloud
-Firewall whenever a network policy is NULL-ed, widened to 0.0.0.0/0, or has
+tagged with MITRE ATT&CK T1686.001 Cloud Firewall whenever a network policy is NULL-ed, widened to 0.0.0.0/0, or has
 its blocked list cleared.
 
 Contract: see ../SKILL.md and ../REFERENCES.md
@@ -78,11 +77,11 @@ ACCEPTED_PRODUCERS = frozenset(
     }
 )
 
-MITRE_VERSION = "v14"
-MITRE_TACTIC_UID = "TA0005"
-MITRE_TACTIC_NAME = "Defense Evasion"
-MITRE_TECHNIQUE_UID = "T1562.007"
-MITRE_TECHNIQUE_NAME = "Impair Defenses: Disable or Modify Cloud Firewall"
+MITRE_VERSION = "v20.1"
+MITRE_TACTIC_UID = "TA0112"
+MITRE_TACTIC_NAME = "Defense Impairment"
+MITRE_TECHNIQUE_UID = "T1686.001"
+MITRE_TECHNIQUE_NAME = "Cloud Firewall"
 
 OWASP_FINDING_TYPE = "OWASP-Top-10-A05"
 
@@ -329,7 +328,7 @@ def _render_ocsf_finding(native_finding: dict[str, Any]) -> dict[str, Any]:
 
 def coverage_metadata() -> dict[str, Any]:
     return {
-        "frameworks": ("OCSF 1.8.0", "MITRE ATT&CK v14", "OWASP Top 10"),
+        "frameworks": ("OCSF 1.8.0", "MITRE ATT&CK v20.1", "OWASP Top 10"),
         "providers": ("snowflake",),
         "asset_classes": ("warehouse", "network-policies", "identities"),
         "attack_coverage": {

@@ -30,21 +30,24 @@ Updating a baseline requires reviewing the upstream release, changing the lock
 and catalog together, reviewing names/tactics/retirements, and updating tests.
 Runtime detectors do not fetch framework data or phone home.
 
-## Explicit migration backlog
+## Retired mappings migrated
 
-The validator reports five legacy mappings valid in 14.1 but retired in 20.1:
+The four cloud logging detectors (`detect-aws-cloudtrail-event-selector-tampering`,
+`detect-azure-activity-logs-disabled`, `detect-cloudtrail-disabled`, and
+`detect-gcp-audit-logs-disabled`) now emit v20.1 / T1685.002 (Disable or Modify
+Cloud Log). `detect-snowflake-network-policy-disable` emits v20.1 / T1686.001
+(Cloud Firewall). All five use TA0112 (Defense Impairment).
 
-- `detect-aws-cloudtrail-event-selector-tampering`, `detect-azure-activity-logs-disabled`,
-  `detect-cloudtrail-disabled`, and `detect-gcp-audit-logs-disabled` use T1562.001;
-  upstream replacement: T1685 (Disable or Modify Tools).
-- `detect-snowflake-network-policy-disable` uses T1562.007;
-  upstream replacement: T1686.001 (Cloud Firewall).
+This replaces their former T1562.001 / T1562.007 and TA0005 mappings. Update
+SIEM technique/tactic filters; detection predicates and finding identities are
+unchanged. Historical findings retain their original version. Other detectors
+still declare their 14.1-compatible baseline; the per-skill registry separates
+the two versions. This is not a full ATT&CK v20.1 migration.
 
-These are migration notices, not silent substitutions. ATT&CK 20.1 also changes
-tactic organization, so migration needs an explicit output-contract review.
-The existing `v14` wire value remains compatible; the registry now records the
-exact 14.1 validation baseline. Framework skill counts measure tagged bundles,
-not the percentage of MITRE techniques detected.
+CI now fails on any ID retired in the current pinned catalog even when valid
+in a declared legacy baseline, preventing these five regressions from returning.
+There are currently zero retirement notices. Framework skill counts measure
+tagged bundles, not the percentage of MITRE techniques detected.
 
 ## Corrected mappings
 

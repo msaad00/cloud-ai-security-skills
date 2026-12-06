@@ -12,8 +12,8 @@
 
 ## Threat framework
 
-- **MITRE ATT&CK T1562.007 Impair Defenses: Disable or Modify Cloud Firewall** — https://attack.mitre.org/techniques/T1562/007/
-- **MITRE ATT&CK TA0005 Defense Evasion tactic** — https://attack.mitre.org/tactics/TA0005/
+- **MITRE ATT&CK T1686.001 Cloud Firewall** — https://attack.mitre.org/techniques/T1686/001/
+- **MITRE ATT&CK TA0112 Defense Impairment tactic** — https://attack.mitre.org/tactics/TA0112/
 - **OWASP Top 10 — A05 Security Misconfiguration** — https://owasp.org/Top10/A05_2021-Security_Misconfiguration/
 
 ## Required permissions

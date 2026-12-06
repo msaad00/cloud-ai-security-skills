@@ -7,7 +7,7 @@ description: >-
   array, or `IsMultiRegionTrail` collapsed from multi-region to
   single-region. Reads OCSF 1.8 API Activity (class 6003) records produced
   by `ingest-cloudtrail-ocsf` and emits an OCSF 1.8 Detection Finding
-  (class 2004) tagged with MITRE ATT&CK T1562.001 (Disable or Modify
+  (class 2004) tagged with MITRE ATT&CK T1685.002 (Disable or Modify
   Tools — defense evasion). Use when the user mentions "CloudTrail audit
   scope narrowed", "PutEventSelectors emptied", "ReadWriteType set to
   None", "IncludeManagementEvents disabled", or "multi-region trail
@@ -15,7 +15,7 @@ description: >-
   by `detect-cloudtrail-disabled`), for per-event-selector data-resource
   subtraction in isolation (requires upstream diff context — see honesty
   note below), or on raw CloudTrail JSON before OCSF normalization.
-purpose: Detect AWS CloudTrail audit-scope tampering via PutEventSelectors / UpdateTrail as a T1562.001 defense-evasion vector.
+purpose: Detect AWS CloudTrail audit-scope tampering via PutEventSelectors / UpdateTrail as a T1685.002 defense-evasion vector.
 capability: detect
 persistence: none
 telemetry: stderr_jsonl
@@ -35,10 +35,10 @@ metadata:
   author: msaad00
   homepage: https://github.com/msaad00/cloud-ai-security-skills
   source: https://github.com/msaad00/cloud-ai-security-skills/tree/main/skills/detection/detect-aws-cloudtrail-event-selector-tampering
-  version: 0.1.0
+  version: 0.2.0
   frameworks:
     - OCSF 1.8
-    - MITRE ATT&CK v14
+    - MITRE ATT&CK v20.1
   cloud: aws
   capability: read-only
 ---
@@ -67,7 +67,7 @@ The CloudTrail APIs that do this:
 
 The result is a trail that survives a posture audit but observes
 nothing the attacker cares about. This is the canonical
-`T1562.001 Disable or Modify Tools` idiom executed against CloudTrail
+`T1685.002 Disable or Modify Cloud Log` idiom executed against CloudTrail
 itself.
 
 ## Detection logic
@@ -137,8 +137,8 @@ OCSF output includes:
 
 - deterministic `metadata.uid` and `finding_info.uid`
 - `finding_info.types[] = ["aws-cloudtrail-event-selector-tampering", "signal-<kind>"]`
-- `finding_info.attacks[]` carries MITRE ATT&CK `T1562.001` (tactic
-  `TA0005 Defense Evasion`)
+- `finding_info.attacks[]` carries MITRE ATT&CK `T1685.002` (tactic
+  `TA0112 Defense Impairment`)
 - `observables[]` for trail uid, trail name, account, region, actor
 - `evidence` carries the signal kind, the api operation, the new
   payload values that triggered the signal, and `signal_provenance`
@@ -199,3 +199,11 @@ Closing slice of the cloud exfiltration + defense-evasion expansion
 under issue `#253`. Lands the AWS defense-evasion half of the second
 pair (`#479` shipped the AWS S3 + GCP peering exfil pair earlier). With
 this PR `#253` ships all four planned detectors.
+
+## Framework migration
+
+ATT&CK-tagged output now declares ATT&CK Enterprise v20.1 and tactic TA0112 (Defense
+Impairment). Consumers filtering on the former T1562 technique IDs or TA0005
+must update those filters. Matching predicates, finding identities, severity,
+and evidence fields are unchanged. Historical findings keep their original
+framework version; do not reinterpret them using the new taxonomy.

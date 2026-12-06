@@ -16,6 +16,12 @@
       "scope": "threat-mapping"
     },
     {
+      "id": "mitre-attack-v20.1",
+      "name": "MITRE ATT&CK",
+      "version": "v20.1",
+      "scope": "threat-mapping"
+    },
+    {
       "id": "mitre-atlas",
       "name": "MITRE ATLAS",
       "version": "2026.11",
@@ -323,7 +329,7 @@
       ],
       "frameworks": [
         "ocsf-1.8",
-        "mitre-attack-v14"
+        "mitre-attack-v20.1"
       ],
       "coverage_status": "validated",
       "execution_modes": [
@@ -467,7 +473,7 @@
         "logging"
       ],
       "frameworks": [
-        "mitre-attack-v14",
+        "mitre-attack-v20.1",
         "ocsf-1.8",
         "cis-azure-v2.1"
       ],
@@ -563,7 +569,7 @@
         "logging"
       ],
       "frameworks": [
-        "mitre-attack-v14",
+        "mitre-attack-v20.1",
         "ocsf-1.8",
         "cis-aws-v3"
       ],
@@ -830,7 +836,7 @@
         "log-streams"
       ],
       "frameworks": [
-        "mitre-attack-v14",
+        "mitre-attack-v20.1",
         "ocsf-1.8",
         "cis-gcp-v3"
       ],
@@ -1568,7 +1574,7 @@
       ],
       "frameworks": [
         "ocsf-1.8",
-        "mitre-attack-v14",
+        "mitre-attack-v20.1",
         "owasp-top-10"
       ],
       "coverage_status": "validated",

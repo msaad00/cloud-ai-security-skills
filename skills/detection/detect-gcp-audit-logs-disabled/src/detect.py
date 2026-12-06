@@ -3,8 +3,8 @@
 Reads OCSF 1.8 API Activity (class 6003) records emitted by
 `ingest-gcp-audit-ocsf` from stdin or a file. Fires on successful
 Cloud Logging `DeleteSink` and `DeleteLog` calls and emits an OCSF 1.8
-Detection Finding (class 2004) tagged with MITRE ATT&CK T1562.001
-(Impair Defenses / Disable or Modify Tools).
+Detection Finding (class 2004) tagged with MITRE ATT&CK T1685.002
+(Disable or Modify Cloud Log).
 
 This first slice is intentionally narrow and high-confidence:
 1. event.api.operation in {
@@ -54,11 +54,11 @@ FINDING_TYPE_UID = FINDING_CLASS_UID * 100 + FINDING_ACTIVITY_CREATE
 SEVERITY_HIGH = 4
 STATUS_SUCCESS = 1
 
-MITRE_VERSION = "v14"
-TACTIC_UID = "TA0005"
-TACTIC_NAME = "Defense Evasion"
-TECHNIQUE_UID = "T1562.001"
-TECHNIQUE_NAME = "Disable or Modify Tools"
+MITRE_VERSION = "v20.1"
+TACTIC_UID = "TA0112"
+TACTIC_NAME = "Defense Impairment"
+TECHNIQUE_UID = "T1685.002"
+TECHNIQUE_NAME = "Disable or Modify Cloud Log"
 
 ACCEPTED_PRODUCERS = frozenset({"ingest-gcp-audit-ocsf"})
 DISABLING_OPERATIONS = frozenset(
