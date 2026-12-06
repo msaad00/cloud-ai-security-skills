@@ -555,3 +555,127 @@ class TestSseBoundary:
         with pytest.raises(SystemExit) as excinfo:
             _build_app(monkeypatch, tmp_path, hmac_key="please-set-me")
         assert excinfo.value.code == 2
+
+
+def test_full_queue_cleanup_is_nonblocking():
+    import asyncio
+
+    async def scenario():
+        registry = TRANSPORT._SessionRegistry(max_sessions=1)
+        token, session = await registry.open()
+        for i in range(64):
+            assert session.put({"id": i})
+        await asyncio.wait_for(registry.close(token), 0.1)
+        assert session.closed
+        assert await session.get() is None
+        assert await registry.get(token) is None
+        await registry.open()  # capacity returned
+
+    asyncio.run(scenario())
+
+
+def test_session_cap_and_byte_budget():
+    import asyncio
+
+    async def scenario():
+        registry = TRANSPORT._SessionRegistry(max_sessions=1, queue_bytes=20)
+        _, session = await registry.open()
+        with pytest.raises(TRANSPORT._BodyError):
+            await registry.open()
+        assert not session.put({"data": "x" * 21})
+        assert session.queued_bytes == 0
+
+    asyncio.run(scenario())
+
+
+def test_dispatch_capacity_and_cancellation(monkeypatch, tmp_path):
+    import asyncio
+
+    import httpx
+
+    monkeypatch.setenv("MCP_SSE_MAX_INFLIGHT", "1")
+    app, _ = _build_app(monkeypatch, tmp_path)
+    entered, finish = threading.Event(), threading.Event()
+
+    def slow(*a, **kw):
+        entered.set()
+        assert finish.wait(5)
+        return {"jsonrpc": "2.0", "id": 1, "result": {}}
+
+    monkeypatch.setattr(TRANSPORT.dispatch, "handle_request", slow)
+
+    async def scenario():
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url="http://test",
+            headers={"Authorization": "Bearer test-key"},
+        ) as client:
+            task = asyncio.create_task(client.post("/rpc", json={"id": 1, "method": "ping"}))
+            try:
+                assert await asyncio.to_thread(entered.wait, 2)
+                assert (await client.get("/healthz")).status_code == 200
+                rejected = await client.post("/rpc", content=b"not json")
+                assert rejected.status_code == 429
+                assert rejected.headers["retry-after"] == "1"
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+                assert app.state.admission.active == 1
+            finally:
+                finish.set()
+            for _ in range(100):
+                if app.state.admission.active == 0:
+                    break
+                await asyncio.sleep(0.01)
+            assert app.state.admission.active == 0
+
+    asyncio.run(scenario())
+
+
+def test_full_session_rejects_before_dispatch(monkeypatch, tmp_path):
+    import asyncio
+
+    import httpx
+
+    app, _ = _build_app(monkeypatch, tmp_path)
+
+    def forbidden(*a, **kw):
+        pytest.fail("full session dispatched work")
+
+    monkeypatch.setattr(TRANSPORT.dispatch, "handle_request", forbidden)
+
+    async def scenario():
+        token, session = await app.state.sessions.open()
+        for i in range(64):
+            assert session.put({"id": i})
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url="http://test",
+            headers={"Authorization": "Bearer test-key"},
+        ) as client:
+            response = await client.post(
+                "/messages?session=" + token, json={"id": 1, "method": "ping"}
+            )
+            assert response.status_code == 429
+        await app.state.sessions.close(token)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "MCP_SSE_MAX_SESSIONS",
+        "MCP_SSE_QUEUE_BYTES",
+        "MCP_SSE_MAX_INFLIGHT",
+        "MCP_SSE_REQUESTS_PER_SECOND",
+        "MCP_SSE_REQUEST_BURST",
+        "MCP_SSE_BODY_TIMEOUT_SECONDS",
+        "MCP_SSE_IDLE_TIMEOUT_SECONDS",
+        "MCP_SSE_SEND_TIMEOUT_SECONDS",
+    ],
+)
+def test_invalid_capacity_configuration_rejected(monkeypatch, tmp_path, name):
+    monkeypatch.setenv(name, "0")
+    with pytest.raises(ValueError):
+        _build_app(monkeypatch, tmp_path)
