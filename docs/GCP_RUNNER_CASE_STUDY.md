@@ -61,3 +61,11 @@ To reproduce the deployment, use the runner's
 and review its infrastructure and permissions first. For a credential-free
 introduction to the skill contracts, start with the
 [local CloudTrail investigation](WALKTHROUGH.md).
+
+### Scope of this historical evidence
+
+This recorded run demonstrates the happy path and sequential replay suppression.
+It does not establish recovery from a publish failure or a crash. Current runner
+code checkpoints successful publication and permits retry of pending or legacy
+markers; see the [delivery contract](../runners/gcp-gcs-pubsub-detect/README.md#delivery-and-recovery).
+Offline failure tests are separate evidence from this deployment record.

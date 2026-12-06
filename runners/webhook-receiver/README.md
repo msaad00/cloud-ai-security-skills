@@ -52,7 +52,7 @@ audit record is emitted per request.
   ingestion skill → `403`.
 - **Replay protection.** The HMAC covers a timestamp as well as the body;
   requests outside the freshness window are refused, and a signature
-  already accepted inside the window is refused as a replay. See
+  already in flight or successfully completed inside the window is refused as a replay. See
   [Signing requests](#signing-requests).
 - **Fail closed.** A route with no HMAC secret and no
   `WEBHOOK_BEARER_TOKEN` → `401` (audit `auth_not_configured`). A
@@ -139,7 +139,7 @@ The receiver rejects the request with `401` when:
 | `timestamp_invalid` | timestamp is not 1-12 decimal digits |
 | `signature_invalid` | the MAC does not match (comparison is constant-time) |
 | `timestamp_out_of_window` | the signed timestamp is more than `WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS` from the receiver clock |
-| `replayed_request` | the same signature was already accepted and is still inside its window |
+| `replayed_request` | the same signature is in flight or completed successfully and is still inside its window |
 
 The timestamp is part of the MAC, so a captured request cannot be
 re-stamped. Two deliveries of the same body need different timestamps
@@ -272,6 +272,12 @@ receipt is a failure. A failed target makes the HTTP response 502 and audit
 result `delivery_failed`, preserving other targets' receipts. A dry-run never
 claims delivery. Delivery means the sink reported the write; independent
 readback verification remains an operator task.
+
+Failed requests release their signature claim only after worker execution stops,
+so the same signed request can retry within its original timestamp window.
+Successful requests retain replay protection. After expiry, sign a fresh timestamp.
+A disconnected request holds its claim until its worker stops; cancellation does
+not prove that a sink did not commit.
 
 Do not blindly replay a failed fan-out: some targets or ClickHouse batches
 may already have committed. HMAC replay protection is separate from delivery

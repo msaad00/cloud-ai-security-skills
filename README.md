@@ -11,6 +11,8 @@
 
 <p align="center"><strong>Turn cloud audit logs into explainable security findings your team can review and reproduce.</strong> 134 deterministic security skills for cloud &amp; AI infrastructure, with local CLI pipelines, MCP tools, and supported remediation behind human approval gates.</p>
 
+[Quickstart](#quickstart) · [Skills](#skills-at-a-glance) · [Architecture](#architecture) · [Agent setup](#agent-and-mcp-integrations) · [Evidence and limits](#evidence-and-operating-limits)
+
 ## Quickstart
 
 No cloud credentials needed — the demo replays a synthetic CloudTrail fixture.
@@ -49,18 +51,18 @@ uv run python skills/ingestion/ingest-cloudtrail-ocsf/src/ingest.py \
   > findings.sarif
 ```
 
-Drop the last stage to see the raw OCSF Detection Finding. More paths: [`docs/QUICKSTART.md`](docs/QUICKSTART.md) · cloud SDK groups: [`docs/INSTALL.md`](docs/INSTALL.md).
+Drop the last stage to see the raw OCSF Detection Finding. More paths: [`docs/QUICKSTART.md`](docs/QUICKSTART.md) · cloud SDK groups: [Installation guide](docs/INSTALL.md).
 
 | Need | Read |
 |---|---|
-| Understand the demo | [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) |
-| Evaluate on your logs | [`docs/ADOPTION_PILOT.md`](docs/ADOPTION_PILOT.md) |
-| Pick a skill | [`docs/SKILL_INDEX.md`](docs/SKILL_INDEX.md) |
-| Wire an agent (MCP) | [`docs/AGENT_QUICKSTART.md`](docs/AGENT_QUICKSTART.md) |
-| Investigate ARTEX-like activity | [`docs/ARTEX_INVESTIGATION.md`](docs/ARTEX_INVESTIGATION.md) |
-| Ship a SOC workflow | [`docs/HARNESS.md`](docs/HARNESS.md) |
-| Map to frameworks | [`docs/FRAMEWORK_COVERAGE.md`](docs/FRAMEWORK_COVERAGE.md) |
-| Browse every doc | [`docs/README.md`](docs/README.md) |
+| Understand the demo | [Demo walkthrough](docs/WALKTHROUGH.md) |
+| Evaluate on your logs | [Adoption pilot](docs/ADOPTION_PILOT.md) |
+| Pick a skill | [Skill catalog](docs/SKILL_INDEX.md) |
+| Wire an agent (MCP) | [Agent quickstart](docs/AGENT_QUICKSTART.md) |
+| Investigate ARTEX-like activity | [Investigation guide](docs/ARTEX_INVESTIGATION.md) |
+| Ship a SOC workflow | [SOC workflows](docs/HARNESS.md) |
+| Map to frameworks | [Framework coverage](docs/FRAMEWORK_COVERAGE.md) |
+| Browse every doc | [Documentation index](docs/README.md) |
 
 ## What this is
 
@@ -76,7 +78,7 @@ Drop the last stage to see the raw OCSF Detection Finding. More paths: [`docs/QU
   <img src="docs/images/closed-loop-flow.svg" width="960" alt="Review evidence, authorize a dry-run plan, apply through a supported workflow, retain audit evidence and verify separately.">
 </picture>
 
-Details: [`docs/REMEDIATION_VERIFICATION.md`](docs/REMEDIATION_VERIFICATION.md) (VERIFIED / DRIFT / UNREACHABLE) · [`docs/MCP_AUDIT_CONTRACT.md`](docs/MCP_AUDIT_CONTRACT.md) (HMAC-chained MCP audit log) · [`docs/DATA_FLOW.md`](docs/DATA_FLOW.md).
+Details: [`docs/REMEDIATION_VERIFICATION.md`](docs/REMEDIATION_VERIFICATION.md) (VERIFIED / DRIFT / UNREACHABLE) · [MCP audit contract](docs/MCP_AUDIT_CONTRACT.md) (HMAC-chained MCP audit log) · [`docs/DATA_FLOW.md`](docs/DATA_FLOW.md).
 
 ## Skills at a glance
 
@@ -115,26 +117,38 @@ Deeper reads: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/SKILL_CON
 
 Deployment case study: [GCP event delivery and replay suppression](docs/GCP_RUNNER_CASE_STUDY.md).
 
-Design rationale: [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) · [`SECURITY_BAR.md`](SECURITY_BAR.md). Tests and CI gates: [`docs/CI_WORKFLOW.md`](docs/CI_WORKFLOW.md) · [`docs/TESTING.md`](docs/TESTING.md).
+Design rationale: [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) · [Security controls](SECURITY_BAR.md). Tests and CI gates: [`docs/CI_WORKFLOW.md`](docs/CI_WORKFLOW.md) · [`docs/TESTING.md`](docs/TESTING.md).
 
 **Invariant:** skills own facts, schemas, mappings, confidence, and audit. Orchestrators own workflow state and model choice only.
+
+## Evidence and operating limits
+
+- **Detection evidence:** framework tags identify rule mappings, not full ATT&CK
+  or ATLAS coverage. The [quality gate](skills/detection-engineering/golden/README.md)
+  uses synthetic positives and negatives; it does not establish production precision.
+- **Delivery:** cloud runners checkpoint only after broker acknowledgement.
+  Retries and concurrent deliveries can produce duplicates; consumers must deduplicate
+  by finding UID. Configure retention, retries and DLQs using the
+  [runner contracts](runners/README.md).
+- **Capacity:** [runtime profiles](docs/RUNTIME_PROFILES.md) distinguish local tests
+  from provider evidence. Validate throughput and failure recovery in your deployment.
 
 ## Agent and MCP integrations
 
 | Client | Doc |
 |---|---|
-| Claude Code | [`.mcp.json`](.mcp.json) |
-| Claude Desktop · Cursor · Windsurf · Codex · Cortex · Zed | [`docs/integrations/`](docs/integrations/) |
-| Agent SDK · LangGraph harness | [`examples/agents/`](examples/agents/) |
-| Webhook receiver | [`runners/webhook-receiver/`](runners/webhook-receiver/) |
-| Python library | [`skills/_shared/library.py`](skills/_shared/library.py) |
+| Claude Code | [Project MCP configuration](.mcp.json) |
+| Claude Desktop · Cursor · Windsurf · Codex · Cortex · Zed | [Client setup guides](docs/integrations/) |
+| Agent SDK · LangGraph harness | [Agent examples](examples/agents/) |
+| Webhook receiver | [Webhook receiver](runners/webhook-receiver/) |
+| Python library | [Python client](skills/_shared/library.py) |
 
 Presets: [`presets/`](presets/) · workflows: [`examples/workflows/`](examples/workflows/)
 
 <details>
 <summary><b>Workflow frameworks (LangGraph / LangChain)</b> — compose, don't replace</summary>
 
-LangGraph owns multi-step workflow state, checkpoints, and HITL interrupts; this repo owns the facts, mappings, approval gates, and audit. MCP is the tool surface between them. The reference harness ([`langgraph_security_graph.py`](examples/agents/langgraph_security_graph.py), [`harness_profiles/`](examples/agents/harness_profiles/)) runs ingest → enrich → triage → analyst review → dry-run remediate → audit → verify closure. LangChain is optional glue ([`langchain_mcp_security_agent.py`](examples/agents/langchain_mcp_security_agent.py), [`harness_adapters.py`](examples/agents/harness_adapters.py)); wrapping skills as LCEL tools is a documented anti-pattern ([`examples/agents/README.md`](examples/agents/README.md)). Full guide: [`docs/HARNESS.md`](docs/HARNESS.md).
+LangGraph owns multi-step workflow state, checkpoints, and HITL interrupts; this repo owns the facts, mappings, approval gates, and audit. MCP is the tool surface between them. The reference harness ([`langgraph_security_graph.py`](examples/agents/langgraph_security_graph.py), [`harness_profiles/`](examples/agents/harness_profiles/)) runs ingest → enrich → triage → analyst review → dry-run remediate → audit → verify closure. LangChain is optional glue ([`langchain_mcp_security_agent.py`](examples/agents/langchain_mcp_security_agent.py), [`harness_adapters.py`](examples/agents/harness_adapters.py)); wrapping skills as LCEL tools is a documented anti-pattern ([`examples/agents/README.md`](examples/agents/README.md)). Full guide: [SOC workflows](docs/HARNESS.md).
 
 ![Agentic SOC orchestrator — LangGraph owns workflow; skills own trust rails.](docs/images/agentic-soc-orchestrator.svg)
 
@@ -155,20 +169,20 @@ automatically enabled by invoking a detector.
 
 | Topic | Doc |
 |---|---|
-| Trust posture | [`SECURITY.md`](SECURITY.md) · [`SECURITY_BAR.md`](SECURITY_BAR.md) |
+| Trust posture | [Security policy](SECURITY.md) · [Security controls](SECURITY_BAR.md) |
 | Fixture provenance | [Synthetic scenarios](skills/detection-engineering/golden/README.md) · [Captured-traffic evidence status](skills/detection-engineering/captured/README.md) |
-| MCP audit contract | [`docs/MCP_AUDIT_CONTRACT.md`](docs/MCP_AUDIT_CONTRACT.md) |
-| Framework mappings | [`docs/FRAMEWORK_MAPPINGS.md`](docs/FRAMEWORK_MAPPINGS.md) |
-| Security grades | [`docs/SECURITY_GRADES.md`](docs/SECURITY_GRADES.md) |
-| Install | [`docs/INSTALL.md`](docs/INSTALL.md) |
-| Supply chain | [`docs/SUPPLY_CHAIN.md`](docs/SUPPLY_CHAIN.md) |
+| MCP audit contract | [MCP audit contract](docs/MCP_AUDIT_CONTRACT.md) |
+| Framework mappings | [Mapping methodology](docs/FRAMEWORK_MAPPINGS.md) |
+| Security grades | [Security grades](docs/SECURITY_GRADES.md) |
+| Install | [Installation guide](docs/INSTALL.md) |
+| Supply chain | [Supply chain](docs/SUPPLY_CHAIN.md) |
 
 <details>
 <summary><b>Closed-loop coverage</b> — detections with paired remediation</summary>
 
 ![Closed-loop coverage summary](docs/images/coverage-matrix-summary.svg)
 
-Full per-skill matrix: [`docs/FRAMEWORK_COVERAGE.md`](docs/FRAMEWORK_COVERAGE.md) · [`docs/images/coverage-matrix.svg`](docs/images/coverage-matrix.svg)
+Full per-skill matrix: [Framework coverage](docs/FRAMEWORK_COVERAGE.md) · [`docs/images/coverage-matrix.svg`](docs/images/coverage-matrix.svg)
 
 </details>
 

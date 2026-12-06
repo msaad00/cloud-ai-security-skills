@@ -3,21 +3,6 @@
 from __future__ import annotations
 
 import json
-import sys
-
-# Stub Azure SDKs the worker handler lazy-imports.
-sys.modules.setdefault("azure", type(sys)("azure"))
-for _mod in (
-    "azure.identity",
-    "azure.mgmt",
-    "azure.mgmt.authorization",
-    "azure.cosmos",
-    "azure.storage",
-    "azure.storage.blob",
-    "msgraph",
-):
-    if _mod not in sys.modules:
-        sys.modules[_mod] = type(sys)(_mod)
 
 from function_worker import handler as worker_handler  # type: ignore[import-not-found]  # noqa: E402,I001
 

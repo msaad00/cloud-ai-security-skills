@@ -20,13 +20,13 @@ Read next:
 ## Shipped reference runners
 
 - [`aws-s3-sqs-detect`](aws-s3-sqs-detect/): S3 object create trigger -> ingest
-  Lambda -> SQS detect queue -> detect Lambda -> DynamoDB dedupe -> SNS publish
+  Lambda -> SQS detect queue -> detect Lambda -> SNS publish -> DynamoDB delivery checkpoint
 - [`gcp-gcs-pubsub-detect`](gcp-gcs-pubsub-detect/): GCS finalize trigger ->
   ingest Cloud Function -> Pub/Sub detect topic -> detect Cloud Function ->
-  Firestore dedupe -> findings topic
+  findings topic -> Firestore delivery checkpoint
 - [`azure-blob-eventgrid-detect`](azure-blob-eventgrid-detect/): Blob create ->
   Event Grid -> ingest queue -> ingest handler -> detect queue -> detect
-  handler -> Table Storage dedupe -> Service Bus topic
+  handler -> Service Bus topic -> Table Storage delivery checkpoint
 - [`webhook-receiver`](webhook-receiver/): vendor-neutral HTTP receiver →
   any-source POST → shipped ingest skill → fan-out to S3 / Snowflake /
   ClickHouse sinks. Default-deny routing, HMAC + bearer auth, single-process

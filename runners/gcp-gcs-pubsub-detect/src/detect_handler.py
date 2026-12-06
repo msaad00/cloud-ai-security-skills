@@ -135,18 +135,30 @@ def _publish_findings(
         future.result()
 
 
-def _put_if_new(uid: str, payload: str) -> bool:
-    document = _firestore_client().collection(_dedupe_collection()).document(uid)
-    item = {
+def _dedupe_item(uid: str, payload: str, status: str) -> dict[str, Any]:
+    return {
+        "delivery_status": status,
         "seen_at": datetime.now(UTC).isoformat(),
         "payload_sha256": sha256(payload.encode("utf-8")).hexdigest(),
         "expires_at": _expires_at(),
     }
+
+
+def _put_if_new(uid: str, payload: str) -> bool:
+    document = _firestore_client().collection(_dedupe_collection()).document(uid)
+    # A pending or legacy marker is not proof of delivery; retry it.
+    item = _dedupe_item(uid, payload, "pending")
     try:
         document.create(item)
         return True
     except Conflict:
-        return False
+        existing = document.get().to_dict() or {}
+        return existing.get("delivery_status") != "published"
+
+
+def _mark_published(uid: str, payload: str) -> None:
+    document = _firestore_client().collection(_dedupe_collection()).document(uid)
+    document.set(_dedupe_item(uid, payload, "published"))
 
 
 def handle_pubsub_event(event: Any, _context: Any = None) -> dict[str, int]:
@@ -168,6 +180,10 @@ def handle_pubsub_event(event: Any, _context: Any = None) -> dict[str, int]:
 
     if to_publish:
         _publish_findings(publisher, topic, to_publish)
+        # Commit only after every broker acknowledgement. Partial failure retries
+        # the batch; consumers must deduplicate by finding UID.
+        for line, uid in to_publish:
+            _mark_published(uid, line)
 
     return {
         "messages_processed": len(input_lines),

@@ -51,7 +51,7 @@ import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any, Callable, Iterator
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -851,6 +851,12 @@ class _FakeFirestore:
                     raise conflict(f"409 document {self.doc_id} already exists")
                 store[self.doc_id] = dict(item)
 
+            def set(self, item: dict[str, Any]) -> None:
+                store[self.doc_id] = dict(item)
+
+            def get(self) -> Any:
+                return SimpleNamespace(to_dict=lambda: store.get(self.doc_id, {}))
+
         class _Collection:
             def document(self, doc_id: str) -> _Document:
                 return _Document(doc_id)
@@ -1041,6 +1047,9 @@ class _FakeAzure:
                 if key in self._rows:
                     raise ResourceExistsError(str(key))
                 self._rows[key] = dict(entity)
+
+            def upsert_entity(self, entity: dict[str, Any]) -> None:
+                self._rows[(entity["PartitionKey"], entity["RowKey"])] = dict(entity)
 
             def get_entity(self, partition_key: str, row_key: str) -> dict[str, Any]:
                 try:

@@ -125,17 +125,23 @@ def _dedupe_table() -> Any:
     return service.create_table_if_not_exists(table_name=_dedupe_table_name())
 
 
-def _put_if_new(uid: str, payload: str) -> bool:
-    from azure.core.exceptions import ResourceExistsError, ResourceNotFoundError
-
-    table = _dedupe_table()
-    item = {
+def _dedupe_item(uid: str, payload: str, status: str) -> dict[str, Any]:
+    return {
         "PartitionKey": "finding",
         "RowKey": uid,
+        "delivery_status": status,
         "seen_at": datetime.now(UTC).isoformat(),
         "payload_sha256": sha256(payload.encode("utf-8")).hexdigest(),
         "expires_at": _expires_at(),
     }
+
+
+def _put_if_new(uid: str, payload: str) -> bool:
+    from azure.core.exceptions import ResourceExistsError, ResourceNotFoundError
+
+    table = _dedupe_table()
+    # A pending or legacy marker is not proof of delivery; retry it.
+    item = _dedupe_item(uid, payload, "pending")
     try:
         table.create_entity(entity=item)
         return True
@@ -149,7 +155,11 @@ def _put_if_new(uid: str, payload: str) -> bool:
             table.delete_entity(partition_key="finding", row_key=uid)
             table.create_entity(entity=item)
             return True
-        return False
+        return existing.get("delivery_status") != "published"
+
+
+def _mark_published(uid: str, payload: str) -> None:
+    _dedupe_table().upsert_entity(entity=_dedupe_item(uid, payload, "published"))
 
 
 def _publish_findings(records: list[tuple[str, str]]) -> None:
@@ -182,6 +192,10 @@ def handle_detect_messages(messages: list[str]) -> dict[str, int]:
             duplicates += 1
     if to_publish:
         _publish_findings(to_publish)
+        # Commit only after every broker acknowledgement. Partial failure retries
+        # the batch; consumers must deduplicate by finding UID.
+        for line, uid in to_publish:
+            _mark_published(uid, line)
     return {
         "messages_processed": len(messages),
         "published": len(to_publish),

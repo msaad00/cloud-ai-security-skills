@@ -93,7 +93,7 @@ unbounded.
 - no shell invocation; skill commands are tokenized with `shlex.split`
 - `subprocess.run(..., shell=False)` only
 - Event Grid payloads are treated as untrusted input
-- dedupe prevents duplicate publishes on replay
+- completed delivery checkpoints suppress ordinary sequential replays
 - dedupe rows carry `expires_at`; expired rows are replaced by the handler so
   replay protection stays bounded even though Table Storage does not auto-purge
   them
@@ -243,3 +243,22 @@ az storage blob upload \
 - runtime logs for the detect handler
 - a Table Storage entity with `PartitionKey`, `RowKey`, `payload_sha256`, and `expires_at`
 - a Service Bus topic message or downstream subscriber receipt
+
+## Delivery and recovery
+
+Delivery is **at least once**, not exactly once. The detector writes a pending
+marker, waits for broker acknowledgements, then records `delivery_status: published`.
+Only published markers suppress retries. A failed publish, a partial batch, or a
+crash before checkpointing leaves findings eligible for redelivery. Concurrent
+attempts can also publish the same finding; consumers must deduplicate by finding
+UID. Broker acceptance does not prove a downstream consumer processed the finding.
+
+Legacy markers without `delivery_status` are retried once after upgrade because
+they cannot prove publication. Expect possible duplicates when replaying old input.
+No additional IAM grants are required. Retain source messages and configure retry,
+DLQ monitoring, and replay procedures before deployment; this is not a durable
+outbox and cannot recover input after the provider's retention window expires.
+
+Fault-injection tests cover full and partial publish failure, checkpoint failure,
+and legacy markers in `tests/integration/test_runner_delivery_recovery.py`.
+These are offline tests, not live-cloud availability or throughput evidence.

@@ -2,15 +2,8 @@
 
 from __future__ import annotations
 
-import sys
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
-
-# Mock the Azure SDKs the parser tries to lazy-import so we never touch the network.
-sys.modules.setdefault("azure", type(sys)("azure"))
-for _mod in ("azure.identity", "azure.storage", "azure.storage.blob", "msgraph"):
-    if _mod not in sys.modules:
-        sys.modules[_mod] = type(sys)(_mod)
 
 from function_parser import handler as parser_handler  # type: ignore[import-not-found]  # noqa: E402,I001
 

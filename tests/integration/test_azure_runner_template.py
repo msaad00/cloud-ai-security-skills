@@ -187,6 +187,7 @@ class TestAzureBlobEventGridDetectRunner:
         dedupe_results = iter([True, False])
         monkeypatch.setattr(DETECT, "_run_skill", lambda messages: lines)
         monkeypatch.setattr(DETECT, "_put_if_new", lambda uid, payload: next(dedupe_results))
+        monkeypatch.setattr(DETECT, "_mark_published", lambda uid, payload: None)
         monkeypatch.setattr(
             DETECT,
             "_publish_findings",
@@ -270,6 +271,9 @@ class TestAzureBlobEventGridDetectRunner:
                     raise resource_not_found("missing")
                 return self.entities[row_key]
 
+            def upsert_entity(self, entity):
+                self.entities[entity["RowKey"]] = entity
+
             def delete_entity(self, partition_key, row_key):
                 del self.entities[row_key]
 
@@ -277,6 +281,8 @@ class TestAzureBlobEventGridDetectRunner:
         monkeypatch.setattr(DETECT, "_dedupe_table", lambda: table)
 
         assert DETECT._put_if_new("uid-1", "payload") is True
+        assert DETECT._put_if_new("uid-1", "payload") is True
+        DETECT._mark_published("uid-1", "payload")
         assert DETECT._put_if_new("uid-1", "payload") is False
 
         # An expired row is replaced instead of counted as a duplicate.

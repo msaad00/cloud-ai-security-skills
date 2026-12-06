@@ -182,6 +182,7 @@ class TestAwsS3SqsDetectRunner:
 
         dedupe_results = iter([True, False])
         monkeypatch.setattr(DETECT, "_put_if_new", lambda uid, payload: next(dedupe_results))
+        monkeypatch.setattr(DETECT, "_mark_published", lambda uid, payload: None)
         published: list[tuple[str, str]] = []
         monkeypatch.setattr(DETECT, "_publish_findings", lambda records: published.extend(records))
 
@@ -201,11 +202,14 @@ class TestAwsS3SqsDetectRunner:
             def __init__(self):
                 self.items: dict[str, dict] = {}
 
-            def put_item(self, Item, ConditionExpression):
-                assert ConditionExpression == "attribute_not_exists(pk)"
-                if Item["pk"] in self.items:
+            def put_item(self, Item, ConditionExpression=None, **kwargs):
+                if ConditionExpression and Item["pk"] in self.items:
                     raise DETECT.ClientError(
-                        {"Error": {"Code": "ConditionalCheckFailedException"}}, "PutItem"
+                        {
+                            "Error": {"Code": "ConditionalCheckFailedException"},
+                            "Item": self.items[Item["pk"]],
+                        },
+                        "PutItem",
                     )
                 self.items[Item["pk"]] = Item
 
@@ -213,6 +217,8 @@ class TestAwsS3SqsDetectRunner:
         monkeypatch.setattr(DETECT, "_dedupe_table", lambda: table)
 
         assert DETECT._put_if_new("uid-1", "payload") is True
+        assert DETECT._put_if_new("uid-1", "payload") is True
+        DETECT._mark_published("uid-1", "payload")
         assert DETECT._put_if_new("uid-1", "payload") is False
         assert set(table.items) == {"uid-1"}
 
