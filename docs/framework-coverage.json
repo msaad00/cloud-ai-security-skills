@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "updated": "2026-08-18",
-  "repo_version": "0.14.0",
+  "updated": "2026-12-05",
+  "repo_version": "0.15.0",
   "frameworks": [
     {
       "id": "ocsf-1.8",

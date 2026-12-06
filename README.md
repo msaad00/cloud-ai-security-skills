@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/msaad00/cloud-ai-security-skills/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/msaad00/cloud-ai-security-skills/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-0.14.0-0ea5e9"></a>
+  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-0.15.0-0ea5e9"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache_2.0-blue"></a>
   <a href="https://www.python.org/downloads/"><img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11+-blue"></a>
   <a href="https://schema.ocsf.io/1.8.0"><img alt="OCSF 1.8" src="https://img.shields.io/badge/OCSF-1.8-22d3ee"></a>
@@ -14,7 +14,7 @@
 [Quickstart](#quickstart) · [Skills](#skills-at-a-glance) · [Architecture](#architecture) · [Agent setup](#agent-and-mcp-integrations) · [Evidence and limits](#evidence-and-operating-limits)
 
 This README describes `main`. Tagged releases may lag these changes; check the
-[unreleased changes](CHANGELOG.md#unreleased) before upgrading or replaying stored findings.
+[changelog and migration notes](CHANGELOG.md) before upgrading or replaying stored findings.
 
 ## Quickstart
 

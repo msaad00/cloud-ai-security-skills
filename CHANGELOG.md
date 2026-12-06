@@ -11,6 +11,13 @@ The format is loosely based on Keep a Changelog.
 
 ## [Unreleased]
 
+No changes yet.
+
+## [0.15.0] — 2026-12-05 — Reliable delivery and contract hardening
+
+Pre-1.0 MINOR release **with a breaking finding-ID migration**. Review the
+upgrade note below before replaying stored access-key findings.
+
 ### Changed (breaking)
 
 - Access-key findings now use versioned `aakc-v2-<32 hex>` IDs that include
