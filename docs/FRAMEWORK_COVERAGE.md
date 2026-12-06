@@ -3,7 +3,7 @@
 This file is **generated from [`framework-coverage.json`](framework-coverage.json)** by `scripts/generate_framework_coverage_doc.py`. Do not edit by hand — update the registry and regenerate.
 
 - Registry version: `0.15.0`
-- Registry updated: `2026-08-18`
+- Registry updated: `2026-12-05`
 - Total shipped skills in registry: **134**
 
 ## Roll-up
