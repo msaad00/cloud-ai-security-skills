@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 from collections.abc import Callable
 from typing import Any, BinaryIO
@@ -85,6 +86,13 @@ def _dispatch_one(main: Callable[[], Any], params: dict[str, Any]) -> dict[str, 
     raw_input = params.get("input") if isinstance(params, dict) else ""
     stdin_text = raw_input if isinstance(raw_input, str) else ""
 
+    context = params.get("context_env", {})
+    if not isinstance(context, dict) or any(
+        not isinstance(key, str) or not key.startswith("SKILL_") or not isinstance(value, str)
+        for key, value in context.items()
+    ):
+        return {"stdout": "", "stderr": "invalid worker context", "exit_code": 1}
+    saved_context = {key: value for key, value in os.environ.items() if key.startswith("SKILL_")}
     saved_argv = sys.argv
     saved_stdin = sys.stdin
     saved_stdout = sys.stdout
@@ -95,6 +103,9 @@ def _dispatch_one(main: Callable[[], Any], params: dict[str, Any]) -> dict[str, 
     exit_code = 0
 
     try:
+        for key in saved_context:
+            os.environ.pop(key, None)
+        os.environ.update(context)
         # `sys.argv[0]` mirrors the one-shot path so argparse's program
         # name is consistent with the existing CLI.
         sys.argv = [saved_argv[0], *args]
@@ -119,6 +130,10 @@ def _dispatch_one(main: Callable[[], Any], params: dict[str, Any]) -> dict[str, 
             if isinstance(result, int):
                 exit_code = result
     finally:
+        for key in list(os.environ):
+            if key.startswith("SKILL_"):
+                os.environ.pop(key, None)
+        os.environ.update(saved_context)
         sys.argv = saved_argv
         sys.stdin = saved_stdin
         sys.stdout = saved_stdout

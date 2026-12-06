@@ -698,3 +698,19 @@ def test_runtime_telemetry_includes_env_correlation_id(monkeypatch, capsys):
     payload = json.loads(capsys.readouterr().err.strip())
     assert payload["correlation_id"] == "corr-123"
     assert payload["line"] == 7
+
+
+def test_context_field_types_match_advertised_schema():
+    import pytest
+
+    invalid = [
+        ("_caller_context", "roles", "admin"),
+        ("_caller_context", "allowed_skills", "fake-skill"),
+        ("_caller_context", "user_id", ["user"]),
+        ("_approval_context", "approver_id", []),
+        ("_approval_context", "approver_email", [""]),
+        ("_approval_context", "approver_ids", "alice"),
+    ]
+    for context, key, value in invalid:
+        with pytest.raises(ValueError, match=key):
+            MODULE._validate_context({key: value}, context)

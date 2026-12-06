@@ -75,3 +75,15 @@ JSONL or a top-level JSON array of:
 The native shape keeps the same normalized semantics as the OCSF projection,
 but omits the OCSF envelope fields such as `class_uid`, `category_uid`,
 `type_uid`, and `metadata.product`.
+
+## Finding identity migration
+
+Finding IDs use `det-defender-v2-<32 hex>` (128 bits of SHA-256), replacing
+legacy 32-bit digests. Identity includes subscription, region and alert ID; when no alert ID exists, resource, title and event time.
+Replay is stable for the same source identity. Before replaying stored events,
+migrate UID-based dedupe, suppressions and joins using preserved source identity
+and scope; old and new UIDs are not interchangeable.
+
+Provider IDs must be nonblank printable strings of at most 4,096 characters;
+malformed identities are rejected without echoing their contents. Defender
+retains its documented fallback when an ID is absent.

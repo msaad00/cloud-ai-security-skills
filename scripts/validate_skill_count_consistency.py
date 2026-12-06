@@ -31,7 +31,7 @@ Claim = tuple[Path, str, str]
 CLAIMS: list[Claim] = [
     # README.md claims
     (REPO_ROOT / "README.md", r"(\d+) deterministic security skills", "total"),
-    (REPO_ROOT / "README.md", r"\*\*(\d+) shipped skills\.\*\*", "total"),
+    (REPO_ROOT / "README.md", r"(\d+) composable skills", "total"),
     (REPO_ROOT / "README.md", r"\| Ingest \| (\d+) \|", "ingest_only"),
     (REPO_ROOT / "README.md", r"\| Discover \| (\d+) \|", "discovery"),
     (REPO_ROOT / "README.md", r"\| Detect \| (\d+) \|", "detection"),

@@ -82,12 +82,32 @@ work, not import) is consistent.
   state between calls do so at their own contract risk and should not
   opt in.
 
+### Identity, credentials and admission
+
+Warm workers receive fresh `SKILL_*` caller, approval and correlation context
+for each call. The harness clears absent fields and restores its prior context
+afterward. Credentials and other environment configuration are hashed for reuse
+comparison; a change restarts the interpreter before the next call. No secret
+values or environment digests are emitted to callers.
+
+Same-skill calls serialize within their timeout budget. The parent enforces the
+remaining deadline around pipe writes and reads; it kills a stalled worker and
+allows the next call to start fresh. Reply headers are capped at 8 KiB before
+allocation. Idle reaping skips workers with an active call.
+
+SSE and webhook rate/concurrency limits apply **per server process**, not across
+replicas. Keep aggregate admission within downstream quotas or add an
+operator-managed shared gateway limit. HTTP retries honor `Retry-After` without
+shortening it; waits beyond the synchronous budget return to the caller for
+scheduling. See [runtime profiles](RUNTIME_PROFILES.md) for synthetic evidence.
+
 ### Failure modes
 
 - **Output overflow.** A single call producing more than
   `CLOUD_SECURITY_MCP_WORKER_MAX_BYTES` of stdout kills the worker. The
   current call returns exit 1 with stderr explaining the cap; the next
   call re-spawns cold.
+- **Deadline.** Queue wait and execution are bounded. A stalled worker is killed and the wrapper returns a timeout error; the next call can recover.
 - **Worker crash.** A worker that exits between calls is detected on
   the next dispatch — the pool reaps the corpse, returns the call as
   exit 1, and the call after that re-spawns fresh.

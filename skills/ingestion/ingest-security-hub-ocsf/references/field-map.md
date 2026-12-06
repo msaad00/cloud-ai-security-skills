@@ -57,14 +57,20 @@ The raw label and score are both preserved as observables so rules can pivot eit
 ASFF doesn't have a first-class MITRE field, but several AWS products (GuardDuty, Inspector, Config Conformance Packs) now populate `ProductFields` with `aws/securityhub/annotations/mitre-*` keys or include MITRE hints in the `Types[]` taxonomy. The skill extracts both sources:
 
 1. **Types[] taxonomy walk.** ASFF Types use the format `<namespace>/<category>/<classifier>`. When the namespace is `TTPs` and the category matches a MITRE tactic name, the skill emits a tactic-only attack entry.
-2. **ProductFields lookup.** When a key matches `aws/securityhub/annotations/mitre-technique`, the value is parsed for a `T####` technique ID and promoted into `attacks[].technique.uid`.
+2. **ProductFields lookup.** When a key matches `aws/securityhub/annotations/mitre-technique`, the value is parsed for a `T####` technique ID and preserved in a separate `attacks[].technique.uid` entry. Every distinct ID is retained; the ingester does not attach it to an unrelated taxonomy tactic or invent a technique name. Provider annotations are not semantic validation against MITRE.
 
 Findings without any MITRE hints still get a valid OCSF event — `finding_info.attacks[]` is simply empty. Downstream pivots that filter by technique will just skip these, which is the intended behaviour.
 
 ## Deterministic finding UID
 
-`finding_info.uid` is derived as `det-shub-<first 8 chars of sha256(ASFF Id)>`. The original ASFF Id (a long ARN) is preserved on `evidence.raw_events[].uid`.
+`finding_info.uid` is derived as `det-shub-v2-<32 hex>` from SHA-256 of the JSON tuple `[AwsAccountId, ProductArn, Id]`. The original ASFF Id (a long ARN) is preserved on `evidence.raw_events[].uid`.
+
+Before replay, migrate dedupe/suppression/join keys from the legacy 32-bit IDs
+using source ID, account and product ARN.
 
 ## Compliance passthrough
 
 When the ASFF finding carries a `Compliance` block (typical for Config rules, CIS benchmarks, PCI packs), the skill lifts `Compliance.Status`, `Compliance.StatusReasons[]`, and `Compliance.SecurityControlId` into observables. This lets downstream compliance evaluators (cspm-aws-cis-benchmark, etc.) consume Security Hub findings through the same OCSF pipeline without needing to re-read the raw ASFF.
+
+Provider IDs must be nonblank printable strings of at most 4,096 characters;
+malformed identities are rejected without echoing their contents.

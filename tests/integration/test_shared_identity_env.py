@@ -88,3 +88,12 @@ def test_module_constants_resolve_at_import_time():
     importlib.reload(identity)
     assert identity.VENDOR_NAME == identity.DEFAULT_VENDOR_NAME
     assert identity.PRODUCT_NAME == identity.DEFAULT_PRODUCT_NAME
+
+
+def test_source_identity_rejects_blank_control_and_oversized_values():
+    import pytest
+
+    for value in (None, "", "   ", "bad\nvalue", "x" * 4097, ["id"], {"id": "secret"}):
+        with pytest.raises(ValueError, match="source identity"):
+            identity.require_source_id(value)
+    assert identity.require_source_id("arn:aws:example/id") == "arn:aws:example/id"

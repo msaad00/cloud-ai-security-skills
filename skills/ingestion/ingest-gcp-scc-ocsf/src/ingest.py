@@ -18,7 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from skills._shared.identity import VENDOR_NAME  # noqa: E402
+from skills._shared.identity import VENDOR_NAME, require_source_id  # noqa: E402
 from skills._shared.timestamps import (  # noqa: E402
     TimestampUnparseable,
     emit_timestamp_unparseable,
@@ -80,7 +80,8 @@ def _project_id(finding: dict[str, Any]) -> str:
 def _build_canonical_finding(finding: dict[str, Any]) -> dict[str, Any]:
     project = _project_id(finding)
     event_time = require_ts_ms(finding.get("eventTime") or finding.get("createTime"))
-    finding_uid = f"det-scc-{hashlib.sha256(str(finding.get('name', '')).encode()).hexdigest()[:8]}"
+    source_id = require_source_id(finding.get("name"))
+    finding_uid = f"det-scc-v2-{hashlib.sha256(source_id.encode()).hexdigest()[:32]}"
     resource_name = str(finding.get("resourceName") or "")
     category = str(finding.get("category") or "Security Command Center finding")
     description = str(finding.get("description") or category)

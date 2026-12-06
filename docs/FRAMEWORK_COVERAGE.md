@@ -3,7 +3,7 @@
 This file is **generated from [`framework-coverage.json`](framework-coverage.json)** by `scripts/generate_framework_coverage_doc.py`. Do not edit by hand — update the registry and regenerate.
 
 - Registry version: `0.15.0`
-- Registry updated: `2026-12-05`
+- Registry updated: `2026-12-06`
 - Total shipped skills in registry: **134**
 
 ## Roll-up
@@ -11,8 +11,8 @@ This file is **generated from [`framework-coverage.json`](framework-coverage.jso
 | Framework | Version | Shipped skills mapped | Coverage target |
 |---|---|---|---|
 | OCSF | 1.8.0 | **113** | — |
-| MITRE ATT&CK | v14.1 | **81** | 100% mapped coverage |
-| MITRE ATT&CK | v20.1 | **5** | — |
+| MITRE ATT&CK | v14.1 | **80** | 100% mapped coverage |
+| MITRE ATT&CK | v20.1 | **6** | — |
 | MITRE ATLAS | 2026.11 | **20** | 100% mapped coverage |
 | CIS AWS Foundations | v3.0 | **6** | — |
 | CIS GCP Foundations | v3.0 | **5** | — |
@@ -163,7 +163,7 @@ Shipped skills mapped: **113**
 - Asset classes in scope: identities, api, network, clusters, containers, findings
 - Coverage target: 100% mapped coverage
 
-Shipped skills mapped: **81**
+Shipped skills mapped: **80**
 
 | Skill | Layer | Providers | Asset classes |
 |---|---|---|---|
@@ -231,7 +231,6 @@ Shipped skills mapped: **81**
 | [`ingest-cloudtrail-ocsf`](../skills/ingestion/ingest-cloudtrail-ocsf) | ingestion | aws | iam, api, audit-logs |
 | [`ingest-entra-directory-audit-ocsf`](../skills/ingestion/ingest-entra-directory-audit-ocsf) | ingestion | azure, entra, microsoft-graph | identities, applications, service-principals, federated-credentials, audit-logs |
 | [`ingest-gcp-scc-ocsf`](../skills/ingestion/ingest-gcp-scc-ocsf) | ingestion | gcp | findings, security-posture |
-| [`ingest-guardduty-ocsf`](../skills/ingestion/ingest-guardduty-ocsf) | ingestion | aws | findings, threat-detections |
 | [`ingest-k8s-audit-ocsf`](../skills/ingestion/ingest-k8s-audit-ocsf) | ingestion | kubernetes | clusters, audit-logs, identities |
 | [`ingest-security-hub-ocsf`](../skills/ingestion/ingest-security-hub-ocsf) | ingestion | aws | findings, security-posture |
 | [`iam-departures-aws`](../skills/remediation/iam-departures-aws) | remediation | aws, snowflake, databricks, clickhouse | identities, access, audit, hr-events |
@@ -253,7 +252,7 @@ Shipped skills mapped: **81**
 
 - Registry id: `mitre-attack-v20.1`
 
-Shipped skills mapped: **5**
+Shipped skills mapped: **6**
 
 | Skill | Layer | Providers | Asset classes |
 |---|---|---|---|
@@ -262,6 +261,7 @@ Shipped skills mapped: **5**
 | [`detect-cloudtrail-disabled`](../skills/detection/detect-cloudtrail-disabled) | detection | aws | cloudtrail, audit-trails, logging |
 | [`detect-gcp-audit-logs-disabled`](../skills/detection/detect-gcp-audit-logs-disabled) | detection | gcp | audit-logs, logging-sinks, log-streams |
 | [`detect-snowflake-network-policy-disable`](../skills/detection/detect-snowflake-network-policy-disable) | detection | snowflake | warehouse, network-policies, identities |
+| [`ingest-guardduty-ocsf`](../skills/ingestion/ingest-guardduty-ocsf) | ingestion | aws | findings, threat-detections |
 
 ### MITRE ATLAS (2026.11)
 

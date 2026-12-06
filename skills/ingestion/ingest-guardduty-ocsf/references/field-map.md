@@ -47,7 +47,16 @@ The skill extracts the `ThreatPurpose` prefix and the `ThreatFamily` segment and
 | `Trojan` | TA0002 Execution |
 | `UnauthorizedAccess` | TA0001 Initial Access |
 
-A secondary exact-match table covers ~20 high-signal GuardDuty finding types with a specific MITRE technique (e.g. `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS` → `T1552.005` Cloud Instance Metadata API + `T1078.004` Valid Accounts: Cloud Accounts). When no specific technique is known, the skill emits the tactic-only attack so downstream pivots still work.
+Exact matches use the curated technique table, with ATT&CK v20.1 tactics
+validated against the pinned catalog. Vendor threat-purpose names are not
+assumed to be MITRE tactic relationships: instance credentials and brute force
+map to Credential Access; cloud object reads map to Collection; discovery
+maps to Discovery; denial of service maps to Impact; cloud-log impairment maps
+to T1685.002 / TA0112. Source finding types remain available in the output.
+
+Unknown exact types keep a recognized tactic without an empty technique UID.
+Unknown purposes have no MITRE annotation. These are normalization mappings,
+not a new detection or proof of the attack mechanism.
 
 ## Severity mapping
 
@@ -65,7 +74,11 @@ The raw float is also preserved as an observable (`gd.severity`) so rules don't 
 
 ## Deterministic finding UID
 
-`finding_info.uid` is derived as `det-gd-<first 8 chars of sha256(GuardDuty Id)>`, so re-ingesting the same finding always yields the same OCSF uid. The original GuardDuty Id is preserved on `evidence.raw_events[].uid`.
+`finding_info.uid` is `det-gd-v2-<32 hex>`, derived from SHA-256 of the
+JSON tuple `[account, region, GuardDuty Id]`. This replaces the 32-bit legacy
+ID, which could collide at ordinary batch volumes. The source ID remains in
+`evidence.raw_events[].uid`. Migrate dedupe/suppression/join keys before replay;
+use source ID plus account and region to reconcile historical findings.
 
 ## What's NOT mapped (yet)
 
@@ -81,3 +94,6 @@ GuardDuty findings carry rich context that OCSF has field homes for; the first v
 - `evidence.raw_events[]` with the GuardDuty finding Id + ARN (pointer, not body)
 
 Fields **explicitly out of scope** for v0.1: the full `Service.Action` sub-tree (varies by finding type), `Resource` sub-objects beyond the type tag, NetworkConnectionAction bytes/ports (add when a detector needs them).
+
+Provider IDs must be nonblank printable strings of at most 4,096 characters;
+malformed identities are rejected without echoing their contents.

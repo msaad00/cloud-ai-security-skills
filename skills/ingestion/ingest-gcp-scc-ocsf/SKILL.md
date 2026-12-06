@@ -72,3 +72,14 @@ When `--output-format native` is selected, the skill emits the repo's native enr
 
 The native shape keeps the same normalized semantics as the OCSF projection,
 but omits `class_uid`, `category_uid`, `type_uid`, and `metadata.product`.
+
+## Finding identity migration
+
+Finding IDs use `det-scc-v2-<32 hex>` (128 bits of SHA-256), replacing
+legacy 32-bit digests. Identity includes the fully qualified SCC finding name.
+Replay is stable for the same source identity. Before replaying stored events,
+migrate UID-based dedupe, suppressions and joins using preserved source identity
+and scope; old and new UIDs are not interchangeable.
+
+Provider IDs must be nonblank printable strings of at most 4,096 characters;
+malformed identities are rejected without echoing their contents.

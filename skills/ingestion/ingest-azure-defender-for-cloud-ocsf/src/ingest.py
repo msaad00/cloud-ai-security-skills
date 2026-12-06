@@ -13,7 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from skills._shared.identity import VENDOR_NAME  # noqa: E402
+from skills._shared.identity import VENDOR_NAME, require_source_id  # noqa: E402
 from skills._shared.timestamps import (  # noqa: E402
     TimestampUnparseable,
     emit_timestamp_unparseable,
@@ -62,7 +62,7 @@ def _extract_subscription_id(resource_id: str) -> str:
 
 
 def _short(value: str) -> str:
-    return hashlib.sha256(value.encode()).hexdigest()[:8]
+    return hashlib.sha256(value.encode()).hexdigest()[:32]
 
 
 def validate_alert(alert: dict[str, Any]) -> tuple[bool, str]:
@@ -92,7 +92,8 @@ def _resource_id(alert: dict[str, Any]) -> str:
 
 def _build_canonical_alert(alert: dict[str, Any]) -> dict[str, Any]:
     props = alert.get("properties") or {}
-    alert_id = str(alert.get("id") or alert.get("name") or "")
+    raw_id = alert.get("id") or alert.get("name")
+    alert_id = require_source_id(raw_id) if raw_id is not None else ""
     title = str(
         props.get("alertDisplayName")
         or props.get("displayName")
@@ -106,9 +107,15 @@ def _build_canonical_alert(alert: dict[str, Any]) -> dict[str, Any]:
     remediation_steps = props.get("remediationSteps") or []
     finding_type = str(props.get("alertType") or title)
     event_time = require_ts_ms(props.get("timeGeneratedUtc") or props.get("startTimeUtc"))
-    finding_uid = f"det-defender-{_short(alert_id or title)}"
     subscription_id = _extract_subscription_id(resource_id)
     region = str(((props.get("resourceDetails") or {}).get("location")) or "")
+    identity = (
+        [subscription_id, region, alert_id]
+        if alert_id
+        else [subscription_id, region, resource_id, title, event_time]
+    )
+    identity_material = json.dumps(identity, separators=(",", ":"))
+    finding_uid = f"det-defender-v2-{_short(identity_material)}"
 
     resources: list[dict[str, Any]] = []
     if resource_id:

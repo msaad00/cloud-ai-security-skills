@@ -11,7 +11,31 @@ The format is loosely based on Keep a Changelog.
 
 ## [Unreleased]
 
-No changes yet.
+### Changed (breaking)
+
+- Managed-finding IDs use 128-bit digests with explicit `v2` prefixes for
+  GuardDuty, Security Hub, GCP SCC and Azure Defender. AWS IDs now include
+  account/provider scope; Azure's fallback includes resource and event time.
+  Before replaying stored findings, migrate UID-based dedupe, suppressions and
+  joins using the preserved source IDs plus account/provider context. Old and
+  new IDs are not interchangeable; the next release requires a minor bump.
+- GuardDuty mappings now declare ATT&CK v20.1, correct technique/tactic
+  relationships, and map cloud-log impairment to T1685.002 / TA0112. Unknown
+  techniques are omitted from tactic-only entries. Security Hub preserves each
+  distinct provider technique separately instead of overwriting the first
+  entry or inventing a relationship to the first tactic. Review technique filters.
+
+### Fixed
+
+- Warm MCP workers enforce parent deadlines, bound response headers, preserve
+  busy workers during idle reaping, isolate caller/audit context per request,
+  and restart on credential or runtime-configuration changes.
+- MCP rejects context field types that disagree with its advertised schema.
+- JSON document sniffing reports oversized integer parser failures as redacted
+  contract errors. OCSF type UID arithmetic is checked for unregistered classes.
+- MITRE checks now validate nested OCSF relationships and emitted golden mappings,
+  including managed findings. README and framework overview separate shipped
+  behavior, taxonomy checks, synthetic quality evidence and operational limits.
 
 ## [0.15.0] — 2026-12-05 — Reliable delivery and contract hardening
 

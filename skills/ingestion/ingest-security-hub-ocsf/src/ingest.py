@@ -29,7 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from skills._shared.identity import VENDOR_NAME  # noqa: E402
+from skills._shared.identity import VENDOR_NAME, require_source_id  # noqa: E402
 from skills._shared.json_input import split_json_document  # noqa: E402
 from skills._shared.timestamps import (  # noqa: E402
     TimestampUnparseable,
@@ -217,7 +217,6 @@ def extract_attacks(finding: dict[str, Any]) -> list[dict[str, Any]]:
             {
                 "version": MITRE_VERSION,
                 "tactic": {"name": tactic_name, "uid": tactic_uid},
-                "technique": {"name": "Unknown", "uid": ""},
             }
         )
 
@@ -236,17 +235,15 @@ def extract_attacks(finding: dict[str, Any]) -> list[dict[str, Any]]:
             if tech_uid in seen_technique_uids:
                 continue
             seen_technique_uids.add(tech_uid)
-            # Promote into the first attack (if any), else create a new entry
-            if attacks:
-                attacks[0]["technique"] = {"name": "Annotated", "uid": tech_uid}
-            else:
-                attacks.append(
-                    {
-                        "version": MITRE_VERSION,
-                        "tactic": {"name": "Unknown", "uid": ""},
-                        "technique": {"name": "Annotated", "uid": tech_uid},
-                    }
-                )
+            # Provider tactic hints do not establish a technique/tactic
+            # relationship. Keep each unique annotation as a separate entry;
+            # overwriting attacks[0] silently lost all but the final technique.
+            attacks.append(
+                {
+                    "version": MITRE_VERSION,
+                    "technique": {"uid": tech_uid},
+                }
+            )
 
     return attacks
 
@@ -283,12 +280,12 @@ def _build_resources(resources: list[dict[str, Any]] | None) -> list[dict[str, A
 
 
 def _short(s: str) -> str:
-    return hashlib.sha256((s or "").encode()).hexdigest()[:8]
+    return hashlib.sha256((s or "").encode()).hexdigest()[:32]
 
 
 def _build_canonical_finding(raw: dict[str, Any]) -> dict[str, Any]:
     """Convert one ASFF finding into the repo's canonical finding shape."""
-    asff_id = raw["Id"]
+    asff_id = require_source_id(raw["Id"])
     title = raw["Title"]
     desc = raw["Description"]
     types = list(raw["Types"])
@@ -308,7 +305,8 @@ def _build_canonical_finding(raw: dict[str, Any]) -> dict[str, Any]:
     if resources_out and "region" in resources_out[0]:
         region = resources_out[0]["region"]
 
-    finding_uid = f"det-shub-{_short(asff_id)}"
+    identity_material = json.dumps([account_id, raw["ProductArn"], asff_id], separators=(",", ":"))
+    finding_uid = f"det-shub-v2-{_short(identity_material)}"
 
     # Compliance passthrough
     compliance = raw.get("Compliance") or {}

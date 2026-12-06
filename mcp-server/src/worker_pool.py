@@ -33,6 +33,7 @@ Design constraints (mirrored from the PR brief):
 from __future__ import annotations
 
 import atexit
+import hashlib
 import json
 import os
 import subprocess
@@ -53,6 +54,7 @@ WORKER_MAX_BYTES_ENV = "CLOUD_SECURITY_MCP_WORKER_MAX_BYTES"
 
 DEFAULT_IDLE_SECONDS = 300  # 5 minutes
 DEFAULT_MAX_BYTES = 10 * 1024 * 1024  # 10 MB
+MAX_HEADER_BYTES = 8192
 
 _TRUTHY = frozenset({"1", "true", "yes", "on"})
 
@@ -112,8 +114,12 @@ def _read_framed(stream: Any, max_bytes: int) -> tuple[bytes, bool]:
     the next message would not be valid anyway.
     """
     headers: dict[str, str] = {}
+    header_bytes = 0
     while True:
-        line = stream.readline()
+        line = stream.readline(MAX_HEADER_BYTES - header_bytes + 1)
+        header_bytes += len(line)
+        if header_bytes > MAX_HEADER_BYTES:
+            return b"", True
         if not line:
             return b"", False
         if line in (b"\r\n", b"\n"):
@@ -122,7 +128,10 @@ def _read_framed(stream: Any, max_bytes: int) -> tuple[bytes, bool]:
             name, value = line.decode("utf-8").split(":", 1)
         except ValueError:
             return b"", False
-        headers[name.strip().lower()] = value.strip()
+        name = name.strip().lower()
+        if name in headers:
+            return b"", False
+        headers[name] = value.strip()
     length_raw = headers.get("content-length", "0")
     try:
         length = int(length_raw)
@@ -143,12 +152,20 @@ def _write_framed(stream: Any, message: dict[str, Any]) -> None:
     stream.flush()
 
 
+def _environment_digest(env: dict[str, str]) -> str:
+    # Per-call audit context is scoped by worker_harness. Credentials and
+    # runtime configuration are process state and require a fresh interpreter.
+    material = {key: value for key, value in env.items() if not key.startswith("SKILL_")}
+    return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
+
+
 @dataclass
 class _Worker:
     """One long-running interpreter for a single skill name."""
 
     skill_name: str
     process: subprocess.Popen[bytes]
+    environment_digest: str = ""
     lock: threading.Lock = field(default_factory=threading.Lock)
     last_used: float = field(default_factory=time.monotonic)
 
@@ -165,6 +182,7 @@ class WorkerPool:
         self._workers: dict[str, _Worker] = {}
         self._pool_lock = threading.Lock()
         self._closed = False
+        self._invoke_locks: dict[str, threading.Lock] = {}
 
     # ------------------------------------------------------------------
     # public surface
@@ -175,7 +193,7 @@ class WorkerPool:
         args: list[str],
         stdin_text: str,
         env: dict[str, str],
-        timeout: int,
+        timeout: float,
         *,
         spawn_command: list[str] | None = None,
         preexec_fn: Callable[[], None] | None = None,
@@ -189,14 +207,52 @@ class WorkerPool:
         path — see docs/RUNTIME_ISOLATION.md Layer 3 and
         docs/PERFORMANCE.md, both of which document RLIMIT as applying
         unchanged to worker-mode calls."""
+        deadline = time.monotonic() + timeout
+        with self._pool_lock:
+            admission = self._invoke_locks.setdefault(skill.name, threading.Lock())
+        if not admission.acquire(timeout=max(0.0, timeout)):
+            raise subprocess.TimeoutExpired(args, timeout)
+        try:
+            return self._invoke_serialized(
+                skill,
+                args,
+                stdin_text,
+                env,
+                max(0.0, deadline - time.monotonic()),
+                spawn_command=spawn_command,
+                preexec_fn=preexec_fn,
+            )
+        finally:
+            admission.release()
+
+    def _invoke_serialized(
+        self,
+        skill: SkillSpec,
+        args: list[str],
+        stdin_text: str,
+        env: dict[str, str],
+        timeout: float,
+        *,
+        spawn_command: list[str] | None,
+        preexec_fn: Callable[[], None] | None,
+    ) -> CompletedProcessShape:
+        deadline = time.monotonic() + timeout
         self._reap_idle()
         worker = self._get_or_spawn(skill, env, spawn_command=spawn_command, preexec_fn=preexec_fn)
         # Per-worker serialisation: a second concurrent `invoke()` for
         # the same skill name queues behind this one. One worker per
         # name is the contract.
-        with worker.lock:
+        if not worker.lock.acquire(timeout=max(0.0, deadline - time.monotonic())):
+            raise subprocess.TimeoutExpired(args, timeout)
+        try:
             try:
-                completed = self._dispatch(worker, args, stdin_text, timeout)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(args, timeout)
+                completed = self._dispatch_with_deadline(worker, args, stdin_text, remaining, env)
+            except subprocess.TimeoutExpired:
+                self._kill_locked(worker)
+                raise
             except _WorkerOverflowError:
                 self._kill_locked(worker)
                 return CompletedProcessShape(
@@ -219,6 +275,31 @@ class WorkerPool:
                 )
             worker.last_used = time.monotonic()
             return completed
+        finally:
+            worker.lock.release()
+
+    def _dispatch_with_deadline(
+        self, worker: _Worker, args: list[str], stdin_text: str, timeout: float, env: dict[str, str]
+    ) -> CompletedProcessShape:
+        expired = threading.Event()
+
+        def expire() -> None:
+            expired.set()
+            try:
+                worker.process.kill()
+            except OSError:
+                pass  # Already exited; dispatch will classify the result.
+
+        timer = threading.Timer(timeout, expire)
+        timer.daemon = True
+        timer.start()
+        try:
+            return self._dispatch(worker, args, stdin_text, timeout, env)
+        finally:
+            timer.cancel()
+            timer.join()  # Never let a late timer kill the next invocation.
+            if expired.is_set():
+                raise subprocess.TimeoutExpired(args, timeout)
 
     def shutdown(self) -> None:
         """Kill every worker and forget them. Idempotent."""
@@ -251,7 +332,11 @@ class WorkerPool:
                 raise RuntimeError("worker pool is shut down")
             existing = self._workers.get(skill.name)
             if existing is not None and existing.process.poll() is None:
-                return existing
+                if existing.environment_digest == _environment_digest(env):
+                    return existing
+                # Same-skill admission is held: no invocation can be using
+                # this worker while credentials/configuration are replaced.
+                self._terminate(existing.process)
             if existing is not None:
                 self._workers.pop(skill.name, None)
             worker = self._spawn(skill, env, spawn_command=spawn_command, preexec_fn=preexec_fn)
@@ -282,14 +367,17 @@ class WorkerPool:
             cwd=str(_repo_root()),
             preexec_fn=preexec_fn if os.name == "posix" else None,
         )
-        return _Worker(skill_name=skill.name, process=process)
+        return _Worker(
+            skill_name=skill.name, process=process, environment_digest=_environment_digest(env)
+        )
 
     def _dispatch(
         self,
         worker: _Worker,
         args: list[str],
         stdin_text: str,
-        timeout: int,
+        timeout: float,
+        env: dict[str, str],
     ) -> CompletedProcessShape:
         process = worker.process
         if process.poll() is not None or process.stdin is None or process.stdout is None:
@@ -304,6 +392,9 @@ class WorkerPool:
                 "args": args,
                 "input": stdin_text,
                 "timeout_seconds": timeout,
+                "context_env": {
+                    key: value for key, value in env.items() if key.startswith("SKILL_")
+                },
             },
         }
         try:
@@ -312,12 +403,7 @@ class WorkerPool:
             raise _WorkerCrashError(str(exc)) from exc
 
         max_bytes = _max_bytes()
-        # Read the framed reply. We deliberately do NOT use a thread to
-        # enforce wall-clock here — RLIMIT_CPU on the worker plus the
-        # outer wrapper's `subprocess.run` timeout handle that on the
-        # one-shot path. The worker is expected to honour `timeout`
-        # internally; if it stalls, the operator's existing timeout
-        # signal (SIGTERM / pool shutdown / idle reap) cleans it up.
+        # The parent deadline covers both blocked writes and reply reads.
         payload, overflow = _read_framed(process.stdout, max_bytes)
         if overflow:
             raise _WorkerOverflowError()
@@ -370,8 +456,15 @@ class WorkerPool:
         with self._pool_lock:
             for name, worker in list(self._workers.items()):
                 if now - worker.last_used > ttl or worker.process.poll() is not None:
-                    stale.append(worker)
-                    self._workers.pop(name, None)
+                    # last_used marks completion, not idleness while a call is
+                    # running. Never reap a busy worker from another request.
+                    if not worker.lock.acquire(blocking=False):
+                        continue
+                    try:
+                        stale.append(worker)
+                        self._workers.pop(name, None)
+                    finally:
+                        worker.lock.release()
         for worker in stale:
             self._terminate(worker.process)
 

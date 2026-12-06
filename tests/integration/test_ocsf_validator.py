@@ -226,11 +226,11 @@ class TestDetectionFindingSpecifics:
 class TestUnknownClassPermissive:
     """A new skill registering an un-catalogued class is not blocked by the
     validator — core scalars still run, but cross-field invariants (category,
-    activity-enum, type_uid math) are skipped until the class is added to
+    activity-enum) are skipped until the class is added to
     CLASS_ACTIVITY_NAMES."""
 
     def test_unknown_class_with_clean_scalars_passes(self):
-        event = _base_auth_event(class_uid=7999, class_name="Hypothetical")
+        event = _base_auth_event(class_uid=7999, class_name="Hypothetical", type_uid=799901)
         # Even though 7999 isn't registered, scalar checks still gate it.
         assert OCSF.validate_event(event) == []
 
@@ -313,3 +313,8 @@ def test_blank_finding_identity_is_invalid(field):
     event = _base_finding()
     event["finding_info"][field] = " \t\n"
     assert any(field in e for e in OCSF.validate_event(event))
+
+
+def test_unknown_class_still_requires_type_uid_relationship():
+    errors = OCSF.validate_event(_base_auth_event(class_uid=7999, type_uid=300201))
+    assert any("type_uid" in error for error in errors)
