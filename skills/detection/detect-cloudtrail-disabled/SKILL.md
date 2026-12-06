@@ -4,9 +4,9 @@ description: >-
   Detect successful AWS CloudTrail `StopLogging` and `DeleteTrail` API calls
   from OCSF 1.8 API Activity records emitted by ingest-cloudtrail-ocsf. Emits
   an OCSF 1.8 Detection Finding (class 2004) tagged with MITRE ATT&CK
-  T1562.001 (Disable or Modify Tools) when a trail is explicitly stopped or
+  T1685.002 (Disable or Modify Cloud Log) when a trail is explicitly stopped or
   deleted. Use when the user mentions "CloudTrail disabled," "trail
-  deletion," "defense evasion in AWS logging," or "T1562.001 CloudTrail."
+  deletion," "defense evasion in AWS logging," or "T1685.002 CloudTrail."
   Do NOT use as a posture-at-rest check (use the CSPM AWS CIS skill), for GCP
   or Azure audit logging changes, or to infer every possible logging
   impairment path. This first slice only covers successful `StopLogging` and
@@ -31,10 +31,10 @@ metadata:
   author: msaad00
   homepage: https://github.com/msaad00/cloud-ai-security-skills
   source: https://github.com/msaad00/cloud-ai-security-skills/tree/main/skills/detection/detect-cloudtrail-disabled
-  version: 0.1.0
+  version: 0.2.0
   frameworks:
     - OCSF 1.8
-    - MITRE ATT&CK v14
+    - MITRE ATT&CK v20.1
     - CIS AWS Foundations
   cloud: aws
   capability: read-only
@@ -48,7 +48,7 @@ Streaming detector for successful CloudTrail disable/delete operations in AWS. T
 
 - You stream CloudTrail through `ingest-cloudtrail-ocsf` and want near-real-time defense-evasion findings
 - You want to catch explicit trail shutdown or deletion events the moment they happen
-- You are closing ATT&CK T1562.001 coverage with a read-only detector
+- You are closing ATT&CK T1685.002 coverage with a read-only detector
 
 ## Do NOT use
 
@@ -68,8 +68,8 @@ A finding fires on every successful CloudTrail event from `ingest-cloudtrail-ocs
 
 OCSF 1.8 Detection Finding (class 2004), severity HIGH (`severity_id=4`), with:
 
-- `finding_info.attacks[].tactic.uid = TA0005` (Defense Evasion)
-- `finding_info.attacks[].technique.uid = T1562.001` (Disable or Modify Tools)
+- `finding_info.attacks[].tactic.uid = TA0112` (Defense Impairment)
+- `finding_info.attacks[].technique.uid = T1685.002` (Disable or Modify Cloud Log)
 - `observables[]` including `target.name`, `trail.arn` when present, `account.uid`, `region`, `actor.name`, and `api.operation`
 
 The native projection (`--output-format native`) keeps the trail identity and actor/account context in a flatter shape.
@@ -91,3 +91,11 @@ python skills/detection/detect-cloudtrail-disabled/src/detect.py findings-input.
 - [`ingest-cloudtrail-ocsf`](../../ingestion/ingest-cloudtrail-ocsf/) — upstream ingester
 - [`cspm-aws-cis-benchmark`](../../evaluation/cspm-aws-cis-benchmark/) — posture-at-rest logging coverage
 - [`detect-aws-open-security-group`](../detect-aws-open-security-group/) — sibling AWS CloudTrail detector
+
+## Framework migration
+
+ATT&CK-tagged output now declares ATT&CK Enterprise v20.1 and tactic TA0112 (Defense
+Impairment). Consumers filtering on the former T1562 technique IDs or TA0005
+must update those filters. Matching predicates, finding identities, severity,
+and evidence fields are unchanged. Historical findings keep their original
+framework version; do not reinterpret them using the new taxonomy.

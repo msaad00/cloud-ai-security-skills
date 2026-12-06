@@ -11,7 +11,8 @@ This file is **generated from [`framework-coverage.json`](framework-coverage.jso
 | Framework | Version | Shipped skills mapped | Coverage target |
 |---|---|---|---|
 | OCSF | 1.8.0 | **113** | — |
-| MITRE ATT&CK | v14.1 | **86** | 100% mapped coverage |
+| MITRE ATT&CK | v14.1 | **81** | 100% mapped coverage |
+| MITRE ATT&CK | v20.1 | **5** | — |
 | MITRE ATLAS | 2026.11 | **20** | 100% mapped coverage |
 | CIS AWS Foundations | v3.0 | **6** | — |
 | CIS GCP Foundations | v3.0 | **5** | — |
@@ -162,25 +163,22 @@ Shipped skills mapped: **113**
 - Asset classes in scope: identities, api, network, clusters, containers, findings
 - Coverage target: 100% mapped coverage
 
-Shipped skills mapped: **86**
+Shipped skills mapped: **81**
 
 | Skill | Layer | Providers | Asset classes |
 |---|---|---|---|
 | [`detect-admin-role-grant-workspace`](../skills/detection/detect-admin-role-grant-workspace) | detection | google-workspace | identities, rbac, admin-roles, audit-logs |
 | [`detect-api-anomaly-salesforce`](../skills/detection/detect-api-anomaly-salesforce) | detection | salesforce | crm-data, api-activity, integrations, audit-logs |
 | [`detect-aws-access-key-creation`](../skills/detection/detect-aws-access-key-creation) | detection | aws | iam-users, access-keys, credentials, cloudtrail |
-| [`detect-aws-cloudtrail-event-selector-tampering`](../skills/detection/detect-aws-cloudtrail-event-selector-tampering) | detection | aws | cloudtrail, audit-log, trails |
 | [`detect-aws-enumeration-burst`](../skills/detection/detect-aws-enumeration-burst) | detection | aws | identities, compute, storage, network, organizations, cloudtrail |
 | [`detect-aws-login-profile-creation`](../skills/detection/detect-aws-login-profile-creation) | detection | aws | iam-users, login-profiles, credentials, cloudtrail |
 | [`detect-aws-model-artifact-download`](../skills/detection/detect-aws-model-artifact-download) | detection | aws | object-storage, objects, model-artifacts, audit-logs |
 | [`detect-aws-open-security-group`](../skills/detection/detect-aws-open-security-group) | detection | aws | security-groups, ingress-rules, cloudtrail |
 | [`detect-aws-s3-cross-region-replication`](../skills/detection/detect-aws-s3-cross-region-replication) | detection | aws | object-storage, replication |
-| [`detect-azure-activity-logs-disabled`](../skills/detection/detect-azure-activity-logs-disabled) | detection | azure | activity-logs, diagnostic-settings, logging |
 | [`detect-azure-open-nsg`](../skills/detection/detect-azure-open-nsg) | detection | azure | network-security-groups, ingress-rules, azure-activity |
 | [`detect-azure-private-endpoint-to-external-sub`](../skills/detection/detect-azure-private-endpoint-to-external-sub) | detection | azure | private-link, network, subscriptions |
 | [`detect-bulk-export-salesforce`](../skills/detection/detect-bulk-export-salesforce) | detection | salesforce | crm-data, reports, bulk-api, audit-logs |
 | [`detect-clickhouse-bulk-export`](../skills/detection/detect-clickhouse-bulk-export) | detection | clickhouse | warehouse, queries, external-endpoints, identities |
-| [`detect-cloudtrail-disabled`](../skills/detection/detect-cloudtrail-disabled) | detection | aws | cloudtrail, audit-trails, logging |
 | [`detect-container-escape-k8s`](../skills/detection/detect-container-escape-k8s) | detection | kubernetes | clusters, containers, runtime |
 | [`detect-credential-stuffing-okta`](../skills/detection/detect-credential-stuffing-okta) | detection | okta | identities, authentication, sessions |
 | [`detect-databricks-cluster-init-script-abuse`](../skills/detection/detect-databricks-cluster-init-script-abuse) | detection | databricks | warehouse, clusters, init-scripts |
@@ -191,7 +189,6 @@ Shipped skills mapped: **86**
 | [`detect-databricks-workspace-admin-grant`](../skills/detection/detect-databricks-workspace-admin-grant) | detection | databricks | warehouse, identities, rbac |
 | [`detect-entra-credential-addition`](../skills/detection/detect-entra-credential-addition) | detection | azure, entra, microsoft-graph | identities, applications, service-principals, federated-credentials |
 | [`detect-entra-role-grant-escalation`](../skills/detection/detect-entra-role-grant-escalation) | detection | azure, entra, microsoft-graph | identities, applications, service-principals, app-role-assignments |
-| [`detect-gcp-audit-logs-disabled`](../skills/detection/detect-gcp-audit-logs-disabled) | detection | gcp | audit-logs, logging-sinks, log-streams |
 | [`detect-gcp-model-artifact-download`](../skills/detection/detect-gcp-model-artifact-download) | detection | gcp | object-storage, objects, model-artifacts, audit-logs |
 | [`detect-gcp-open-firewall`](../skills/detection/detect-gcp-open-firewall) | detection | gcp | vpc-firewall-rules, ingress-rules, cloud-audit-logs |
 | [`detect-gcp-outbound-peering-anomaly`](../skills/detection/detect-gcp-outbound-peering-anomaly) | detection | gcp | network, peering |
@@ -217,7 +214,6 @@ Shipped skills mapped: **86**
 | [`detect-snowflake-account-key-creation`](../skills/detection/detect-snowflake-account-key-creation) | detection | snowflake | warehouse, identities, credentials |
 | [`detect-snowflake-bulk-data-egress`](../skills/detection/detect-snowflake-bulk-data-egress) | detection | snowflake | warehouse, queries, external-stages, identities |
 | [`detect-snowflake-failed-mfa-burst`](../skills/detection/detect-snowflake-failed-mfa-burst) | detection | snowflake | warehouse, identities, authentication, mfa |
-| [`detect-snowflake-network-policy-disable`](../skills/detection/detect-snowflake-network-policy-disable) | detection | snowflake | warehouse, network-policies, identities |
 | [`detect-snowflake-replication-config-change`](../skills/detection/detect-snowflake-replication-config-change) | detection | snowflake | warehouse, databases, replication, identities |
 | [`detect-snowflake-session-policy-bypass`](../skills/detection/detect-snowflake-session-policy-bypass) | detection | snowflake | warehouse, policies, identities, sessions |
 | [`detect-snowflake-share-creation`](../skills/detection/detect-snowflake-share-creation) | detection | snowflake | warehouse, shares, identities |
@@ -252,6 +248,20 @@ Shipped skills mapped: **86**
 | [`remediate-workspace-session-kill`](../skills/remediation/remediate-workspace-session-kill) | remediation | google-workspace | users, sessions, audit |
 | [`convert-ocsf-to-mermaid-attack-flow`](../skills/view/convert-ocsf-to-mermaid-attack-flow) | view | multi | findings, review-output, graphs |
 | [`convert-ocsf-to-sarif`](../skills/view/convert-ocsf-to-sarif) | view | multi | findings, review-output |
+
+### MITRE ATT&CK (v20.1)
+
+- Registry id: `mitre-attack-v20.1`
+
+Shipped skills mapped: **5**
+
+| Skill | Layer | Providers | Asset classes |
+|---|---|---|---|
+| [`detect-aws-cloudtrail-event-selector-tampering`](../skills/detection/detect-aws-cloudtrail-event-selector-tampering) | detection | aws | cloudtrail, audit-log, trails |
+| [`detect-azure-activity-logs-disabled`](../skills/detection/detect-azure-activity-logs-disabled) | detection | azure | activity-logs, diagnostic-settings, logging |
+| [`detect-cloudtrail-disabled`](../skills/detection/detect-cloudtrail-disabled) | detection | aws | cloudtrail, audit-trails, logging |
+| [`detect-gcp-audit-logs-disabled`](../skills/detection/detect-gcp-audit-logs-disabled) | detection | gcp | audit-logs, logging-sinks, log-streams |
+| [`detect-snowflake-network-policy-disable`](../skills/detection/detect-snowflake-network-policy-disable) | detection | snowflake | warehouse, network-policies, identities |
 
 ### MITRE ATLAS (2026.11)
 

@@ -84,3 +84,13 @@ relationships:
 def test_unknown_source_format_is_rejected():
     with pytest.raises(ValueError):
         compact(b"{}", "other")
+
+
+def test_ci_rejects_reintroduced_legacy_retirement(tmp_path, monkeypatch):
+    import scripts.validate_mitre_mappings as validator
+
+    path = tmp_path / "skills/detection/regression/src"
+    path.mkdir(parents=True)
+    (path / "detect.py").write_text('MITRE_VERSION = "v14"\nMITRE_TECHNIQUE_UID = "T1562.001"')
+    monkeypatch.setattr(validator, "ROOT", tmp_path)
+    assert validator.main() == 1

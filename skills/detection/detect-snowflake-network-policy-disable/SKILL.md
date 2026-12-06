@@ -6,8 +6,7 @@ description: >-
   `account_usage.query_history` carrying the Snowflake-shaped
   `unmapped.snowflake.{policy_name,allowed_ip_list,blocked_ip_list,
   operation_kind}` block and emits an OCSF 1.8 Detection Finding (class 2004)
-  tagged with MITRE ATT&CK T1562.007 Impair Defenses: Disable or Modify Cloud
-  Firewall whenever `ALTER ACCOUNT SET NETWORK_POLICY = NULL`,
+  tagged with MITRE ATT&CK T1686.001 Cloud Firewall whenever `ALTER ACCOUNT SET NETWORK_POLICY = NULL`,
   `ALTER NETWORK POLICY ... SET ALLOWED_IP_LIST` containing `0.0.0.0/0`, or
   any other change that effectively disables IP-based network controls is
   observed. Use when you suspect a compromised credential is opening the
@@ -30,10 +29,10 @@ concurrency_safety: requires_consistent_sharding
 metadata:
   homepage: https://github.com/msaad00/cloud-ai-security-skills
   source: https://github.com/msaad00/cloud-ai-security-skills/tree/main/skills/detection/detect-snowflake-network-policy-disable
-  version: 0.1.0
+  version: 0.2.0
   frameworks:
     - OCSF 1.8
-    - MITRE ATT&CK v14
+    - MITRE ATT&CK v20.1
     - OWASP Top 10
   cloud:
     - snowflake
@@ -88,8 +87,8 @@ OCSF output includes:
 
 - deterministic `metadata.uid` and `finding_info.uid`
 - `finding_info.types[] = ["snowflake-network-policy-disable", "OWASP-Top-10-A05"]`
-- `finding_info.attacks[]` populated with MITRE ATT&CK `T1562.007` (tactic
-  `TA0005 Defense Evasion`)
+- `finding_info.attacks[]` populated with MITRE ATT&CK `T1686.001` (tactic
+  `TA0112 Defense Impairment`)
 - `evidence.policy_name`, `evidence.operation`, `evidence.operation_kind`,
   `evidence.allowed_ip_list`, `evidence.opened_wide`, `evidence.raw_event_uids`
 - `observables[]` carrying the impacted principal, policy name, and the
@@ -141,3 +140,11 @@ The test suite covers:
 
 Closes the Snowflake column under issue #436. Remaining 11 detectors
 (Databricks + ClickHouse) stay open and reuse the same input contract.
+
+## Framework migration
+
+ATT&CK-tagged output now declares ATT&CK Enterprise v20.1 and tactic TA0112 (Defense
+Impairment). Consumers filtering on the former T1562 technique IDs or TA0005
+must update those filters. Matching predicates, finding identities, severity,
+and evidence fields are unchanged. Historical findings keep their original
+framework version; do not reinterpret them using the new taxonomy.

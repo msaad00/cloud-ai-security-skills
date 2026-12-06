@@ -41,7 +41,7 @@ Skills can carry multiple framework tags (e.g. a CIS check tagged with NIST CSF 
 | Framework | Skills | % of repo |
 |---|---:|---:|
 | OCSF 1.8 | 113 | 84.3% |
-| MITRE ATT&CK v14 | 86 | 64.2% |
+| MITRE ATT&CK v14 | 81 | 60.4% |
 | OWASP Top 10 | 27 | 20.1% |
 | SOC 2 TSC | 22 | 16.4% |
 | NIST CSF 2.0 | 22 | 16.4% |
@@ -51,6 +51,7 @@ Skills can carry multiple framework tags (e.g. a CIS check tagged with NIST CSF 
 | NIST AI RMF | 8 | 6.0% |
 | CIS AWS v3 | 6 | 4.5% |
 | CIS Azure v2.1 | 6 | 4.5% |
+| MITRE ATT&CK v20.1 | 5 | 3.7% |
 | CIS GCP v3 | 5 | 3.7% |
 | ISO 27001:2022 | 5 | 3.7% |
 | PCI DSS 4.0 | 4 | 3.0% |
@@ -94,7 +95,7 @@ Per-track breadth toward the published target. The 'Today' column uses **per-con
 
 | Track | Tag | Issue | Target | Today |
 |---|---|---|---:|---:|
-| MITRE ATT&CK breadth | `mitre-attack-v14` | #253 | 50% | 64% |
+| MITRE ATT&CK v14 tags (legacy) | `mitre-attack-v14` | #253 | 50% | 60% |
 | MITRE ATLAS | `mitre-atlas` | #255 | 40% | 15% |
 | OWASP LLM Top 10 | `owasp-llm-top-10` | #255 | 40% | 70% |
 | OWASP MCP Top 10 | `owasp-mcp-top-10` | #255 | 50% | 70% |

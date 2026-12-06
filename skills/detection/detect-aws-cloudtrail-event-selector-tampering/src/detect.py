@@ -24,7 +24,7 @@ The SKILL.md `Honesty caveat` documents why per-event-selector
 data-resource subtraction cannot be detected from a single audit event
 without that side-channel diff.
 
-The detector backs MITRE ATT&CK T1562.001 (Disable or Modify Tools) —
+The detector backs MITRE ATT&CK T1685.002 (Disable or Modify Cloud Log) —
 the audit-impairment idiom executed against CloudTrail itself.
 
 Contract: see ../SKILL.md and ../REFERENCES.md
@@ -67,11 +67,11 @@ FINDING_TYPE_UID = FINDING_CLASS_UID * 100 + FINDING_ACTIVITY_CREATE
 SEVERITY_HIGH = 4
 STATUS_SUCCESS = 1
 
-MITRE_VERSION = "v14"
-TACTIC_UID = "TA0005"
-TACTIC_NAME = "Defense Evasion"
-TECHNIQUE_UID = "T1562.001"
-TECHNIQUE_NAME = "Impair Defenses: Disable or Modify Tools"
+MITRE_VERSION = "v20.1"
+TACTIC_UID = "TA0112"
+TACTIC_NAME = "Defense Impairment"
+TECHNIQUE_UID = "T1685.002"
+TECHNIQUE_NAME = "Disable or Modify Cloud Log"
 
 ACCEPTED_PRODUCERS = frozenset({"ingest-cloudtrail-ocsf"})
 ANCHOR_OPERATIONS = frozenset({"PutEventSelectors", "UpdateTrail"})
@@ -435,7 +435,7 @@ def _to_ocsf(native: dict[str, Any]) -> dict[str, Any]:
 
 def coverage_metadata() -> dict[str, Any]:
     return {
-        "frameworks": ("OCSF 1.8.0", "MITRE ATT&CK v14"),
+        "frameworks": ("OCSF 1.8.0", "MITRE ATT&CK v20.1"),
         "providers": ("aws",),
         "asset_classes": ("cloudtrail", "audit-log", "trails"),
         "attack_coverage": {

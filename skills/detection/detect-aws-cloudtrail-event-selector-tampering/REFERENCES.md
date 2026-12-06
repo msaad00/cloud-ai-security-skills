@@ -12,8 +12,8 @@
 
 ## Threat framework
 
-- **MITRE ATT&CK T1562.001 Impair Defenses: Disable or Modify Tools** — https://attack.mitre.org/techniques/T1562/001/
-- **MITRE ATT&CK TA0005 Defense Evasion tactic** — https://attack.mitre.org/tactics/TA0005/
+- **MITRE ATT&CK T1685.002 Disable or Modify Cloud Log** — https://attack.mitre.org/techniques/T1685/002/
+- **MITRE ATT&CK TA0112 Defense Impairment tactic** — https://attack.mitre.org/tactics/TA0112/
 
 ## Required permissions
 

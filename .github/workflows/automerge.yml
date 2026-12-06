@@ -1,7 +1,7 @@
 name: Auto Merge
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
 
@@ -10,15 +10,18 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   enable-automerge:
     name: enable-automerge
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: github.event.pull_request.state == 'open'
+    # Forks never receive a job token with write permissions. No PR code is checked out.
+    if: github.event.pull_request.state == 'open' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Enable native auto-merge for trusted labeled PRs
         env:
@@ -33,6 +36,12 @@ jobs:
           is_draft="$(jq -r '.draft' <<<"${pr_json}")"
           head_repo="$(jq -r '.head.repo.full_name' <<<"${pr_json}")"
           head_ref="$(jq -r '.head.ref' <<<"${pr_json}")"
+          head_sha="$(jq -r '.head.sha' <<<"${pr_json}")"
+
+          if [[ ! "${head_sha}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Missing or invalid PR head SHA; refusing auto-merge." >&2
+            exit 1
+          fi
 
           if [[ "${is_draft}" == "true" ]]; then
             echo "PR #${PR_NUMBER} is draft; skipping auto-merge enablement."
@@ -53,5 +62,6 @@ jobs:
           gh pr merge "${PR_NUMBER}" \
             --repo "${REPOSITORY}" \
             --auto \
+            --match-head-commit "${head_sha}" \
             --squash \
             --delete-branch

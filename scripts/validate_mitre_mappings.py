@@ -150,7 +150,7 @@ def main() -> int:
     for entry in drift:
         print("Legacy migration: " + entry)
     print(f"MITRE source validation: {len(errors)} errors; {len(drift)} legacy migration notices")
-    return int(bool(errors))
+    return int(bool(errors or drift))
 
 
 if __name__ == "__main__":

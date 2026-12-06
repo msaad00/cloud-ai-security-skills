@@ -30,7 +30,7 @@ not do, and what it talks to.
 | Detect | [`detect-aws-login-profile-creation`](../skills/detection/detect-aws-login-profile-creation/) | T1098.001 — IAM CreateLoginProfile (console password) |
 | Detect | [`detect-aws-model-artifact-download`](../skills/detection/detect-aws-model-artifact-download/) | ATLAS AML.T0040 — model exfil via S3 |
 | Detect | [`detect-aws-open-security-group`](../skills/detection/detect-aws-open-security-group/) | T1190 — 0.0.0.0/0 added to a security group |
-| Detect | [`detect-cloudtrail-disabled`](../skills/detection/detect-cloudtrail-disabled/) | T1562.001 — CloudTrail StopLogging / DeleteTrail |
+| Detect | [`detect-cloudtrail-disabled`](../skills/detection/detect-cloudtrail-disabled/) | T1685.002 — CloudTrail StopLogging / DeleteTrail |
 | Detect | [`detect-s3-cross-account-copy`](../skills/detection/detect-s3-cross-account-copy/) | T1537 — S3 cross-account exfiltration |
 | Evaluate | [`cspm-aws-cis-benchmark`](../skills/evaluation/cspm-aws-cis-benchmark/) | CIS AWS Foundations v3 — 50% control coverage |
 | Evaluate | [`evaluate-cis-aws-foundations-ocsf`](../skills/evaluation/evaluate-cis-aws-foundations-ocsf/) | CIS AWS Foundations v3 — AWS Config OCSF evidence evaluator |
@@ -44,7 +44,7 @@ not do, and what it talks to.
 | Ingest | [`ingest-gcp-audit-ocsf`](../skills/ingestion/ingest-gcp-audit-ocsf/) | GCP Cloud Audit → OCSF API Activity 6003 |
 | Ingest | [`ingest-gcp-scc-ocsf`](../skills/ingestion/ingest-gcp-scc-ocsf/) | Security Command Center findings → OCSF |
 | Ingest | [`ingest-vpc-flow-logs-gcp-ocsf`](../skills/ingestion/ingest-vpc-flow-logs-gcp-ocsf/) | GCP VPC Flow Logs → OCSF Network Activity |
-| Detect | [`detect-gcp-audit-logs-disabled`](../skills/detection/detect-gcp-audit-logs-disabled/) | T1562.001 — `_Default` sink disable / IAM exemption |
+| Detect | [`detect-gcp-audit-logs-disabled`](../skills/detection/detect-gcp-audit-logs-disabled/) | T1685.002 — Cloud Logging DeleteSink / DeleteLog |
 | Detect | [`detect-gcp-model-artifact-download`](../skills/detection/detect-gcp-model-artifact-download/) | ATLAS AML.T0040 — Vertex / GCS model exfil |
 | Detect | [`detect-gcp-open-firewall`](../skills/detection/detect-gcp-open-firewall/) | T1190 — 0.0.0.0/0 firewall ingress |
 | Detect | [`detect-gcp-service-account-key-creation`](../skills/detection/detect-gcp-service-account-key-creation/) | T1098.001 — user-managed SA key issuance |
@@ -61,7 +61,7 @@ not do, and what it talks to.
 | Ingest | [`ingest-azure-defender-for-cloud-ocsf`](../skills/ingestion/ingest-azure-defender-for-cloud-ocsf/) | Defender for Cloud findings → OCSF |
 | Ingest | [`ingest-entra-directory-audit-ocsf`](../skills/ingestion/ingest-entra-directory-audit-ocsf/) | Entra directory audit → OCSF |
 | Ingest | [`ingest-nsg-flow-logs-azure-ocsf`](../skills/ingestion/ingest-nsg-flow-logs-azure-ocsf/) | NSG Flow Logs → OCSF Network Activity |
-| Detect | [`detect-azure-activity-logs-disabled`](../skills/detection/detect-azure-activity-logs-disabled/) | T1562.001 — diagnostic-setting deletion |
+| Detect | [`detect-azure-activity-logs-disabled`](../skills/detection/detect-azure-activity-logs-disabled/) | T1685.002 — diagnostic-setting deletion |
 | Detect | [`detect-azure-open-nsg`](../skills/detection/detect-azure-open-nsg/) | T1190 — 0.0.0.0/0 NSG ingress |
 | Detect | [`detect-entra-credential-addition`](../skills/detection/detect-entra-credential-addition/) | T1098.001 — app credential addition |
 | Detect | [`detect-entra-role-grant-escalation`](../skills/detection/detect-entra-role-grant-escalation/) | T1098.003 — privileged role grant |
@@ -172,7 +172,7 @@ not do, and what it talks to.
 | Detect | [`detect-snowflake-unauthorized-grant`](../skills/detection/detect-snowflake-unauthorized-grant/) | T1098.003 — Snowflake privileged-role grant by unauthorized identity |
 | Detect | [`detect-snowflake-failed-mfa-burst`](../skills/detection/detect-snowflake-failed-mfa-burst/) | T1110 / T1621 — Snowflake failed-MFA burst against one principal |
 | Detect | [`detect-snowflake-session-policy-bypass`](../skills/detection/detect-snowflake-session-policy-bypass/) | T1098.003 — Snowflake session-policy idle-timeout widening |
-| Detect | [`detect-snowflake-network-policy-disable`](../skills/detection/detect-snowflake-network-policy-disable/) | T1562.007 — Snowflake network-policy disable / widening to 0.0.0.0/0 |
+| Detect | [`detect-snowflake-network-policy-disable`](../skills/detection/detect-snowflake-network-policy-disable/) | T1686.001 — Snowflake network-policy disable / widening to 0.0.0.0/0 |
 | Detect | [`detect-snowflake-replication-config-change`](../skills/detection/detect-snowflake-replication-config-change/) | T1537 — Snowflake account / database replication to unauthorized accounts |
 | Detect | [`detect-clickhouse-bulk-export`](../skills/detection/detect-clickhouse-bulk-export/) | T1567 — bulk row export via INTO OUTFILE / s3() / URL() |
 | Detect | [`detect-databricks-token-creation`](../skills/detection/detect-databricks-token-creation/) | T1098.001 — Databricks personal access token issuance |
