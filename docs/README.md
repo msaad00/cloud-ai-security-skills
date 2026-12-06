@@ -11,6 +11,7 @@ behavior lives in each skill's `SKILL.md`; this index is the repo-wide map.
 | Doc | What it covers |
 |---|---|
 | [WALKTHROUGH.md](WALKTHROUGH.md) | Investigate an access-key finding from source event to next steps |
+| [ARTEX_INVESTIGATION.md](ARTEX_INVESTIGATION.md) | Behavioral detection routing, evidence collection and approved response |
 | [ADOPTION_PILOT.md](ADOPTION_PILOT.md) | Bounded read-only evaluation with acceptance criteria |
 | [templates/PILOT_RESULTS.md](templates/PILOT_RESULTS.md) | Private pilot results and repeat-use evidence template |
 | [QUICKSTART.md](QUICKSTART.md) | Run a pipeline locally in a few commands |

@@ -24,7 +24,6 @@ interpreted as a single operational accuracy estimate.
 | Entra credential addition | Successful credential add; failed, unrelated operation, wrong producer and wrong class |
 | Entra app-role grant | Successful service-principal app-role grant; same four negative controls |
 | AWS enumeration burst | Exactly six events across five discovery calls; failed, wrong-producer, separate-principal and unlisted-API controls |
-
 | MCP tool-description prompt injection | Override and case/spacing variants; benign near-misses, wrong method/direction/producer |
 | System-prompt extraction | Explicit and XML markers; benign near-misses and source boundaries |
 | Agent credential leak | Synthetic AWS/GitHub token shapes; short key, benign text and source boundaries |

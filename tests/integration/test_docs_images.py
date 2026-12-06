@@ -35,7 +35,9 @@ def test_svg_is_well_formed_with_title(svg: Path):
 
 def test_readme_embedded_svgs_exist_and_parse():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    embedded = README_IMAGE_RE.findall(readme)
+    embedded = README_IMAGE_RE.findall(readme) + re.findall(
+        r'(?:src|srcset)="(docs/images/[^" ]+\.svg)"', readme
+    )
     assert "docs/images/closed-loop-flow.svg" in embedded
     for rel in embedded:
         path = ROOT / rel

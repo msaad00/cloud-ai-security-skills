@@ -17,7 +17,7 @@
 #                  The scorer compares the set of emitted finding uids
 #                  against the labels.
 #
-# The corpus deliberately stays small (small bounded batches per detector) so
+# The corpus uses small bounded batches per detector so
 # every entry can be read top-to-bottom in code review.
 
 entries:

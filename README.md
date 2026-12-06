@@ -57,6 +57,7 @@ Drop the last stage to see the raw OCSF Detection Finding. More paths: [`docs/QU
 | Evaluate on your logs | [`docs/ADOPTION_PILOT.md`](docs/ADOPTION_PILOT.md) |
 | Pick a skill | [`docs/SKILL_INDEX.md`](docs/SKILL_INDEX.md) |
 | Wire an agent (MCP) | [`docs/AGENT_QUICKSTART.md`](docs/AGENT_QUICKSTART.md) |
+| Investigate ARTEX-like activity | [`docs/ARTEX_INVESTIGATION.md`](docs/ARTEX_INVESTIGATION.md) |
 | Ship a SOC workflow | [`docs/HARNESS.md`](docs/HARNESS.md) |
 | Map to frameworks | [`docs/FRAMEWORK_COVERAGE.md`](docs/FRAMEWORK_COVERAGE.md) |
 | Browse every doc | [`docs/README.md`](docs/README.md) |
@@ -70,7 +71,10 @@ Drop the last stage to see the raw OCSF Detection Finding. More paths: [`docs/QU
 
 ## How the loop closes
 
-![Closed-loop flow — raw logs to OCSF ingest, deterministic detection, SARIF/Mermaid view, HITL gate, remediation, dual audit, and re-verification feeding back into the pipeline.](docs/images/closed-loop-flow.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/images/closed-loop-flow-mobile.svg">
+  <img src="docs/images/closed-loop-flow.svg" width="960" alt="Review evidence, authorize a dry-run plan, apply through a supported workflow, retain audit evidence and verify separately.">
+</picture>
 
 Details: [`docs/REMEDIATION_VERIFICATION.md`](docs/REMEDIATION_VERIFICATION.md) (VERIFIED / DRIFT / UNREACHABLE) · [`docs/MCP_AUDIT_CONTRACT.md`](docs/MCP_AUDIT_CONTRACT.md) (HMAC-chained MCP audit log) · [`docs/DATA_FLOW.md`](docs/DATA_FLOW.md).
 
@@ -91,7 +95,10 @@ Details: [`docs/REMEDIATION_VERIFICATION.md`](docs/REMEDIATION_VERIFICATION.md) 
 
 ## Architecture
 
-![Runtime architecture — CLI, CI and event runners call entrypoints; MCP, webhook and library use distinct execution paths; output goes to SIEM, code scanning, approved cloud writes, and a replayable lake.](docs/images/runtime-architecture.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/images/runtime-architecture-mobile.svg">
+  <img src="docs/images/runtime-architecture.svg" width="960" alt="Choose CLI, MCP, webhook or library execution with distinct controls and operator responsibilities.">
+</picture>
 
 The skill contract is shared; runtime protections are surface-specific. MCP
 rejects write-capable `--apply` calls at its boundary, even with approval metadata.
