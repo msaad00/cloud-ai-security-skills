@@ -94,3 +94,37 @@ def test_ci_rejects_reintroduced_legacy_retirement(tmp_path, monkeypatch):
     (path / "detect.py").write_text('MITRE_VERSION = "v14"\nMITRE_TECHNIQUE_UID = "T1562.001"')
     monkeypatch.setattr(validator, "ROOT", tmp_path)
     assert validator.main() == 1
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        'MITRE_TECHNIQUE_UID="T1078"\nMITRE_TACTIC_UID="TA0006"',
+        'mapping={"technique_uid":"T1078", "tactic_uid":"TA0006"}',
+    ],
+)
+def test_missing_name_does_not_bypass_tactic_validation(source, catalogs):
+    errors, _ = check_source(source, catalogs)
+    assert any("tactic" in e for e in errors)
+
+
+@pytest.mark.parametrize(
+    "mapping,fragment",
+    [
+        ({"technique_uid": "TA0006"}, "kind"),
+        ({"tactic_uid": "T1078"}, "kind"),
+        ({"technique_uid": "T1078", "sub_technique_uid": "T1098.001"}, "parent"),
+        ({"sub_technique_uid": "T1078"}, "sub-technique"),
+    ],
+)
+def test_mapping_roles_and_parent_must_match_catalog(mapping, fragment, catalogs):
+    errors, _ = check_source(f"mapping = {mapping!r}", catalogs)
+    assert any(fragment in e for e in errors)
+
+
+def test_name_optional_valid_mapping_passes(catalogs):
+    errors, _ = check_source(
+        'mapping={"technique_uid":"T1078", "sub_technique_uid":"T1078.004", "tactic_uid":"TA0001"}',
+        catalogs,
+    )
+    assert errors == []

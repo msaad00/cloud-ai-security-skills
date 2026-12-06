@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 GOLDEN = REPO_ROOT / "skills" / "detection-engineering" / "golden"
 INGEST = REPO_ROOT / "skills" / "ingestion" / "ingest-databricks-audit-ocsf" / "src" / "ingest.py"
@@ -65,3 +67,19 @@ def test_detect_survives_out_of_range_time_in_ocsf_input():
     detected = _run(DETECT, "".join(json.dumps(event) + "\n" for event in events))
     assert detected.returncode == 0, detected.stderr
     assert "bob-promoted@example.com" in _grantees(detected.stdout)
+
+
+@pytest.mark.parametrize(
+    "bad_time", ["1e1000000", "1e9999999999999999999", "1e-9999999999999999999"]
+)
+def test_bad_numeric_timestamp_does_not_abort_later_detection(bad_time):
+    raw = (GOLDEN / "databricks_workspace_admin_grant_raw.jsonl").read_text().splitlines()
+    first = json.loads(raw[0])
+    first["timestamp"] = bad_time
+    ingested = _run(INGEST, "\n".join([json.dumps(first), *raw[1:]]) + "\n")
+    assert ingested.returncode == 0, ingested.stderr
+    assert "skipping record 1" in ingested.stderr
+    assert bad_time not in ingested.stderr
+    detected = _run(DETECT, ingested.stdout)
+    assert detected.returncode == 0, detected.stderr
+    assert _grantees(detected.stdout) == ["bob-promoted@example.com"]

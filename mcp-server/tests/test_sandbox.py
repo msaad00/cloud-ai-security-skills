@@ -162,16 +162,13 @@ def test_sandbox_exec_prefix_when_enabled(monkeypatch, tmp_path):
     cmd = ["python", "skills/foo/src/detect.py"]
     wrapped = SB.wrap_command(cmd, skill, repo_root=tmp_path)
     assert wrapped[0] == "sandbox-exec"
-    assert wrapped[1] == "-f"
-    profile_path = Path(wrapped[2])
-    assert profile_path.exists()
-    profile = profile_path.read_text(encoding="utf-8")
+    assert wrapped[1] == "-p"
+    profile = wrapped[2]
     assert "(deny default)" in profile
     assert "(allow network*)" in profile
     assert "(deny network*)" not in profile
     assert str(tmp_path) in profile
     assert wrapped[3:] == cmd
-    profile_path.unlink()
 
 
 def test_sandbox_exec_denies_network_when_egress_empty(monkeypatch, tmp_path):
@@ -184,8 +181,49 @@ def test_sandbox_exec_denies_network_when_egress_empty(monkeypatch, tmp_path):
     )
     skill = _FakeSkill(network_egress=())
     wrapped = SB.wrap_command(["python", "src/x.py"], skill, repo_root=tmp_path)
-    profile_path = Path(wrapped[2])
-    profile = profile_path.read_text(encoding="utf-8")
+    profile = wrapped[2]
     assert "(deny network*)" in profile
     assert "(allow network*)" not in profile
-    profile_path.unlink()
+
+
+@pytest.mark.parametrize(
+    "name", ["repo with spaces", 'repo"quoted', "repo'apostrophe", "repo\\backslash"]
+)
+def test_macos_profile_uses_escaped_scheme_string_without_tempfile(tmp_path, name):
+    import json
+
+    repo = tmp_path / name
+    wrapped = SB._sandbox_exec_command(["/usr/bin/true"], _FakeSkill(), repo)
+    assert wrapped[1] == "-p"
+    assert f"(subpath {json.dumps(str(repo), ensure_ascii=False)})" in wrapped[2]
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS sandbox-exec smoke")
+def test_macos_generated_profile_executes_and_blocks_network(tmp_path):
+    import shutil
+    import subprocess
+
+    if not shutil.which("sandbox-exec"):
+        pytest.skip("sandbox-exec unavailable")
+    repo = tmp_path / 'repo with "quotes"'
+    repo.mkdir()
+    code = "import socket; s=socket.socket(); s.bind(('127.0.0.1', 0))"
+    allowed = SB._sandbox_exec_command(
+        [sys.executable, "-c", code], _FakeSkill(network_egress=("localhost",)), repo
+    )
+    denied = SB._sandbox_exec_command([sys.executable, "-c", code], _FakeSkill(), repo)
+    ok = subprocess.run(allowed, capture_output=True, text=True, timeout=5)
+    blocked = subprocess.run(denied, capture_output=True, text=True, timeout=5)
+    assert ok.returncode == 0, ok.stderr
+    assert blocked.returncode != 0
+    assert "Operation not permitted" in blocked.stderr
+
+
+def test_linux_tmpfs_does_not_hide_repository_binding():
+    wrapped = SB._bwrap_command(["python", "detect.py"], _FakeSkill(), Path("/tmp/skill-repo"))
+    assert wrapped.index("--tmpfs") < wrapped.index("--bind")
+    assert wrapped[wrapped.index("--bind") + 1 : wrapped.index("--bind") + 3] == [
+        "/tmp/skill-repo",
+        "/tmp/skill-repo",
+    ]

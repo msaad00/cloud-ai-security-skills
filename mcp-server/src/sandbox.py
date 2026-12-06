@@ -29,10 +29,10 @@ Design constraints:
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import sys
-import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -103,11 +103,12 @@ def _bwrap_command(cmd: list[str], skill: SkillSpec, repo: Path) -> list[str]:
     # B108 hardcoded-tmp-directory check is a false positive on this
     # well-known bwrap argument shape.
     args += [
+        "--tmpfs",
+        "/tmp",  # nosec B108
+        # Bind after tmpfs so repositories under /tmp remain visible.
         "--bind",
         repo_str,
         repo_str,
-        "--tmpfs",
-        "/tmp",  # nosec B108
         "--proc",
         "/proc",
         "--dev",
@@ -123,8 +124,8 @@ def _bwrap_command(cmd: list[str], skill: SkillSpec, repo: Path) -> list[str]:
 def _sandbox_exec_command(cmd: list[str], skill: SkillSpec, repo: Path) -> list[str]:
     """Build a `sandbox-exec`-prefixed command line.
 
-    Emits a deny-by-default `.sb` profile to a temp file, then invokes
-    `sandbox-exec -f <profile> <cmd...>`. Allows file I/O under `/tmp`
+    Passes a deny-by-default profile directly with `sandbox-exec -p`,
+    avoiding persistent per-call temp files. Allows file I/O under `/tmp`
     and the repo, plus process spawning; toggles `network*` based on
     `network_egress`.
     """
@@ -139,19 +140,12 @@ def _sandbox_exec_command(cmd: list[str], skill: SkillSpec, repo: Path) -> list[
 (allow file-write* (subpath "/tmp"))
 (allow file-write* (subpath "/private/tmp"))
 (allow file-write* (subpath "/private/var/folders"))
-(allow file-write* (subpath {repo_str!r}))
+(allow file-write* (subpath {json.dumps(repo_str, ensure_ascii=False)}))
 (allow ipc-posix-shm)
 (allow mach-lookup)
 {network_clause}
 """
-    fd, path = tempfile.mkstemp(prefix="mcp-sandbox-", suffix=".sb")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(profile)
-    except Exception:  # pragma: no cover - tmp write failure
-        os.close(fd)
-        raise
-    return ["sandbox-exec", "-f", path, *cmd]
+    return ["sandbox-exec", "-p", profile, *cmd]
 
 
 def wrap_command(

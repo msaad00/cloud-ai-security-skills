@@ -117,6 +117,8 @@ nanoseconds (unit inferred from magnitude). The parsing rules:
   such times as ISO-8601.
 - A time at or before 1970-01-01T00:00:00Z is rejected whether it arrives
   as ISO-8601 or as an epoch number, and so is anything after year 9999.
+- Extreme numeric exponents are rejected before integer expansion; invalid
+  decimal inputs produce the same payload-free skip warning as other invalid times.
 - A leap second (`23:59:60`) clamps to `23:59:59.999` of the same minute,
   so ordering against the following second is preserved.
 - Only ASCII digits are accepted.

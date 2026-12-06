@@ -222,3 +222,30 @@ def test_emit_finding_time_missing_is_structured(monkeypatch, capsys):
     assert payload["level"] == "warning"
     assert payload["event"] == "finding_time_missing"
     assert set(payload) == {"timestamp", "skill", "level", "event", "message"}
+
+
+@pytest.mark.parametrize("value", ["1e9999999999999999999", "1e-9999999999999999999"])
+def test_invalid_decimal_exponent_is_unparseable(value):
+    assert TS.parse_ts_ms(value) is None
+
+
+def test_extreme_exponents_are_rejected_before_integer_expansion():
+    import subprocess
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from skills._shared.timestamps import parse_ts_ms; assert parse_ts_ms('1e1000000') is None",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=3,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("offset, expected", [(-1, MAX_MS), (0, None), (1, None)])
+def test_nanosecond_upper_boundary(offset, expected):
+    assert TS.parse_ts_ms(str((MAX_MS + 1) * 1_000_000 + offset)) == expected

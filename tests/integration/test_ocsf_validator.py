@@ -17,6 +17,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -293,3 +295,21 @@ class TestGoldenFixturesValidate:
             )
         )
         assert total_events > 0
+
+
+def test_nanosecond_time_cannot_pass_as_epoch_milliseconds():
+    assert any(
+        "`time`" in e for e in OCSF.validate_event(_base_auth_event(time=1_776_046_500_000_000_000))
+    )
+
+
+def test_time_maximum_is_inclusive():
+    assert not OCSF.validate_event(_base_auth_event(time=253402300799999))
+    assert any("`time`" in e for e in OCSF.validate_event(_base_auth_event(time=253402300800000)))
+
+
+@pytest.mark.parametrize("field", ["uid", "title"])
+def test_blank_finding_identity_is_invalid(field):
+    event = _base_finding()
+    event["finding_info"][field] = " \t\n"
+    assert any(field in e for e in OCSF.validate_event(event))
