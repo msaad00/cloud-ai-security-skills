@@ -87,7 +87,7 @@ If you find a security vulnerability, do NOT open a public issue. See [SECURITY.
 ### Label-controlled auto-merge
 
 The Auto Merge workflow uses `pull_request`, runs only for same-repository PRs,
-and never checks out or executes PR code. A non-draft PR must have the
+and does not check out the PR or run repository scripts. A non-draft PR must have the
 `automerge` label before it enables GitHub's native auto-merge. Forks are
 excluded before a job with write permissions can start. The merge request is
 bound to the current API head SHA to reject a concurrent head update.
