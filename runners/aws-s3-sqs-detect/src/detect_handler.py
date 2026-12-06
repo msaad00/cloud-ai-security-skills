@@ -132,21 +132,40 @@ def _publish_findings(records: list[tuple[str, str]]) -> None:
             raise RuntimeError(f"SNS publish_batch failed for {len(failed)} finding(s)")
 
 
-def _put_if_new(uid: str, payload: str) -> bool:
-    table = _dedupe_table()
-    item = {
+def _dedupe_item(uid: str, payload: str, status: str) -> dict[str, Any]:
+    return {
         "pk": uid,
+        "delivery_status": status,
         "seen_at": datetime.now(UTC).isoformat(),
         "payload_sha256": sha256(payload.encode("utf-8")).hexdigest(),
         "expires_at": _expires_at(),
     }
+
+
+def _put_if_new(uid: str, payload: str) -> bool:
+    table = _dedupe_table()
+    # A pending or legacy marker is not proof of delivery; retry it.
+    item = _dedupe_item(uid, payload, "pending")
     try:
-        table.put_item(Item=item, ConditionExpression="attribute_not_exists(pk)")
+        table.put_item(
+            Item=item,
+            ConditionExpression="attribute_not_exists(pk)",
+            ReturnValuesOnConditionCheckFailure="ALL_OLD",
+        )
         return True
     except ClientError as exc:
         if exc.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
-            return False
+            # Conditional failure returns the existing item without GetItem permission.
+            old = exc.response.get("Item", {})
+            status = old.get("delivery_status", {})
+            if isinstance(status, dict):
+                status = status.get("S")
+            return status != "published"
         raise
+
+
+def _mark_published(uid: str, payload: str) -> None:
+    _dedupe_table().put_item(Item=_dedupe_item(uid, payload, "published"))
 
 
 def lambda_handler(event: dict[str, Any], _context: Any) -> dict[str, int]:
@@ -165,6 +184,10 @@ def lambda_handler(event: dict[str, Any], _context: Any) -> dict[str, int]:
 
     if to_publish:
         _publish_findings(to_publish)
+        # Commit only after every broker acknowledgement. Partial failure retries
+        # the batch; consumers must deduplicate by finding UID.
+        for line, uid in to_publish:
+            _mark_published(uid, line)
 
     return {
         "messages_processed": len(input_lines),

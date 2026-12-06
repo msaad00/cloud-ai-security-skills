@@ -2,23 +2,6 @@
 
 from __future__ import annotations
 
-import sys
-
-# Stub Azure SDK modules before steps.py imports anything (steps is pure-Python
-# but the orchestrator and audit writer pull these in via lazy imports).
-sys.modules.setdefault("azure", type(sys)("azure"))
-for _mod in (
-    "azure.identity",
-    "azure.mgmt",
-    "azure.mgmt.authorization",
-    "azure.cosmos",
-    "azure.storage",
-    "azure.storage.blob",
-    "msgraph",
-):
-    if _mod not in sys.modules:
-        sys.modules[_mod] = type(sys)(_mod)
-
 from function_worker import steps  # type: ignore[import-not-found]  # noqa: E402
 
 OBJECT_ID = "aaaaaaaa-1111-1111-1111-111111111111"

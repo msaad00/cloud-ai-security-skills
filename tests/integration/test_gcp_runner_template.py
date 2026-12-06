@@ -163,6 +163,7 @@ class TestGcpGcsPubsubDetectRunner:
 
         dedupe_results = iter([True, False])
         monkeypatch.setattr(DETECT, "_put_if_new", lambda uid, payload: next(dedupe_results))
+        monkeypatch.setattr(DETECT, "_mark_published", lambda uid, payload: None)
         monkeypatch.setattr(DETECT, "_publisher_client", lambda: object())
         published: list[tuple[str, str]] = []
         monkeypatch.setattr(
@@ -186,17 +187,25 @@ class TestGcpGcsPubsubDetectRunner:
         monkeypatch.setenv("DEDUPE_TTL_DAYS", "30")
 
         class _FakeDocument:
-            def __init__(self, existing: set[str], uid: str):
+            def __init__(self, existing: dict[str, dict], uid: str):
                 self.existing = existing
                 self.uid = uid
 
             def create(self, item):
                 if self.uid in self.existing:
                     raise DETECT.Conflict("already exists")
-                self.existing.add(self.uid)
+                self.existing[self.uid] = item
+
+            def set(self, item):
+                self.existing[self.uid] = item
+
+            def get(self):
+                from types import SimpleNamespace
+
+                return SimpleNamespace(to_dict=lambda: self.existing[self.uid])
 
         class _FakeCollection:
-            def __init__(self, existing: set[str]):
+            def __init__(self, existing: dict[str, dict]):
                 self.existing = existing
 
             def document(self, uid):
@@ -204,7 +213,7 @@ class TestGcpGcsPubsubDetectRunner:
 
         class _FakeFirestore:
             def __init__(self):
-                self.existing: set[str] = set()
+                self.existing: dict[str, dict] = {}
 
             def collection(self, name):
                 assert name == "dedupe"
@@ -214,6 +223,8 @@ class TestGcpGcsPubsubDetectRunner:
         monkeypatch.setattr(DETECT, "_firestore_client", lambda: client)
 
         assert DETECT._put_if_new("uid-1", "payload") is True
+        assert DETECT._put_if_new("uid-1", "payload") is True
+        DETECT._mark_published("uid-1", "payload")
         assert DETECT._put_if_new("uid-1", "payload") is False
 
     def test_detect_firestore_client_uses_dedupe_database_env(self, monkeypatch):
@@ -282,6 +293,7 @@ class TestGcpRunnerCloudEventEntrypoints:
         monkeypatch.setenv("DETECT_SKILL_CMD", _PASSTHROUGH_CMD)
         monkeypatch.setenv("FINDINGS_TOPIC", "projects/test/topics/findings")
         monkeypatch.setattr(DETECT, "_put_if_new", lambda uid, payload: True)
+        monkeypatch.setattr(DETECT, "_mark_published", lambda uid, payload: None)
         monkeypatch.setattr(DETECT, "_publisher_client", lambda: object())
         published: list[tuple[str, str]] = []
         monkeypatch.setattr(

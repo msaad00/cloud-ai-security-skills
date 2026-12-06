@@ -158,6 +158,7 @@ def _authenticate(
     headers: dict[str, str],
     body: bytes,
     audit_event: dict[str, Any],
+    replay_claim: list[str],
 ) -> str:
     """Return the failure reason, or "" when the request is authenticated."""
     if not auth_configured_for(skill_name):
@@ -176,6 +177,7 @@ def _authenticate(
             now=int(time.time()),
         ):
             return "replayed_request"
+        replay_claim.append(hmac_result.replay_key)
     return ""
 
 
@@ -208,6 +210,7 @@ async def webhook(skill_name: str, request: Request) -> Response:
         raise HTTPException(
             status_code=429, detail="ingress_overloaded", headers={"Retry-After": str(retry_after)}
         )
+    replay_claim: list[str] = []
     worker_task: asyncio.Task[Any] | None = None
     try:
         try:
@@ -221,7 +224,7 @@ async def webhook(skill_name: str, request: Request) -> Response:
 
         # 1) Auth before routing, so 401 never depends on whether the route
         # exists. Fail closed when nothing is configured for this name.
-        auth_failure = _authenticate(skill_name, headers, body, audit_event)
+        auth_failure = _authenticate(skill_name, headers, body, audit_event, replay_claim)
         if auth_failure:
             audit_event["result"] = "error"
             audit_event["error_type"] = auth_failure
@@ -335,6 +338,11 @@ async def webhook(skill_name: str, request: Request) -> Response:
         audit_event["error_message"] = str(exc)
         raise
     finally:
+
+        def release_failed_claim() -> None:
+            if replay_claim and audit_event["result"] != "success":
+                REPLAY_CACHE.release(replay_claim[0])
+
         # A disconnected client must not free a slot while its subprocess or
         # sink thread is still running. Shield preserves the task until done.
         if worker_task is not None and not worker_task.done():
@@ -342,10 +350,12 @@ async def webhook(skill_name: str, request: Request) -> Response:
             def release_when_done(task: asyncio.Task[Any]) -> None:
                 if not task.cancelled():
                     task.exception()  # retrieve errors from disconnected work
+                release_failed_claim()
                 ADMISSION.release()
 
             worker_task.add_done_callback(release_when_done)
         else:
+            release_failed_claim()
             ADMISSION.release()
         audit_event["duration_ms"] = int((time.monotonic() - started) * 1000)
         _emit_audit(audit_event)

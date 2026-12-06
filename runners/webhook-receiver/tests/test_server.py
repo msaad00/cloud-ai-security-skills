@@ -514,3 +514,93 @@ def test_http_real_ingest_and_sink_dry_run(monkeypatch):
     assert response.status_code == 200, response.text
     assert response.json()["delivery_status"] == "dry_run"
     assert response.json()["sink_results"][0]["receipt"]["input_records"] == 4
+
+
+@pytest.mark.parametrize("failure", ["skill", "sink", "timeout"])
+def test_signed_request_can_retry_after_failed_delivery(monkeypatch, failure):
+    monkeypatch.setenv("WEBHOOK_ALLOWED_SKILLS", "ingest-cloudtrail-ocsf")
+    monkeypatch.setenv("WEBHOOK_HMAC_SECRETS", json.dumps({"ingest-cloudtrail-ocsf": "secret"}))
+    monkeypatch.delenv("WEBHOOK_BEARER_TOKEN", raising=False)
+    server = _load_server(monkeypatch)
+    _capture_audit(monkeypatch, server)
+    healthy = False
+
+    def run(*args, **kwargs):
+        if not healthy and failure == "timeout":
+            raise server.subprocess.TimeoutExpired("ingest", 120)
+        done = _Done()
+        if not healthy and failure == "skill":
+            done.returncode = 1
+        return done
+
+    def sinks(*args):
+        from sinks import SinkResult
+
+        ok = healthy or failure != "sink"
+        return [
+            SinkResult("s3", ok, 0 if ok else 1, "test", status="delivered" if ok else "failed")
+        ]
+
+    monkeypatch.setattr(server.subprocess, "run", run)
+    monkeypatch.setattr(server, "fan_out", sinks)
+    client = TestClient(server.app)
+    headers = _signed("secret", b"{}")
+    first = client.post("/webhook/ingest-cloudtrail-ocsf", content=b"{}", headers=headers)
+    assert first.status_code == (504 if failure == "timeout" else 502)
+    healthy = True
+    assert (
+        client.post("/webhook/ingest-cloudtrail-ocsf", content=b"{}", headers=headers).status_code
+        == 200
+    )
+    assert (
+        client.post("/webhook/ingest-cloudtrail-ocsf", content=b"{}", headers=headers).status_code
+        == 401
+    )
+
+
+def test_inflight_replay_cannot_release_another_requests_claim(monkeypatch):
+    import asyncio
+    import threading
+
+    server = _hmac_server(monkeypatch, WEBHOOK_MAX_INFLIGHT="3")
+    started, finish = threading.Event(), threading.Event()
+    calls = 0
+
+    def run(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            started.set()
+            assert finish.wait(5)
+            done = _Done()
+            done.returncode = 1
+            return done
+        return _Done()
+
+    monkeypatch.setattr(server.subprocess, "run", run)
+    monkeypatch.setattr(server, "fan_out", lambda *args: [])
+    headers = _signed("secret", b"{}")
+
+    async def scenario():
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=server.app), base_url="http://test"
+        ) as client:
+
+            async def post():
+                return await client.post(
+                    "/webhook/ingest-cloudtrail-ocsf", content=b"{}", headers=headers
+                )
+
+            pending = asyncio.create_task(post())
+            try:
+                assert await asyncio.to_thread(started.wait, 2)
+                assert (await post()).status_code == 401
+                assert (await post()).status_code == 401
+                assert calls == 1
+            finally:
+                finish.set()
+            assert (await pending).status_code == 502
+            assert (await post()).status_code == 200
+            assert (await post()).status_code == 401
+
+    asyncio.run(scenario())

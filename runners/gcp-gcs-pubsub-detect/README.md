@@ -17,7 +17,7 @@ GCS object finalized
 The runner keeps state and side effects at the edges:
 - Cloud Storage is the raw object source
 - Pub/Sub provides durable decoupling and downstream fan-out
-- Firestore stores replay-safe dedupe keys
+- Firestore stores delivery checkpoints
 - the skills remain unchanged and stateless
 
 ## When to use it
@@ -48,7 +48,7 @@ The runner keeps state and side effects at the edges:
 - `DETECT_SKILL_CMD`
   Example: `python skills/detection/detect-gcp-open-firewall/src/detect.py`
 - `DEDUPE_COLLECTION`
-  Firestore collection used for replay-safe dedupe keys
+  Firestore collection used for delivery checkpoints
 - `DEDUPE_DATABASE`
   Optional Firestore database ID. Defaults to `(default)`; the Terraform
   template sets it from `firestore_database`.
@@ -234,3 +234,22 @@ gcloud storage cp skills/detection-engineering/golden/gcp_open_firewall_raw.json
 - Cloud Logging request entries for the detect function (`200`)
 - a Firestore dedupe document with `payload_sha256` and `expires_at`
 - a message on the findings topic (create a subscription before the upload)
+
+## Delivery and recovery
+
+Delivery is **at least once**, not exactly once. The detector writes a pending
+marker, waits for broker acknowledgements, then records `delivery_status: published`.
+Only published markers suppress retries. A failed publish, a partial batch, or a
+crash before checkpointing leaves findings eligible for redelivery. Concurrent
+attempts can also publish the same finding; consumers must deduplicate by finding
+UID. Broker acceptance does not prove a downstream consumer processed the finding.
+
+Legacy markers without `delivery_status` are retried once after upgrade because
+they cannot prove publication. Expect possible duplicates when replaying old input.
+No additional IAM grants are required. Retain source messages and configure retry,
+DLQ monitoring, and replay procedures before deployment; this is not a durable
+outbox and cannot recover input after the provider's retention window expires.
+
+Fault-injection tests cover full and partial publish failure, checkpoint failure,
+and legacy markers in `tests/integration/test_runner_delivery_recovery.py`.
+These are offline tests, not live-cloud availability or throughput evidence.

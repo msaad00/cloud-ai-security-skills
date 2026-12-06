@@ -18,7 +18,7 @@ S3 object create
 The runner keeps state and side effects at the edges:
 - S3 is the raw object source
 - SQS provides durable decoupling
-- DynamoDB stores replay-safe dedupe keys
+- DynamoDB stores delivery checkpoints
 - SNS distributes new findings downstream
 
 The skills remain unchanged and stateless.
@@ -75,7 +75,7 @@ system.
   UID stays suppressed before DynamoDB deletes the row and a recurrence is
   allowed to re-fire. Rows written before TTL was enabled are not backfilled
   and will remain until they are overwritten or removed manually.
-- SNS only sees deduped findings
+- SNS receives findings not yet marked published
 - operators should scope the Lambda roles to the specific source bucket, queue,
   topic, and table ARNs in their environment
 
@@ -202,3 +202,22 @@ aws s3 cp skills/detection-engineering/golden/aws_open_security_group_raw.jsonl 
 - CloudWatch log lines showing the detect Lambda invocation
 - a DynamoDB item in the dedupe table with `pk`, `payload_sha256`, and `expires_at`
 - an SNS message or subscriber receipt proving the downstream publish
+
+## Delivery and recovery
+
+Delivery is **at least once**, not exactly once. The detector writes a pending
+marker, waits for broker acknowledgements, then records `delivery_status: published`.
+Only published markers suppress retries. A failed publish, a partial batch, or a
+crash before checkpointing leaves findings eligible for redelivery. Concurrent
+attempts can also publish the same finding; consumers must deduplicate by finding
+UID. Broker acceptance does not prove a downstream consumer processed the finding.
+
+Legacy markers without `delivery_status` are retried once after upgrade because
+they cannot prove publication. Expect possible duplicates when replaying old input.
+No additional IAM grants are required. Retain source messages and configure retry,
+DLQ monitoring, and replay procedures before deployment; this is not a durable
+outbox and cannot recover input after the provider's retention window expires.
+
+Fault-injection tests cover full and partial publish failure, checkpoint failure,
+and legacy markers in `tests/integration/test_runner_delivery_recovery.py`.
+These are offline tests, not live-cloud availability or throughput evidence.

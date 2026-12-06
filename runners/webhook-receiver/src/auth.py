@@ -82,6 +82,11 @@ class ReplayCache:
                 self._entries.popitem(last=False)
             return True
 
+    def release(self, key: str) -> None:
+        """Allow retry after failed work has stopped; retain successful claims."""
+        with self._lock:
+            self._entries.pop(key, None)
+
 
 def _const_eq(a: str, b: str) -> bool:
     return hmac.compare_digest(a.encode("utf-8"), b.encode("utf-8"))
