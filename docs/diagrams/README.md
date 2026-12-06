@@ -14,11 +14,11 @@ mmdc -i docs/diagrams/<name>.mmd -o docs/images/<name>.svg -t dark -b transparen
 
 | File | Renders the | Where it's read |
 |---|---|---|
-| [`mcp-trust-boundary.mmd`](mcp-trust-boundary.mmd) | sequence of: agent → MCP wrapper → guards → skill subprocess → audit log; including the dry-run / HITL / `min_approvers` short-circuit branches | `docs/MCP_AUDIT_CONTRACT.md`, `docs/HARNESS.md` |
-| [`agent-topology.mmd`](agent-topology.mmd) | local stdio clients (Claude Code/Desktop, Cursor, Windsurf, Codex, Cortex, Zed) vs remote / HTTP clients (Claude.ai web, runners, GitHub Actions); shared registry behind both surfaces | `docs/HARNESS.md`, `docs/integrations/README.md` |
+| [`mcp-trust-boundary.mmd`](mcp-trust-boundary.mmd) | MCP validation, safe-write rejection, bounded execution and configured audit | `docs/MCP_AUDIT_CONTRACT.md`, `docs/HARNESS.md` |
+| [`agent-topology.mmd`](agent-topology.mmd) | MCP, webhook, library and direct execution paths with distinct control boundaries | `docs/HARNESS.md`, `docs/integrations/README.md` |
 | [`pipeline-blast-radius.mmd`](pipeline-blast-radius.mmd) | data flowing left-to-right with each layer colour-coded by capability — read-only ingest/discover/detect/evaluate, HITL-gated remediate, write-only sink — so the trust boundary is visible at a glance | `docs/ARCHITECTURE.md`, `README.md` |
-| [`skill-hierarchy.mmd`](skill-hierarchy.mmd) | every shipped layer × every shipped skill, grouped by sub-domain (AWS / GCP / Azure / Identity / K8s / MCP / Web). Renders the full 131-skill surface in one picture | `docs/ARCHITECTURE.md`, `README.md` |
-| [`surface-comparison.mmd`](surface-comparison.mmd) | the six shipped surfaces (CLI · CI · MCP · webhook · library · runners) with the eight trust controls and the shared registry that sits behind every one | `docs/HARNESS.md`, `README.md` |
+| [`skill-hierarchy.mmd`](skill-hierarchy.mmd) | layer relationships and representative formats; the generated skill catalog owns the complete inventory | `docs/ARCHITECTURE.md`, `README.md` |
+| [`surface-comparison.mmd`](surface-comparison.mmd) | surface-specific controls and shared operator responsibilities | `docs/HARNESS.md`, `README.md` |
 
 ## Hand-authored README SVGs
 
@@ -28,7 +28,7 @@ because they need fixed layout, logo marks, and exact text containment:
 | File | Purpose |
 |---|---|
 | [`../images/hero-banner.svg`](../images/hero-banner.svg) | first-viewport repo positioning, shipped counts, and signal-source vendor marks |
-| [`../images/runtime-architecture.svg`](../images/runtime-architecture.svg) | runtime architecture: entry surfaces → shared guardrail wrapper → skill bundle → destinations, with lake replay |
+| [`../images/runtime-architecture.svg`](../images/runtime-architecture.svg) | runtime architecture: distinct CLI, MCP, webhook and library control boundaries |
 | [`../images/architecture-layers.svg`](../images/architecture-layers.svg) | seven skill layers in phase columns (signals → intake → analyze → act → persist) |
 | [`../images/agentic-soc-orchestrator.svg`](../images/agentic-soc-orchestrator.svg) | LangGraph-first orchestration; LangChain as optional MCP/triage glue |
 | [`../images/clickhouse-data-lake.svg`](../images/clickhouse-data-lake.svg) | ClickHouse closed-loop lake hero |
