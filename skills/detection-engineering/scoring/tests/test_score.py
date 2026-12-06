@@ -512,3 +512,35 @@ def test_markdown_reports_aggregate_exclusions_for_detector_errors() -> None:
         error="missing scoring ID",
     )
     assert "0 scored; 1 errored" in SCORE.render_markdown([result], SCORE.aggregate([result]))
+
+
+@pytest.mark.parametrize("fp,fn,unlabelled", [(1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, 0)])
+def test_strict_regression_gate(monkeypatch, fp, fn, unlabelled):
+    monkeypatch.setattr(SCORE, "load_corpus", lambda path: [_entry()])
+    monkeypatch.setattr(
+        SCORE,
+        "score_entry",
+        lambda entry: SCORE.DetectorScore(
+            detector_name="detect-fake",
+            mode="event_uid",
+            tp=1,
+            fp=fp,
+            fn=fn,
+            precision=1.0,
+            recall=1.0,
+            f1=1.0,
+            unlabelled_predictions=unlabelled,
+        ),
+    )
+    assert SCORE.main(["--require-perfect"]) == int(bool(fp or fn or unlabelled))
+    assert SCORE.main([]) == 0
+
+
+def test_shipped_synthetic_corpus_has_no_regressions():
+    entries = SCORE.load_corpus(SCORE.DEFAULT_CORPUS)
+    assert len(entries) >= 6
+    for entry in entries:
+        assert entry.synthetic
+        result = SCORE.score_entry(entry)
+        assert result.error is None, result
+        assert (result.fp, result.fn, result.unlabelled_predictions) == (0, 0, 0), result

@@ -461,6 +461,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Append a markdown summary table to stdout after the JSON.",
     )
+    parser.add_argument(
+        "--require-perfect",
+        action="store_true",
+        help="Fail on any FP, FN or unlabelled prediction in the selected synthetic regression corpus.",
+    )
     return parser.parse_args(argv)
 
 
@@ -504,7 +509,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.markdown:
         sys.stdout.write("\n" + render_markdown(scores, totals) + "\n")
     # Non-zero exit if any detector errored, so CI can flag wiring breaks.
-    return 1 if any(s.error for s in scores) else 0
+    return (
+        1
+        if any(
+            s.error or (args.require_perfect and (s.fp or s.fn or s.unlabelled_predictions))
+            for s in scores
+        )
+        else 0
+    )
 
 
 if __name__ == "__main__":

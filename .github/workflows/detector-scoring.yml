@@ -44,13 +44,13 @@ jobs:
           git fetch --no-tags origin "$base_branch" || true
           echo "BASE_REF=origin/$base_branch" >> "$GITHUB_ENV"
 
-      - name: Score changed detectors
+      - name: Gate synthetic detection corpus
         id: score
         run: |
           set -o pipefail
           # Don't fail the workflow on individual detector errors here;
           # we still want to upload the artifact and post the comment.
-          # The "Fail if any detector errored" step below enforces.
+          # The "Fail on detection regression" step below enforces.
           set +e
           bash scripts/score_pr_detectors.sh > pr-comment.md
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"
@@ -103,8 +103,8 @@ jobs:
               });
             }
 
-      - name: Fail if any detector errored
+      - name: Fail on detection regression
         if: steps.score.outputs.exit_code != '0'
         run: |
-          echo "::error::detector-scoring detected at least one detector error or corpus failure (exit code ${{ steps.score.outputs.exit_code }})."
+          echo "::error::detector-scoring detected at least one detector error, quality regression or corpus failure (exit code ${{ steps.score.outputs.exit_code }})."
           exit 1
