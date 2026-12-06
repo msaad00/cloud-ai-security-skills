@@ -86,6 +86,8 @@ COPY --from=build-deps /install /usr/local
 # Copy only what the SSE listener needs at runtime: the wrapper sources
 # (server.py, dispatch.py, transports/) and the skill registry. No
 # tests, no infra, no docs, no fixtures.
+# MCP initialization reports the repository release version.
+COPY --chown=65532:65532 pyproject.toml /app/pyproject.toml
 COPY --chown=65532:65532 mcp-server/src                /app/mcp-server/src
 COPY --chown=65532:65532 skills                        /app/skills
 

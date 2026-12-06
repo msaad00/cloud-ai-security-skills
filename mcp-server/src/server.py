@@ -38,7 +38,9 @@ from tool_registry import (  # noqa: E402
 
 SERVER_NAME = "cloud-ai-security-skills"
 SERVER_VERSION = str(
-    tomllib.loads((repo_root() / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    tomllib.loads((repo_root() / "pyproject.toml").read_text(encoding="utf-8"))["project"][
+        "version"
+    ]
 )
 PROTOCOL_VERSION = "2025-06-18"
 DEFAULT_TIMEOUT_SECONDS = 60
