@@ -11,6 +11,13 @@ The format is loosely based on Keep a Changelog.
 
 ## [Unreleased]
 
+No changes yet.
+
+## [0.16.0] — 2026-12-06 — Identity and mapping integrity
+
+Pre-1.0 MINOR release with breaking identity and mapping changes. Follow the
+[0.16 migration guide](docs/MIGRATION_0_16.md) before replaying stored findings.
+
 ### Changed (breaking)
 
 - Managed-finding IDs use 128-bit digests with explicit `v2` prefixes for
@@ -18,12 +25,16 @@ The format is loosely based on Keep a Changelog.
   account/provider scope; Azure's fallback includes resource and event time.
   Before replaying stored findings, migrate UID-based dedupe, suppressions and
   joins using the preserved source IDs plus account/provider context. Old and
-  new IDs are not interchangeable; the next release requires a minor bump.
+  new IDs are not interchangeable.
 - GuardDuty mappings now declare ATT&CK v20.1, correct technique/tactic
   relationships, and map cloud-log impairment to T1685.002 / TA0112. Unknown
   techniques are omitted from tactic-only entries. Security Hub preserves each
   distinct provider technique separately instead of overwriting the first
   entry or inventing a relationship to the first tactic. Review technique filters.
+
+- Custom MCP clients must send `roles`, `allowed_skills`, `approver_ids` and
+  `approver_emails` as string arrays; singular identity fields remain strings.
+  Bundled example adapters now send the advertised schema.
 
 ### Fixed
 

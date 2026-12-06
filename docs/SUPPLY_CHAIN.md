@@ -33,38 +33,25 @@ The operator-facing install path is documented in [`INSTALL.md`](INSTALL.md).
 The short version: use GitHub tags or signed GitHub Release source tarballs,
 not PyPI, Homebrew, or a container image.
 
-Today the direct runtime dependency groups are:
+Dependency groups are declared in [`pyproject.toml`](../pyproject.toml):
+cloud SDKs (`aws`, `azure`, `gcp`), warehouse/identity integrations
+(`iam_departures`), shared HTTP (`http-client`), local MCP (`mcp`), optional
+HTTP transports (`mcp-sse`, `webhook`, `http-runtime`), and the optional
+`langgraph` example integration. `dev` contains test and security tooling.
+Install the groups needed by the selected surface; the signed full-lock SBOM
+covers all groups, not only those installed in a particular deployment.
 
-- `aws`
-- `azure`
-- `gcp`
-- `iam_departures`
+## Non-vendor runtime dependencies
 
-The CI SBOM artifact therefore serves two transparency goals:
+- `httpx` supports shared bounded HTTP retries and SaaS/warehouse calls,
+  including Workday and Okta; it is not restricted to one source adapter.
+- PyYAML loads local MCP skill metadata with safe parsing.
+- Starlette, SSE-Starlette, FastAPI and Uvicorn support opt-in HTTP surfaces.
+- LangGraph supports the optional example workflow; skill logic does not
+  require a model provider or external orchestration service.
 
-- **full-lock SBOM**
-  - the entire pinned dependency ceiling across dev + runtime + CI groups
-- **dependency-policy docs**
-  - the explanation of which groups are real runtime surfaces versus CI-only or
-    test-only tooling
-
-## Documented Runtime Exception
-
-The one deliberate non-vendor runtime exception today is:
-
-- `httpx`
-  - used only by the direct Workday RaaS API source in
-    [`skills/discovery/iam-departures-reconciler/src/reconciler/sources.py`](../skills/discovery/iam-departures-reconciler/src/reconciler/sources.py)
-  - kept because Workday does not provide a first-party Python SDK for this
-    path, and `httpx` gives clearer timeout, auth, and transport handling than
-    a stdlib `urllib.request` implementation
-
-This is acceptable under the repo policy because it is:
-
-- narrow in scope
-- tied to a documented vendor API
-- isolated to one remediation source path
-- easier to reason about than a bespoke HTTP wrapper
+These dependencies have explicit scopes and locked versions. No dependency
+is permission to add telemetry or change a skill's network-egress contract.
 
 ## What We Trust
 

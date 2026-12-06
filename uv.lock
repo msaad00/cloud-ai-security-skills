@@ -596,7 +596,7 @@ wheels = [
 
 [[package]]
 name = "cloud-ai-security-skills"
-version = "0.15.0"
+version = "0.16.0"
 source = { virtual = "." }
 
 [package.dev-dependencies]
