@@ -78,7 +78,7 @@ async def probe(surface: str, requests: int, worker_ms: int, sink_ms: int) -> di
         os.environ.pop("WEBHOOK_HMAC_SECRETS", None)
         os.environ.pop("WEBHOOK_SINK_CONFIG", None)
         module = load("capacity_webhook", ROOT / "runners/webhook-receiver/src/server.py")
-        module.subprocess.run = work
+        module.run_bytes = work
 
         def sink(*args: Any) -> list[Any]:
             time.sleep(sink_ms / 1000)

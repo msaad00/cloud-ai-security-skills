@@ -26,14 +26,14 @@ The client provides these controls:
   - RLIMIT_AS / FSIZE / CPU caps via the existing resource_limits module
 
 This client does not dispatch through MCP or accept MCP caller context.
-It does not inherit MCP's output cap or chained audit sink.
+POSIX execution caps stdout and stderr separately (10 MiB each by default).
+It does not inherit the MCP chained audit sink.
 """
 
 from __future__ import annotations
 
 import json
 import os
-import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
@@ -51,6 +51,7 @@ if str(REPO_ROOT) not in sys.path:
 
 import sandbox as _sandbox  # noqa: E402
 from arg_policy import is_apply_flag, is_wrapper_only_env  # noqa: E402
+from one_shot import run_bytes  # noqa: E402
 from resource_limits import from_env as _resource_limits_from_env  # noqa: E402
 from resource_limits import make_preexec as _make_preexec  # noqa: E402
 from tool_registry import (  # noqa: E402
@@ -119,10 +120,13 @@ class SkillsClient:
     allowed_skills: tuple[str, ...] = ()
     timeout_seconds: int = 60
     audit_writer: Any | None = None  # callable: (event_dict) -> None
+    max_output_bytes: int = 10 * 1024 * 1024
 
     _tool_map: dict[str, SkillSpec] = field(default_factory=dict, init=False, repr=False)
 
     def __post_init__(self) -> None:
+        if type(self.max_output_bytes) is not int or self.max_output_bytes <= 0:
+            raise ValueError("max_output_bytes must be a positive integer")
         self._tool_map = tool_map(repo_root())
         unknown = [s for s in self.allowed_skills if s not in self._tool_map]
         if unknown:
@@ -198,14 +202,13 @@ class SkillsClient:
         sandboxed = bool(sandbox_active and command and command[0] in {"bwrap", "sandbox-exec"})
         started = time.monotonic()
         try:
-            completed = subprocess.run(
+            completed = run_bytes(
                 command,
                 input=stdin_bytes,
-                capture_output=True,
+                max_bytes=self.max_output_bytes,
                 cwd=repo_root(),
                 env=env,
                 timeout=self.timeout_seconds,
-                check=False,
                 preexec_fn=_make_preexec(limits) if os.name == "posix" else None,
             )
         finally:

@@ -115,3 +115,23 @@ scheduling. See [runtime profiles](RUNTIME_PROFILES.md) for synthetic evidence.
 - **Process exit.** An `atexit` hook reaps every warm worker on normal
   interpreter shutdown so the wrapper does not leak warmed
   interpreters.
+
+## Library and webhook output capture
+
+`SkillsClient(max_output_bytes=10485760)` and `WEBHOOK_MAX_OUTPUT_BYTES`
+(default `10485760`) cap each child's stdout and stderr separately, including
+webhook sink subprocesses. Limits must be positive integers. The byte runner
+supports POSIX (Linux/macOS); other platforms fail closed before execution.
+MCP keeps its existing transport-specific setting and non-POSIX behavior.
+
+The shared runner checks bytes before retaining them, enforces one I/O/wait
+deadline, and cleans up the invocation's process group. Binary bytes and line
+endings are preserved for library/webhook callers. MCP retains text decoding.
+Overflow discards both partial streams and returns exit 1 with a fixed diagnostic.
+A webhook ingest overflow returns HTTP 502 and does not invoke sinks. A sink
+failure can follow a partial external write: inspect delivery before retrying.
+
+These are per-child capture limits, not whole-process RSS guarantees. Parsing,
+response serialization, concurrent requests and downstream clients add memory.
+Keep request/batch and aggregate admission limits; raising a capture limit is
+an operator sizing decision. No new thread pool or service is introduced.

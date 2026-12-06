@@ -237,7 +237,7 @@ def test_operator_allowlist_blocks_invocation_before_subprocess(monkeypatch, res
     def unexpected_execution(*args, **kwargs):
         pytest.fail("denied skill reached subprocess execution")
 
-    monkeypatch.setattr(LIB.subprocess, "run", unexpected_execution)
+    monkeypatch.setattr(LIB, "run_bytes", unexpected_execution)
     assert client.list_skills() == []
     with pytest.raises(LIB.SkillNotAllowed):
         client.invoke("ingest-cloudtrail-ocsf", stdin=b"")
@@ -274,3 +274,28 @@ def test_blank_operator_restriction_preserves_constructor_allowlist(monkeypatch,
     monkeypatch.setenv("CLOUD_SECURITY_MCP_ALLOWED_SKILLS", restriction)
     client = LIB.SkillsClient(allowed_skills=("ingest-cloudtrail-ocsf",))
     assert client.list_skills() == ["ingest-cloudtrail-ocsf"]
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_library_bounds_real_child_output_and_recovers(monkeypatch, stream):
+    client = LIB.SkillsClient(allowed_skills=("ingest-cloudtrail-ocsf",), max_output_bytes=1024)
+    original = LIB.build_command
+    monkeypatch.setattr(
+        LIB,
+        "build_command",
+        lambda *a: [sys.executable, "-c", f"import sys; sys.{stream}.buffer.write(b'x' * 2048)"],
+    )
+    result = client.invoke("ingest-cloudtrail-ocsf", stdin=b"")
+    assert result.exit_code == 1
+    assert result.stdout == b""
+    assert b"output capture limit" in result.stderr
+    assert b"xxxx" not in result.stderr
+    monkeypatch.setattr(LIB, "build_command", original)
+    recovered = client.invoke("ingest-cloudtrail-ocsf", stdin=b"")
+    assert recovered.ok and recovered.stdout == b""
+
+
+@pytest.mark.parametrize("cap", [0, -1, True, "1024"])
+def test_library_rejects_invalid_output_budget(cap):
+    with pytest.raises(ValueError, match="max_output_bytes"):
+        LIB.SkillsClient(max_output_bytes=cap)

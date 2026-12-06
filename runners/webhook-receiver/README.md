@@ -237,9 +237,13 @@ Limits are shared across all routes in one process, including unauthorized
 traffic, and reset on restart. Multiple workers/replicas each get their own
 budget. Configure a gateway for deployment-wide/per-tenant quotas, connection
 limits and slow-upload timeouts; these local controls do not replace it.
-Stdout capture still uses the existing subprocess behavior and needs container
-memory limits; this change does not claim bounded output or production load
-qualification.
+`WEBHOOK_MAX_OUTPUT_BYTES` (default 10485760; positive integer) caps stdout
+and stderr separately for each ingest and sink child. POSIX execution shares
+the deadline-bound MCP pipe runner and process-group cleanup; non-POSIX fails
+closed. Overflow discards partial output: ingest returns 502 without sink
+fan-out, while sink failure leaves delivery potentially partial. Container
+memory limits still cover parsing, serialization and concurrent requests.
+These bounds do not establish production capacity.
 
 
 ### Destination and delivery contract

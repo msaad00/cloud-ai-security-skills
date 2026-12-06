@@ -51,11 +51,13 @@ from auth import (  # noqa: E402  pylint: disable=wrong-import-position
     verify_bearer,
     verify_hmac,
 )
+from one_shot import run_bytes  # noqa: E402
 from router import REPO_ROOT, resolve  # noqa: E402  pylint: disable=wrong-import-position
 from sinks import (  # noqa: E402  pylint: disable=wrong-import-position
     SinkResult,
     fan_out,
     new_correlation_id,
+    output_capture_limit,
     sink_config,
 )
 
@@ -248,10 +250,10 @@ async def webhook(skill_name: str, request: Request) -> Response:
         assert skill is not None and skill.entrypoint is not None
         worker_task = asyncio.create_task(
             asyncio.to_thread(
-                subprocess.run,
+                run_bytes,
                 [sys.executable, str(skill.entrypoint)],
                 input=body,
-                capture_output=True,
+                max_bytes=output_capture_limit(),
                 cwd=REPO_ROOT,
                 env={
                     **{
@@ -264,7 +266,6 @@ async def webhook(skill_name: str, request: Request) -> Response:
                     "PYTHONUNBUFFERED": "1",
                     "SKILL_CORRELATION_ID": correlation_id,
                 },
-                check=False,
                 timeout=120,
             )
         )

@@ -271,3 +271,44 @@ def test_failed_process_is_audited_and_next_request_succeeds(monkeypatch, failur
     assert response["result"]["structuredContent"]["stdout"] == "recovered\n"
     assert len(audit_events) == 2
     assert audit_events[1]["result"] == "success"
+
+
+def test_byte_runner_preserves_invalid_utf8_and_newlines():
+    payload = b"\xff\x00\r\nraw\rbytes"
+    result = MODULE.one_shot.run_bytes(
+        [sys.executable, "-c", "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())"],
+        input=payload,
+        cwd=REPO_ROOT,
+        env=None,
+        timeout=5,
+        max_bytes=len(payload),
+    )
+    assert result.returncode == 0
+    assert result.stdout == payload
+
+
+@pytest.mark.parametrize("cap", [0, -1, True, "1024"])
+def test_byte_runner_rejects_invalid_limit_before_spawn(cap):
+    with pytest.raises(ValueError, match="max_bytes"):
+        MODULE.one_shot.run_bytes(
+            ["must-not-execute"],
+            input=b"",
+            cwd=REPO_ROOT,
+            env=None,
+            timeout=1,
+            max_bytes=cap,
+        )
+
+
+def test_byte_runner_fails_closed_on_unsupported_platform(monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setattr(MODULE.one_shot.os, "name", "nt")
+        with pytest.raises(RuntimeError, match="requires POSIX"):
+            MODULE.one_shot.run_bytes(
+                ["must-not-execute"],
+                input=b"",
+                cwd=".",
+                env=None,
+                timeout=1,
+                max_bytes=1024,
+            )

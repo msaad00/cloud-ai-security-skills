@@ -159,7 +159,7 @@ def _hmac_server(monkeypatch, **extra_env):
     for key, value in extra_env.items():
         monkeypatch.setenv(key, value)
     server = _load_server(monkeypatch)
-    monkeypatch.setattr(server.subprocess, "run", lambda *a, **k: _Done())
+    monkeypatch.setattr(server, "run_bytes", lambda *a, **k: _Done())
     return server
 
 
@@ -297,7 +297,7 @@ def test_no_auth_configured_fails_closed(monkeypatch):
     def _boom(*args, **kwargs):
         raise AssertionError("skill must not run without auth")
 
-    monkeypatch.setattr(server.subprocess, "run", _boom)
+    monkeypatch.setattr(server, "run_bytes", _boom)
     events = _capture_audit(monkeypatch, server)
     client = TestClient(server.app)
     resp = client.post("/webhook/ingest-cloudtrail-ocsf", content=_cloudtrail_body())
@@ -368,7 +368,7 @@ def test_skill_env_excludes_wrapper_secrets(monkeypatch):
         captured["env"] = kwargs["env"]
         return _Done()
 
-    monkeypatch.setattr(server.subprocess, "run", _fake_run)
+    monkeypatch.setattr(server, "run_bytes", _fake_run)
     client = TestClient(server.app)
     resp = client.post(
         "/webhook/ingest-cloudtrail-ocsf",
@@ -444,7 +444,7 @@ def test_slow_ingestion_keeps_health_responsive_and_slot_after_cancel(monkeypatc
         assert finish.wait(5), "test did not release worker"
         return _Done()
 
-    monkeypatch.setattr(server.subprocess, "run", slow_run)
+    monkeypatch.setattr(server, "run_bytes", slow_run)
 
     async def scenario():
         async with httpx.AsyncClient(
@@ -541,7 +541,7 @@ def test_signed_request_can_retry_after_failed_delivery(monkeypatch, failure):
             SinkResult("s3", ok, 0 if ok else 1, "test", status="delivered" if ok else "failed")
         ]
 
-    monkeypatch.setattr(server.subprocess, "run", run)
+    monkeypatch.setattr(server, "run_bytes", run)
     monkeypatch.setattr(server, "fan_out", sinks)
     client = TestClient(server.app)
     headers = _signed("secret", b"{}")
@@ -577,7 +577,7 @@ def test_inflight_replay_cannot_release_another_requests_claim(monkeypatch):
             return done
         return _Done()
 
-    monkeypatch.setattr(server.subprocess, "run", run)
+    monkeypatch.setattr(server, "run_bytes", run)
     monkeypatch.setattr(server, "fan_out", lambda *args: [])
     headers = _signed("secret", b"{}")
 
@@ -604,3 +604,42 @@ def test_inflight_replay_cannot_release_another_requests_claim(monkeypatch):
             assert (await post()).status_code == 401
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_real_child_output_overflow_blocks_sink_and_recovers(monkeypatch, tmp_path, stream):
+    from dataclasses import replace
+
+    monkeypatch.setenv("WEBHOOK_ALLOWED_SKILLS", "ingest-cloudtrail-ocsf")
+    monkeypatch.setenv("WEBHOOK_BEARER_TOKEN", "real")
+    monkeypatch.setenv("WEBHOOK_MAX_OUTPUT_BYTES", "1024")
+    server = _load_server(monkeypatch)
+    real_resolve = server.resolve
+    resolution = real_resolve("ingest-cloudtrail-ocsf")
+    script = tmp_path / "flood.py"
+    script.write_text(f"import sys; sys.{stream}.buffer.write(b'x' * 2048)")
+    monkeypatch.setattr(
+        server,
+        "resolve",
+        lambda name: replace(resolution, skill=replace(resolution.skill, entrypoint=script)),
+    )
+    sinks = []
+    monkeypatch.setattr(server, "fan_out", lambda *args: sinks.append(args) or [])
+    audit = _capture_audit(monkeypatch, server)
+    with TestClient(server.app) as client:
+        failed = client.post(
+            "/webhook/ingest-cloudtrail-ocsf",
+            content=b"{}",
+            headers={"Authorization": "Bearer real"},
+        )
+        assert failed.status_code == 502
+        assert "output capture limit" in failed.text
+        assert "xxxx" not in failed.text
+        assert sinks == []
+        assert audit[-1]["stdout_length"] == 0
+        monkeypatch.setattr(server, "resolve", real_resolve)
+        recovered = client.post(
+            "/webhook/ingest-cloudtrail-ocsf", content=b"", headers={"Authorization": "Bearer real"}
+        )
+        assert recovered.status_code == 200
+        assert len(sinks) == 1

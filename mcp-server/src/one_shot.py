@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+import locale
 import os
 import selectors
 import signal
 import subprocess
 import time
-from io import TextIOWrapper
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 
 def decode_output(data: bytes, encoding: str) -> str:
@@ -31,28 +31,32 @@ def overflow_result(command: list[str], max_bytes: int) -> subprocess.CompletedP
     )
 
 
-def run_posix(
+def run_bytes(
     command: list[str],
     *,
-    stdin_text: str,
+    input: bytes,
     cwd: str | Path,
     env: dict[str, str] | None,
     timeout: float,
-    preexec_fn: Any,
     max_bytes: int,
-) -> subprocess.CompletedProcess[str]:
+    preexec_fn: Any = None,
+    limit_name: str = "output capture limit",
+) -> subprocess.CompletedProcess[bytes]:
     """Bound I/O and process wait by one deadline after subprocess creation.
 
     The session belongs to this invocation. Ordinary descendants are cleaned up
     even if the direct child has exited; deliberately detached processes are not
     contained by a process group. No pipe reader or writer threads are created.
     """
+    if os.name != "posix":
+        raise RuntimeError("bounded byte execution requires POSIX")
+    if type(max_bytes) is not int or max_bytes <= 0:
+        raise ValueError("max_bytes must be a positive integer")
     with subprocess.Popen(
         command,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        text=True,
         cwd=cwd,
         env=env,
         preexec_fn=preexec_fn,
@@ -60,10 +64,9 @@ def run_posix(
     ) as proc:
         deadline = time.monotonic() + timeout
         assert proc.stdin is not None and proc.stdout is not None and proc.stderr is not None
-        encoding = cast(TextIOWrapper, proc.stdout).encoding
         captured = {"stdout": bytearray(), "stderr": bytearray()}
         try:
-            pending = memoryview(stdin_text.encode(encoding))
+            pending = memoryview(input)
             with selectors.DefaultSelector() as selector:
                 for name, stream in (("stdout", proc.stdout), ("stderr", proc.stderr)):
                     os.set_blocking(stream.fileno(), False)
@@ -99,7 +102,12 @@ def run_posix(
                             if not chunk:
                                 selector.unregister(ready_stream)
                             elif len(output) + len(chunk) > max_bytes:
-                                return overflow_result(command, max_bytes)
+                                return subprocess.CompletedProcess(
+                                    command,
+                                    1,
+                                    b"",
+                                    f"skill output exceeded {limit_name} ({max_bytes} bytes); process killed".encode(),
+                                )
                             else:
                                 output.extend(chunk)
                 remaining = deadline - time.monotonic()
@@ -112,8 +120,8 @@ def run_posix(
             return subprocess.CompletedProcess(
                 command,
                 returncode,
-                decode_output(bytes(captured["stdout"]), encoding),
-                decode_output(bytes(captured["stderr"]), encoding),
+                bytes(captured["stdout"]),
+                bytes(captured["stderr"]),
             )
         finally:
             # Always target only the new session's group, including after leader exit.
@@ -122,3 +130,33 @@ def run_posix(
             except ProcessLookupError:
                 pass
             proc.wait()
+
+
+def run_posix(
+    command: list[str],
+    *,
+    stdin_text: str,
+    cwd: str | Path,
+    env: dict[str, str] | None,
+    timeout: float,
+    preexec_fn: Any,
+    max_bytes: int,
+) -> subprocess.CompletedProcess[str]:
+    """Preserve MCP text-mode semantics around the shared byte runner."""
+    encoding = locale.getpreferredencoding(False)
+    result = run_bytes(
+        command,
+        input=stdin_text.encode(encoding),
+        cwd=cwd,
+        env=env,
+        timeout=timeout,
+        preexec_fn=preexec_fn,
+        max_bytes=max_bytes,
+        limit_name="CLOUD_SECURITY_MCP_WORKER_MAX_BYTES",
+    )
+    return subprocess.CompletedProcess(
+        command,
+        result.returncode,
+        decode_output(result.stdout, encoding),
+        decode_output(result.stderr, encoding),
+    )

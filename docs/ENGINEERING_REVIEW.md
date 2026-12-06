@@ -80,9 +80,9 @@ Choose concurrency with headroom, then test bursts, p95 latency, memory, queue
 age and destination quotas. Do not extrapolate linearly across a sink bottleneck.
 A queue absorbs a finite burst; it does not fix sustained overload.
 
-MCP bounds child output; library/webhook capture still needs equivalent limits.
-Until that gap is fixed, use trusted bounded batches on those surfaces and do
-not claim a memory bound from request size alone. See [performance controls](PERFORMANCE.md).
+MCP, the POSIX library and webhook paths bound child output. Library and webhook
+limits default to 10 MiB per stream; size finite batches accordingly. This bounds
+capture, not total RSS or serialization copies. See [performance controls](PERFORMANCE.md).
 
 ## Cost without invented pricing
 
@@ -122,7 +122,7 @@ Before making stronger claims, distinguish these evidence levels:
 | Synthetic runtime and admission probes | Production scale, availability or tenant fairness |
 | Release signatures and provenance | Correctness of every finding or absence of vulnerabilities |
 
-The next useful work is output-bound parity, validated native skill exports,
+The next useful work is validated native skill exports,
 and representative analyst-reviewed evaluations. Authenticated delegation is
 needed if introducing a shared deployment; it is not a reason to build a hosted
 control plane now. Use the existing [adoption pilot](ADOPTION_PILOT.md) to collect
