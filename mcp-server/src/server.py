@@ -7,6 +7,7 @@ import subprocess
 import sys
 import threading
 import time
+import tomllib
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from io import TextIOWrapper
@@ -36,7 +37,9 @@ from tool_registry import (  # noqa: E402
 )
 
 SERVER_NAME = "cloud-ai-security-skills"
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = str(
+    tomllib.loads((repo_root() / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+)
 PROTOCOL_VERSION = "2025-06-18"
 DEFAULT_TIMEOUT_SECONDS = 60
 ALLOWED_SKILLS_ENV = "CLOUD_SECURITY_MCP_ALLOWED_SKILLS"
