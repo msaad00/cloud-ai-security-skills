@@ -26,6 +26,12 @@ import os
 from collections.abc import Iterable, Iterator
 from typing import Any
 
+from skills._shared.errors import ContractError
+
+
+class JsonInputError(ContractError, ValueError):
+    """Payload-free framing error compatible with skill error envelopes."""
+
 
 def split_json_document(
     stream: Iterable[str],
@@ -44,9 +50,9 @@ def split_json_document(
     """
     mode = mode or os.environ.get("CLOUD_SECURITY_INPUT_MODE", "auto")
     if mode not in {"auto", "jsonl", "document"}:
-        raise ValueError("CLOUD_SECURITY_INPUT_MODE must be auto, jsonl or document")
+        raise JsonInputError("CLOUD_SECURITY_INPUT_MODE must be auto, jsonl or document")
     if min(max_line_bytes, max_document_bytes, max_buffered_lines) <= 0:
-        raise ValueError("JSON input limits must be positive")
+        raise JsonInputError("JSON input limits must be positive")
     it = _strip_leading_bom(_bounded_lines(stream, max_line_bytes))
     if mode == "jsonl":
         return None, it
@@ -57,7 +63,7 @@ def split_json_document(
         nonlocal buffered_bytes
         buffered_bytes += len(line.encode("utf-8"))
         if buffered_bytes > max_document_bytes or len(head) >= max_buffered_lines:
-            raise ValueError(
+            raise JsonInputError(
                 "JSON document sniff limit exceeded; split batches or select jsonl mode"
             )
         head.append(line)
@@ -65,7 +71,10 @@ def split_json_document(
     if mode == "document":
         for line in it:
             append(line)
-        return json.loads("".join(head)), iter(head)
+        try:
+            return json.loads("".join(head)), iter(head)
+        except (ValueError, RecursionError):
+            raise JsonInputError("input must be one bounded JSON document") from None
     for line in it:
         append(line)
         if line.strip():
@@ -75,6 +84,8 @@ def split_json_document(
 
     try:
         first = json.loads(head[-1].strip())
+    except RecursionError:
+        raise JsonInputError("JSON nesting limit exceeded") from None
     except json.JSONDecodeError:
         for line in it:
             append(line)
@@ -82,6 +93,8 @@ def split_json_document(
         full = "\n".join(line.rstrip("\n") for line in buf).strip()
         try:
             return json.loads(full), iter(buf)
+        except RecursionError:
+            raise JsonInputError("JSON nesting limit exceeded") from None
         except json.JSONDecodeError:
             return None, iter(buf)
 
@@ -108,6 +121,10 @@ def _bounded_lines(stream: Iterable[str], limit: int) -> Iterator[str]:
     readline = getattr(stream, "readline", None)
     lines = iter(lambda: readline(limit + 1), "") if callable(readline) else iter(stream)
     for line in lines:
-        if len(line.encode("utf-8")) > limit:
-            raise ValueError("JSON input line exceeds byte limit")
+        try:
+            size = len(line.encode("utf-8"))
+        except UnicodeEncodeError:
+            raise JsonInputError("input must be UTF-8 JSON") from None
+        if size > limit:
+            raise JsonInputError("JSON input line exceeds byte limit")
         yield line

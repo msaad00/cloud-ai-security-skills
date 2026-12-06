@@ -100,6 +100,7 @@ behavior lives in each skill's `SKILL.md`; this index is the repo-wide map.
 | [RUNTIME_PROFILES.md](RUNTIME_PROFILES.md) | Runner-template runtime profiles _(generated)_ |
 | [RUNTIME_PROFILES_SKILLS.md](RUNTIME_PROFILES_SKILLS.md) | Per-skill runtime guidance |
 | [PERFORMANCE.md](PERFORMANCE.md) | Cold-start vs. warm-pool performance |
+| [DETECTION_QUALITY.md](DETECTION_QUALITY.md) | Labelled synthetic corpus, strict regression gate and bounded ingestion |
 | [TESTING.md](TESTING.md) | Test surface and edge-case axes |
 | [CI_WORKFLOW.md](CI_WORKFLOW.md) | What CI runs |
 | [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | Cutting a release |

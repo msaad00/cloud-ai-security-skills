@@ -217,3 +217,21 @@ def test_explicit_document_and_invalid_mode(monkeypatch):
     monkeypatch.setenv("CLOUD_SECURITY_INPUT_MODE", "invalid")
     with pytest.raises(ValueError, match="INPUT_MODE"):
         JI.split_json_document([])
+
+
+def test_invalid_unicode_is_a_payload_free_contract_error():
+    with pytest.raises(JI.JsonInputError) as error:
+        JI.split_json_document(["\udcff"])
+    assert error.value.error_class == "contract"
+    assert str(error.value) == "input must be UTF-8 JSON"
+
+
+@pytest.mark.parametrize("mode", ["auto", "document"])
+def test_parser_recursion_failure_is_a_contract_error(monkeypatch, mode):
+    def too_deep(*args, **kwargs):
+        raise RecursionError("parser recursion limit")
+
+    monkeypatch.setattr(JI.json, "loads", too_deep)
+    with pytest.raises(JI.JsonInputError) as error:
+        JI.split_json_document(["[]"], mode=mode)
+    assert error.value.error_class == "contract"
