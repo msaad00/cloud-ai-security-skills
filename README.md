@@ -14,7 +14,7 @@
 [Quickstart](#quickstart) · [Skills](#skills-at-a-glance) · [Architecture](#architecture) · [Agent setup](#agent-and-mcp-integrations) · [Evidence and limits](#evidence-and-operating-limits)
 
 This README describes `main`. Tagged releases may lag these changes; check the
-[unreleased changes](CHANGELOG.md#unreleased) before upgrading or replaying stored findings.
+[changelog and migration notes](CHANGELOG.md) before upgrading or replaying stored findings.
 
 ## Quickstart
 
