@@ -205,6 +205,7 @@ PROVIDER_LABEL = {
 FRAMEWORK_LABEL = {
     "ocsf-1.8": "OCSF 1.8",
     "mitre-attack-v14": "MITRE ATT&CK v14",
+    "mitre-attack-v20.1": "MITRE ATT&CK v20.1",
     "mitre-atlas": "MITRE ATLAS",
     "nist-csf-2.0": "NIST CSF 2.0",
     "nist-ai-rmf": "NIST AI RMF",
@@ -226,7 +227,7 @@ FRAMEWORK_LABEL = {
 # Roadmap targets — bound to the open umbrella issues. Update these
 # alongside the issue text when targets shift.
 ROADMAP_TARGETS = [
-    ("MITRE ATT&CK breadth", "#253", "mitre-attack-v14", 50),
+    ("MITRE ATT&CK v14 tags (legacy)", "#253", "mitre-attack-v14", 50),
     ("MITRE ATLAS", "#255", "mitre-atlas", 40),
     ("OWASP LLM Top 10", "#255", "owasp-llm-top-10", 40),
     ("OWASP MCP Top 10", "#255", "owasp-mcp-top-10", 50),

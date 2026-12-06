@@ -8,11 +8,11 @@ The upstream license notices are included beside the derived catalogs.
 | Baseline | Purpose |
 | --- | --- |
 | ATT&CK Enterprise 14.1 | Compatibility baseline for existing `v14` detector output |
-| ATT&CK Enterprise 20.1 | Current pinned migration reference; not a claim that every detector has migrated |
+| ATT&CK Enterprise 20.1 | Baseline for five migrated detectors and retirement checks |
 | ATLAS 2026.11 | Explicit baseline for the 13 ATLAS-tagged detectors |
 
 CI runs `python scripts/validate_mitre_mappings.py` offline. It rejects unknown
-or retired IDs in the declared baseline, incorrect statically declared names,
+or retired IDs in the declared or current pinned baseline, incorrect statically declared names,
 and statically resolved technique/tactic mismatches. It scans literal IDs in
 detector `src/*.py` and `src/*.json`; it cannot prove semantic appropriateness,
 interpret every computed mapping, or establish attack coverage or effectiveness.
