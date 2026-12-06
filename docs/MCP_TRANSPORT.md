@@ -311,3 +311,35 @@ The stdio client owns the pipe and process lifecycle. Split larger ingestion
 jobs into bounded batches where the skill permits it, or use the documented
 CLI/runner path. SSE continues to use its separate `MCP_SSE_MAX_BODY_BYTES`
 setting; child-process resource/output limits remain independent.
+
+## SSE capacity and overload
+
+These per-process limits are positive integer environment settings. Invalid
+values fail startup. Multiple processes have independent budgets; use an
+operator-managed authenticated edge for deployment-wide quotas.
+
+| Setting | Default | Bound |
+| --- | ---: | --- |
+| `MCP_SSE_MAX_SESSIONS` | 64 | Open SSE sessions |
+| `MCP_SSE_MAX_INFLIGHT` | 8 | Concurrent dispatches, including cancelled callers whose workers still run |
+| `MCP_SSE_REQUESTS_PER_SECOND` | 20 | Token refill rate |
+| `MCP_SSE_REQUEST_BURST` | 40 | Token bucket capacity |
+| `MCP_SSE_QUEUE_BYTES` | 2097152 | Serialized response bytes per session (also at most 64 responses) |
+| `MCP_SSE_BODY_TIMEOUT_SECONDS` | 15 | Request body read deadline |
+| `MCP_SSE_IDLE_TIMEOUT_SECONDS` | 300 | Idle session lifetime |
+| `MCP_SSE_SEND_TIMEOUT_SECONDS` | 30 | Blocked SSE send deadline |
+
+Admission exhaustion returns HTTP 429 with `Retry-After: 1` before dispatch.
+Body timeout returns 408. A response exceeding a session queue budget closes
+that session and returns 503; reconnect and reconcile the call outcome before
+retrying write-capable work. Closing a full queue never waits for its consumer.
+Authentication precedes admission; `/healthz` remains outside worker admission.
+The registry and rate budget are process-local, not durable queues.
+
+Run `uv run --group mcp-sse --group webhook python
+scripts/benchmark_ingress_capacity.py --output ingress-capacity.json` for
+repeatable synthetic ASGI evidence. CI publishes the JSON artifact with burst
+accept/reject counts, worker concurrency, latency, health latency, recovery and
+peak process RSS from isolated probes. Latencies include rejected calls and
+exclude network/proxy costs. Workers and sink delay are simulated; this is a
+control regression test, not measured cloud ingestion capacity or an SLO.
