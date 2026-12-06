@@ -268,8 +268,8 @@ def _build_finding(
             },
             {
                 "version": MITRE_VERSION,
-                "tactic_uid": TACTIC_UID,
-                "tactic_name": TACTIC_NAME,
+                "tactic_uid": "TA0001",
+                "tactic_name": "Initial Access",
                 "technique_uid": VALID_ACCOUNTS_UID,
                 "technique_name": VALID_ACCOUNTS_NAME,
             },

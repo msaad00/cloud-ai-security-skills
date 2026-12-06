@@ -63,7 +63,7 @@ A non-admin principal creating a `rolebindings` or `clusterrolebindings` resourc
 A service account calling `create` on the `tokenrequests` or `tokenreviews` subresource of `serviceaccounts` is issuing itself (or another SA) a fresh API token. Combined with Rule 1 or 3, this is token-theft in progress.
 
 - **Trigger:** `system:serviceaccount:*` actor performs `create` on `serviceaccounts` with `subresource in {"token", "tokenrequest"}`, OR `create` on `tokenreviews`
-- **MITRE:** T1550.001 — Use Alternate Authentication Material: Application Access Tokens
+- **MITRE:** T1550.001 — Use Alternate Authentication Material: Application Access Token
 - **Severity:** High (4)
 - **Observables:** `actor`, `target.serviceaccount`, `namespace`
 

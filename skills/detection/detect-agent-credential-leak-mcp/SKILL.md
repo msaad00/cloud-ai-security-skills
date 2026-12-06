@@ -101,3 +101,9 @@ agent-bom proxy "<server cmd>" --log-format jsonl \
 - [`ingest-mcp-proxy-ocsf`](../../ingestion/ingest-mcp-proxy-ocsf/) — upstream MCP ingester
 - [`detect-prompt-injection-mcp-proxy`](../detect-prompt-injection-mcp-proxy/) — prompt-injection sibling
 - [`detect-mcp-tool-drift`](../detect-mcp-tool-drift/) — tool-drift sibling
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.

@@ -11,8 +11,8 @@ This file is **generated from [`framework-coverage.json`](framework-coverage.jso
 | Framework | Version | Shipped skills mapped | Coverage target |
 |---|---|---|---|
 | OCSF | 1.8.0 | **113** | — |
-| MITRE ATT&CK | v14 | **86** | 100% mapped coverage |
-| MITRE ATLAS | current | **20** | 100% mapped coverage |
+| MITRE ATT&CK | v14.1 | **86** | 100% mapped coverage |
+| MITRE ATLAS | 2026.11 | **20** | 100% mapped coverage |
 | CIS AWS Foundations | v3.0 | **6** | — |
 | CIS GCP Foundations | v3.0 | **5** | — |
 | CIS Azure Foundations | v2.1 | **6** | — |
@@ -155,7 +155,7 @@ Shipped skills mapped: **113**
 | [`convert-ocsf-to-mermaid-attack-flow`](../skills/view/convert-ocsf-to-mermaid-attack-flow) | view | multi | findings, review-output, graphs |
 | [`convert-ocsf-to-sarif`](../skills/view/convert-ocsf-to-sarif) | view | multi | findings, review-output |
 
-### MITRE ATT&CK (v14)
+### MITRE ATT&CK (v14.1)
 
 - Registry id: `mitre-attack-v14`
 - Providers in scope: aws, azure, gcp, kubernetes, containers, mcp
@@ -253,7 +253,7 @@ Shipped skills mapped: **86**
 | [`convert-ocsf-to-mermaid-attack-flow`](../skills/view/convert-ocsf-to-mermaid-attack-flow) | view | multi | findings, review-output, graphs |
 | [`convert-ocsf-to-sarif`](../skills/view/convert-ocsf-to-sarif) | view | multi | findings, review-output |
 
-### MITRE ATLAS (current)
+### MITRE ATLAS (2026.11)
 
 - Registry id: `mitre-atlas`
 - Providers in scope: aws, azure, gcp

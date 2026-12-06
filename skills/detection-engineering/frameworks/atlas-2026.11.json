@@ -1,0 +1,2359 @@
+{
+  "records": {
+    "AML.T0000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Search Open Technical Databases",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0000.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Journals and Conference Proceedings",
+      "parent": "AML.T0000",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0000.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Pre-Print Repositories",
+      "parent": "AML.T0000",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0000.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Technical Blogs",
+      "parent": "AML.T0000",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0000.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Scan Databases",
+      "parent": "AML.T0000",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Search Open AI Vulnerability Analysis",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Acquire Public AI Artifacts",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0002.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Datasets",
+      "parent": "AML.T0002",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0002.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Models",
+      "parent": "AML.T0002",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0002.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Configuration",
+      "parent": "AML.T0002",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Search Victim-Owned Websites",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0004": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Search Application Repositories",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0005": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Replicate AI Model Behavior",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0005.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Replicate Behavior from Gathered AI Artifacts",
+      "parent": "AML.T0005",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0005.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Replicate Behavior from Model Outputs",
+      "parent": "AML.T0005",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0005.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Adapt Existing Model to Replicate Behavior",
+      "parent": "AML.T0005",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0006": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Active Scanning",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0006.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Enumerate Hosted AI Resources",
+      "parent": "AML.T0006",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0006.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Query Platform Metadata APIs",
+      "parent": "AML.T0006",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0006.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Scan for Exposed AI Infrastructure",
+      "parent": "AML.T0006",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0006.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Probe AI Agent Trigger Channels",
+      "parent": "AML.T0006",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0007": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Discover AI Artifacts",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0008": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Acquire Infrastructure",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0008.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Development Workspaces",
+      "parent": "AML.T0008",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0008.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Consumer Hardware",
+      "parent": "AML.T0008",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0008.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Domains",
+      "parent": "AML.T0008",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0008.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Physical Countermeasures",
+      "parent": "AML.T0008",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0008.004": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Serverless",
+      "parent": "AML.T0008",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0008.005": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Service Proxies",
+      "parent": "AML.T0008",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0010": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Supply Chain Compromise",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0010.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Hardware",
+      "parent": "AML.T0010",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0010.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Software",
+      "parent": "AML.T0010",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0010.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Data Repository",
+      "parent": "AML.T0010",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0010.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Model Repository",
+      "parent": "AML.T0010",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0010.004": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Container Registry",
+      "parent": "AML.T0010",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0010.005": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Tool",
+      "parent": "AML.T0010",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0011": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "User Execution",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0011.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Unsafe AI Artifacts",
+      "parent": "AML.T0011",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0011.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Malicious Package",
+      "parent": "AML.T0011",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0011.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Poisoned AI Agent Tool",
+      "parent": "AML.T0011",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0011.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Malicious Link",
+      "parent": "AML.T0011",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0012": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Valid Accounts",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004",
+        "AML.TA0012",
+        "AML.TA0015"
+      ]
+    },
+    "AML.T0013": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Discover AI Model Ontology",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0014": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Discover AI Model Family",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0015": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Evade AI Model",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004",
+        "AML.TA0007",
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0016": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Obtain Capabilities",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0016.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Adversarial AI Attack Implementations",
+      "parent": "AML.T0016",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0016.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Software Tools",
+      "parent": "AML.T0016",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0016.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Generative AI",
+      "parent": "AML.T0016",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0016.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Exploits",
+      "parent": "AML.T0016",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0016.004": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Agentic AI",
+      "parent": "AML.T0016",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0017": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Develop Capabilities",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0017.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Adversarial AI Attacks",
+      "parent": "AML.T0017",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0017.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Autonomous Exploit Development",
+      "parent": "AML.T0017",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0017.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Tools",
+      "parent": "AML.T0017",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0017.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Malware",
+      "parent": "AML.T0017",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0017.004": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Hardware Trojans",
+      "parent": "AML.T0017",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0018": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Manipulate AI Model Artifact",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0018.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Modify AI Model Weights",
+      "parent": "AML.T0018",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0018.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Modify AI Model Architecture",
+      "parent": "AML.T0018",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0018.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Modify AI Model Input/Output Processing",
+      "parent": "AML.T0018",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0020": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Training Data Poisoning",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0021": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Establish Accounts",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0024": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Exfiltration via AI Inference API",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0010"
+      ]
+    },
+    "AML.T0025": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Exfiltration via Cyber Means",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0010"
+      ]
+    },
+    "AML.T0029": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Denial of AI Service",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0031": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Erode AI Model Integrity",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0034": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Cost Harvesting",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0034.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Excessive Queries",
+      "parent": "AML.T0034",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0034.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Resource-Intensive Queries",
+      "parent": "AML.T0034",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0034.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Agentic Resource Consumption",
+      "parent": "AML.T0034",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0035": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Artifact Collection",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0036": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Data from Information Repositories",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0037": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Data from Local System",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0040": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Model Inference API Access",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0000"
+      ]
+    },
+    "AML.T0041": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Physical Environment Access",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0000"
+      ]
+    },
+    "AML.T0042": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Verify Attack",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0043": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Craft Adversarial Data",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0043.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "White-Box Optimization",
+      "parent": "AML.T0043",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0043.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Black-Box Optimization",
+      "parent": "AML.T0043",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0043.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Black-Box Transfer",
+      "parent": "AML.T0043",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0043.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Manual Modification",
+      "parent": "AML.T0043",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0043.004": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Insert Backdoor Trigger",
+      "parent": "AML.T0043",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0044": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Full AI Model Access",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0000"
+      ]
+    },
+    "AML.T0046": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Spamming AI System with Chaff Data",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0047": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI-Enabled Product or Service",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0000"
+      ]
+    },
+    "AML.T0048": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "External Harms",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0048.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Financial Harm",
+      "parent": "AML.T0048",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0048.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Reputational Harm",
+      "parent": "AML.T0048",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0048.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Societal Harm",
+      "parent": "AML.T0048",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0048.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "User Harm",
+      "parent": "AML.T0048",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0048.004": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Intellectual Property Theft",
+      "parent": "AML.T0048",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0049": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Exploit Public-Facing Application",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0050": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Command and Scripting Interpreter",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0051": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "LLM Prompt Injection",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0051.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Direct",
+      "parent": "AML.T0051",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0051.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Indirect",
+      "parent": "AML.T0051",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0051.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Triggered",
+      "parent": "AML.T0051",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0052": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Phishing",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004",
+        "AML.TA0015"
+      ]
+    },
+    "AML.T0052.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Spearphishing via Social Engineering LLM",
+      "parent": "AML.T0052",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004",
+        "AML.TA0015"
+      ]
+    },
+    "AML.T0052.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Deepfake-Assisted Phishing",
+      "parent": "AML.T0052",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004",
+        "AML.TA0015"
+      ]
+    },
+    "AML.T0053": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Tool Invocation",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005",
+        "AML.TA0012",
+        "AML.TA0015"
+      ]
+    },
+    "AML.T0054": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "LLM Jailbreak",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007",
+        "AML.TA0012"
+      ]
+    },
+    "AML.T0055": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Unsecured Credentials",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0013"
+      ]
+    },
+    "AML.T0059": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Erode Dataset Integrity",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0060": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Publish Hallucinated Entities",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0061": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "LLM Prompt Self-Replication",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0062": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Discover LLM Hallucinations",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0063": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Discover AI Model Outputs",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0064": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Gather RAG-Indexed Targets",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0065": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "LLM Prompt Crafting",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0066": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Retrieval Content Crafting",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0067": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "LLM Response Components Manipulation",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0067.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Source Attribution",
+      "parent": "AML.T0067",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0067.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Links",
+      "parent": "AML.T0067",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0067.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Action Summaries",
+      "parent": "AML.T0067",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0067.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Recommended Actions",
+      "parent": "AML.T0067",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0068": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "LLM Prompt Obfuscation",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0069": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Discover LLM System Information",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0069.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Special Character Sets",
+      "parent": "AML.T0069",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0069.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "System Instruction Keywords",
+      "parent": "AML.T0069",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0069.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "System Prompt",
+      "parent": "AML.T0069",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0070": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "RAG Poisoning",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0071": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "False RAG Entry Injection",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0072": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Cyber Communication Channel",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0014"
+      ]
+    },
+    "AML.T0073": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Impersonation",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0074": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Masquerading",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0075": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Enterprise Resource Discovery",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0076": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Corrupt AI Model Files to Impair Scanning",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0077": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "LLM Response Rendering",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0010"
+      ]
+    },
+    "AML.T0078": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Drive-by Compromise",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0079": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Stage Capabilities",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0080": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Context Poisoning",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0080.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Memory",
+      "parent": "AML.T0080",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0080.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Thread",
+      "parent": "AML.T0080",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0081": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Modify AI Agent Configuration",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006",
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0082": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "RAG Credential Harvesting",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0013"
+      ]
+    },
+    "AML.T0083": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Credentials from AI Agent Configuration",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0013"
+      ]
+    },
+    "AML.T0084": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Discover AI Agent Configuration",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0084.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Embedded Knowledge",
+      "parent": "AML.T0084",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0084.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Tool Definitions",
+      "parent": "AML.T0084",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0084.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Activation Triggers",
+      "parent": "AML.T0084",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0084.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Call Chains",
+      "parent": "AML.T0084",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0085": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Data from AI Services",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0085.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "RAG Databases",
+      "parent": "AML.T0085",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0085.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Tools",
+      "parent": "AML.T0085",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0085.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Conversation Context and Memory",
+      "parent": "AML.T0085",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0085.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "System Instructions",
+      "parent": "AML.T0085",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0086": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Exfiltration via AI Agent Tool Invocation",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0010"
+      ]
+    },
+    "AML.T0087": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Gather Victim Identity Information",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0088": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Generate Deepfakes",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0089": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Enterprise Environment Discovery",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0090": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "OS Credential Dumping",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0013"
+      ]
+    },
+    "AML.T0091": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Use Alternate Authentication Material",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0015"
+      ]
+    },
+    "AML.T0091.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Application Access Token",
+      "parent": "AML.T0091",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0015"
+      ]
+    },
+    "AML.T0091.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Web Session Cookie",
+      "parent": "AML.T0091",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0015"
+      ]
+    },
+    "AML.T0092": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Manipulate User LLM Chat History",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0093": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Prompt Infiltration via Public-Facing Application",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004",
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0094": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Delay Execution of LLM Instructions",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0095": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Search Open Websites/Domains",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0095.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Code Repositories",
+      "parent": "AML.T0095",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0096": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Service API",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0014"
+      ]
+    },
+    "AML.T0097": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Virtualization/Sandbox Evasion",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0098": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Tool Credential Harvesting",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0013"
+      ]
+    },
+    "AML.T0099": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Tool Data Poisoning",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0100": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Clickbait",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0101": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Data Destruction via AI Agent Tool Invocation",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0102": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Generate Malicious Commands",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0103": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Deploy AI Agent",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0105": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Escape to Host",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0012"
+      ]
+    },
+    "AML.T0106": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Exploitation for Credential Access",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0013"
+      ]
+    },
+    "AML.T0107": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Exploitation for Defense Evasion",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0108": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0014"
+      ]
+    },
+    "AML.T0109": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Supply Chain Rug Pull",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0110": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Tool Poisoning",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0110.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Definition and Instructions",
+      "parent": "AML.T0110",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0110.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Implementation",
+      "parent": "AML.T0110",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0110.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Runtime Response",
+      "parent": "AML.T0110",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0111": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Supply Chain Reputation Inflation",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0112": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Machine Compromise",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0112.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Local AI Agent",
+      "parent": "AML.T0112",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0112.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Artifacts",
+      "parent": "AML.T0112",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0113": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Steal Web Session Cookie",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0013"
+      ]
+    },
+    "AML.T0114": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Service Web Interface",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0014"
+      ]
+    },
+    "AML.T0115": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Publish Poisoned AI Artifacts",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0115.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Datasets",
+      "parent": "AML.T0115",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0115.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Models",
+      "parent": "AML.T0115",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0115.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Tools",
+      "parent": "AML.T0115",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0116": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Autonomous Reconnaissance",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0002"
+      ]
+    },
+    "AML.T0117": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Autonomous Attack-Path Adaptation",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0118": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Autonomous AI Agent Communication",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0118.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Communication via Shared Artifacts",
+      "parent": "AML.T0118",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0118.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Direct Agent Communication",
+      "parent": "AML.T0118",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0119": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Exploit Automated Artifact Processing Pipeline",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0120": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Artifact Repository",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0014"
+      ]
+    },
+    "AML.T0121": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Environment Reconstruction",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0122": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Exploitation of Remote Services",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0015"
+      ]
+    },
+    "AML.T0123": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Obfuscated Files or Information",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0124": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Autonomous Attack Orchestration",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0125": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Create Account",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0126": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Automated Collection",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0127": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Data Staged",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0128": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Compromise Infrastructure",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0129": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Triggers in Multimodal Inputs",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0130": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Agent Response Biasing",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011"
+      ]
+    },
+    "AML.T0131": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Crafted AI Assistant Links",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0132": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Misconfigured or Publicly Exposed AI Services",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0004"
+      ]
+    },
+    "AML.T0133": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Discover AI Agent Runtime Capabilities",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008"
+      ]
+    },
+    "AML.T0134": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Targeted Cloaking",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0135": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Outputs from AI Models",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0136": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Exfiltration via AI User Interface",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0010"
+      ]
+    },
+    "AML.T0137": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Training Data Information from AI Models",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0137.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Infer Membership",
+      "parent": "AML.T0137",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0137.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Infer Properties",
+      "parent": "AML.T0137",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0137.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Invert AI Model",
+      "parent": "AML.T0137",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0137.003": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Extract Memorized Data",
+      "parent": "AML.T0137",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0138": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Indicator Removal",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0139": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Compromise Accounts",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0003"
+      ]
+    },
+    "AML.T0140": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Centralized AI Service Request Routing",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0141": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "AI Service Request Metadata Sanitization",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0007"
+      ]
+    },
+    "AML.T0142": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Event Triggered Execution",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0143": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "LLM Prompt Propagation",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0015"
+      ]
+    },
+    "AML.T0144": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Recover AI Model Internals",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008",
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0145": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Poison AI Agent Learning Environment",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0146": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Transform AI Model for Attack Development",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001"
+      ]
+    },
+    "AML.T0147": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Poison AI Model",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0147.000": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Training on Poisoned Data",
+      "parent": "AML.T0147",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0147.001": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Training Process Tampering",
+      "parent": "AML.T0147",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0147.002": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Model Update Poisoning",
+      "parent": "AML.T0147",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0148": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Embed Malicious Code in AI Artifacts",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0149": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Manipulate AI Model at Runtime",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0001",
+        "AML.TA0006"
+      ]
+    },
+    "AML.T0150": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Analyze AI Side Channels",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0008",
+        "AML.TA0009"
+      ]
+    },
+    "AML.T0151": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Induce Hardware Faults",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0011",
+        "AML.TA0012"
+      ]
+    },
+    "AML.T0152": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Activate Hardware Trojan",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0005"
+      ]
+    },
+    "AML.T0153": {
+      "deprecated": false,
+      "kind": "technique",
+      "name": "Collect Data from Accelerator Memory",
+      "revoked": false,
+      "tactics": [
+        "AML.TA0009"
+      ]
+    },
+    "AML.TA0000": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "AI Model Access",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0001": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "AI Attack Adaptation",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0002": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Reconnaissance",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0003": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Resource Development",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0004": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Initial Access",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0005": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Execution",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0006": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Persistence",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0007": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Defense Evasion",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0008": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Discovery",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0009": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Collection",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0010": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Exfiltration",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0011": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Impact",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0012": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Privilege Escalation",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0013": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Credential Access",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0014": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Command and Control",
+      "revoked": false,
+      "tactics": []
+    },
+    "AML.TA0015": {
+      "deprecated": false,
+      "kind": "tactic",
+      "name": "Lateral Movement",
+      "revoked": false,
+      "tactics": []
+    }
+  },
+  "schema_version": 1
+}

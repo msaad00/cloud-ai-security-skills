@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "catalog_file": "attack-v14.1.json",
+      "catalog_sha256": "c5a92768169a983ac16e2ebf51d13ad897df693bea024ac4a3ecaa3e056e9061",
+      "commit": "a8db2f52eb933c9c99060c123e088b3326d3a607",
+      "format": "attack",
+      "id": "attack-v14.1",
+      "repository": "mitre-attack/attack-stix-data",
+      "source_file": "enterprise-attack-14.1.json",
+      "source_sha256": "13af7514ad1bcb59deba6b6b46571168544bbe674eb52f41361916bb1cd9c3d6",
+      "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/a8db2f52eb933c9c99060c123e088b3326d3a607/enterprise-attack/enterprise-attack-14.1.json",
+      "version": "14.1"
+    },
+    {
+      "catalog_file": "attack-v20.1.json",
+      "catalog_sha256": "d342d1ebb6916fd42d5ea8b711bcbfb98667118ff1f759f911de4b0ff954c225",
+      "commit": "a8db2f52eb933c9c99060c123e088b3326d3a607",
+      "format": "attack",
+      "id": "attack-v20.1",
+      "repository": "mitre-attack/attack-stix-data",
+      "source_file": "enterprise-attack-20.1.json",
+      "source_sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+      "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/a8db2f52eb933c9c99060c123e088b3326d3a607/enterprise-attack/enterprise-attack-20.1.json",
+      "version": "20.1"
+    },
+    {
+      "catalog_file": "atlas-2026.11.json",
+      "catalog_sha256": "7def7e856d69c28161f56c07878f267f37cb896c29df6dd8d94a5e10657eed87",
+      "commit": "1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e",
+      "format": "atlas",
+      "id": "atlas-2026.11",
+      "repository": "mitre-atlas/atlas-data",
+      "source_file": "ATLAS-2026.11.yaml",
+      "source_sha256": "e35c866d6a8758643a81c0bb78b83516d96d60eb4f0a7044379ea9e4d500d3ce",
+      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml",
+      "version": "2026.11"
+    }
+  ]
+}

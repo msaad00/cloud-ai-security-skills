@@ -6,7 +6,7 @@
   - **T1552.007** Unsecured Credentials: Container API — https://attack.mitre.org/techniques/T1552/007/
   - **T1611** Escape to Host — https://attack.mitre.org/techniques/T1611/
   - **T1098** Account Manipulation — https://attack.mitre.org/techniques/T1098/
-  - **T1550.001** Use Alternate Authentication Material: Application Access Tokens — https://attack.mitre.org/techniques/T1550/001/
+  - **T1550.001** Use Alternate Authentication Material: Application Access Token — https://attack.mitre.org/techniques/T1550/001/
 - **NIST CSF 2.0** — DE.CM, DE.AE — https://www.nist.gov/cyberframework
 
 ## Input format

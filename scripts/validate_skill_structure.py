@@ -44,7 +44,7 @@ STANDARD_CATEGORIES = (
 SKILL_ROOT_EXCEPTIONS: dict[str, set[str]] = {
     "_shared": set(),  # shared Python utility module — not a category
     "detection-engineering": {
-        # Doc-only category alias. Three subdirectories carry real content:
+        # Shared detection-engineering resources, not callable skill bundles:
         # `golden/` (synthetic snapshot fixtures), `captured/` (provenance-
         # tracked real-traffic fixtures, sibling honesty contract), and
         # `scoring/` (per-detector precision/recall corpus + scorer for
@@ -54,6 +54,7 @@ SKILL_ROOT_EXCEPTIONS: dict[str, set[str]] = {
         "golden",
         "captured",
         "scoring",
+        "frameworks",  # checksum-pinned upstream taxonomy catalogs
     },
 }
 

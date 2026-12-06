@@ -72,7 +72,12 @@ def _best_time(n: int) -> float:
 
 
 def test_dense_output_matches_pre_rewrite_digest():
-    lines = _serialize(detect(dense_events(PARITY_EVENTS)))
+    # Preserve the pre-rewrite behavioral digest across the taxonomy-only
+    # correction from plural to the official singular technique name.
+    lines = [
+        line.replace('"Application Access Token"', '"Application Access Tokens"')
+        for line in _serialize(detect(dense_events(PARITY_EVENTS)))
+    ]
     digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
     assert (len(lines), digest) == (PARITY_FINDINGS, PARITY_SHA256)
 

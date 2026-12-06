@@ -2,8 +2,7 @@
 
 Reads OCSF 1.8 API Activity (class 6003) records emitted by the upstream
 Databricks audit-log ingest pipeline and emits OCSF 1.8 Detection Finding
-(class 2004) tagged with MITRE ATLAS AML.T0040 (ML Model Inference /
-Stealing) and MITRE ATT&CK T1567 (Exfiltration Over Web Service) when an
+(class 2004) tagged with MITRE ATLAS AML.T0035 (AI Artifact Collection) and MITRE ATT&CK T1567 (Exfiltration Over Web Service) when an
 MLflow model artifact is downloaded or a model version is transitioned to
 a workspace outside the producing workspace's trust boundary.
 
@@ -75,11 +74,11 @@ TRANSITION_OPERATION = "mlflow.transitionModelVersionStage"
 ANCHOR_OPERATIONS = DOWNLOAD_OPERATIONS | {TRANSITION_OPERATION}
 
 # MITRE ATLAS — the model-stealing technique anchors the AI-native dimension.
-ATLAS_VERSION = "2024"
-ATLAS_TACTIC_UID = "AML.TA0010"
-ATLAS_TACTIC_NAME = "Exfiltration"
-ATLAS_TECHNIQUE_UID = "AML.T0040"
-ATLAS_TECHNIQUE_NAME = "ML Model Inference"
+ATLAS_VERSION = "2026.11"
+ATLAS_TACTIC_UID = "AML.TA0009"
+ATLAS_TACTIC_NAME = "Collection"
+ATLAS_TECHNIQUE_UID = "AML.T0035"
+ATLAS_TECHNIQUE_NAME = "AI Artifact Collection"
 
 # MITRE ATT&CK v14 — paired classic-cyber technique for SIEM rule joins.
 MITRE_VERSION = "v14"

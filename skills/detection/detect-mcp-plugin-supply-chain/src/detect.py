@@ -51,14 +51,14 @@ MITRE_VERSION = "v14"
 MITRE_TACTIC_UID = "TA0001"
 MITRE_TACTIC_NAME = "Initial Access"
 MITRE_TECHNIQUE_UID = "T1195.001"
-MITRE_TECHNIQUE_NAME = "Supply Chain Compromise: Compromise Software Supply Chain"
+MITRE_TECHNIQUE_NAME = "Compromise Software Dependencies and Development Tools"
 
 # MITRE ATLAS — the AI-native framing of a compromised plugin/tool supply chain.
-ATLAS_VERSION = "current"
+ATLAS_VERSION = "2026.11"
 ATLAS_TACTIC_UID = "AML.TA0004"
 ATLAS_TACTIC_NAME = "Initial Access"
 ATLAS_TECHNIQUE_UID = "AML.T0010"
-ATLAS_TECHNIQUE_NAME = "AI Supply Chain Compromise"
+ATLAS_TECHNIQUE_NAME = "Supply Chain Compromise"
 
 URL_RE = re.compile(r"https?://[^\s\"'<>]+", re.IGNORECASE)
 URL_FIELDS = ("$ref", "default", "description")

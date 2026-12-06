@@ -44,11 +44,11 @@ ATTACK_TACTIC_NAME = "Collection"
 ATTACK_TECHNIQUE_UID = "T1530"
 ATTACK_TECHNIQUE_NAME = "Data from Cloud Storage"
 
-ATLAS_VERSION = "current"
+ATLAS_VERSION = "2026.11"
 ATLAS_TACTIC_UID = "AML.TA0009"
 ATLAS_TACTIC_NAME = "Collection"
 ATLAS_TECHNIQUE_UID = "AML.T0035"
-ATLAS_TECHNIQUE_NAME = "ML Artifact Collection"
+ATLAS_TECHNIQUE_NAME = "AI Artifact Collection"
 
 ACCEPTED_PRODUCERS = frozenset({"ingest-cloudtrail-ocsf"})
 S3_SERVICE = "s3.amazonaws.com"

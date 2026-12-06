@@ -46,7 +46,7 @@ SEVERITY_HIGH = 4
 
 # MITRE ATLAS — a compromised/abusive MCP tool harvesting credentials from
 # the agent's tool responses.
-ATLAS_VERSION = "current"
+ATLAS_VERSION = "2026.11"
 ATLAS_TACTIC_UID = "AML.TA0013"
 ATLAS_TACTIC_NAME = "Credential Access"
 ATLAS_TECHNIQUE_UID = "AML.T0098"

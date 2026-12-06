@@ -12,13 +12,13 @@
     {
       "id": "mitre-attack-v14",
       "name": "MITRE ATT&CK",
-      "version": "v14",
+      "version": "v14.1",
       "scope": "threat-mapping"
     },
     {
       "id": "mitre-atlas",
       "name": "MITRE ATLAS",
-      "version": "current",
+      "version": "2026.11",
       "scope": "ai-threat-mapping"
     },
     {

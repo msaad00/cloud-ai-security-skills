@@ -57,8 +57,8 @@ HIGH_RISK_SCOPE_MARKERS = (
 )
 
 MITRE_VERSION = "v14"
-MITRE_TACTIC_UID = "TA0003"
-MITRE_TACTIC_NAME = "Persistence"
+MITRE_TACTIC_UID = "TA0008"
+MITRE_TACTIC_NAME = "Lateral Movement"
 MITRE_TECHNIQUE_UID = "T1550.001"
 MITRE_TECHNIQUE_NAME = "Use Alternate Authentication Material: Application Access Token"
 

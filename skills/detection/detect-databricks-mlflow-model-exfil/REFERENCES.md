@@ -12,7 +12,7 @@
 
 ## Threat framework
 
-- **MITRE ATLAS AML.T0040 ML Model Inference / Stealing** — https://atlas.mitre.org/techniques/AML.T0040
+- **MITRE ATLAS AML.T0035 AI Artifact Collection** — https://atlas.mitre.org/techniques/AML.T0035
 - **MITRE ATT&CK T1567 Exfiltration Over Web Service** — https://attack.mitre.org/techniques/T1567/
 - **MITRE ATT&CK TA0010 Exfiltration tactic** — https://attack.mitre.org/tactics/TA0010/
 - **OWASP LLM Top 10 — LLM06 Sensitive Information Disclosure (model weights)** — https://genai.owasp.org/llm-top-10/

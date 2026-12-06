@@ -10,7 +10,7 @@ description: >-
   (default `^(dbfs:/databricks/init/|s3://databricks-workspace-[a-z0-9-]+-internal/)`)
   or matches the `\b(curl|wget|http|https|nc|netcat)\b` shell-command
   pattern. Emits OCSF 1.8 Detection Finding (class 2004) tagged with MITRE
-  ATT&CK T1059.004 (Unix Shell) and T1546 (Boot or Logon Initialization
+  ATT&CK T1059.004 (Unix Shell) and T1037 (Boot or Logon Initialization
   Scripts). Init scripts run on every cluster node at boot under the
   Databricks-managed service identity, so a remote-fetched script is a
   workspace-wide RCE primitive. Use when you suspect a Databricks user is
@@ -91,7 +91,7 @@ OCSF output includes:
 - `finding_info.types[] = ["databricks-cluster-init-script-abuse",
   "OWASP-Top-10-A08"]`
 - `finding_info.attacks[]` populated with MITRE ATT&CK `T1059.004`
-  (Unix Shell) and `T1546` (Boot or Logon Initialization Scripts)
+  (Unix Shell) and `T1037` (Boot or Logon Initialization Scripts)
 - `observables[]` carrying the actor, workspace ID, cluster ID,
   destination, and the violation reason
 - `evidence` carrying the cluster name, raw event uid, all flagged
