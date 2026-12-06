@@ -2,17 +2,17 @@ sequenceDiagram
   autonumber
   participant Agent as MCP client
   participant Wrap as MCP wrapper
-  participant Child as Guarded skill child / warm worker
-  participant Audit as Configured audit destination
+  participant Child as Skill child /<br/>warm worker
+  participant Audit as Configured<br/>audit destination
   Agent->>Wrap: tools/call with bounded inputs and context
-  Note over Wrap: Context is caller-supplied metadata, not identity proof
+  Note over Wrap: Caller-supplied context<br/>is not identity proof
   Wrap->>Wrap: Validate schema, scope, arguments and safe-write policy
   alt outside allowed scope or unsafe write invocation
     Wrap-->>Agent: Error, no skill execution
   else safe invocation
-    Note over Wrap: Approval metadata never enables write-capable apply
+    Note over Wrap: Approval metadata never enables<br/>write-capable apply
     Wrap->>Child: Scrubbed environment, deadline and output limits
-    Note over Child: Resource limits depend on OS, sandbox is opt-in
+    Note over Child: Resource limits depend on OS<br/>Sandbox is opt-in
     Child-->>Wrap: Bounded output or failure/timeout
     Wrap-->>Agent: Result with error status
   end
