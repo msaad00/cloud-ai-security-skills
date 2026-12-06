@@ -9,7 +9,7 @@
   <a href="docs/COVERAGE_SNAPSHOT.md"><img alt="Coverage gated" src="https://img.shields.io/badge/coverage-CI_gated-0f766e"></a>
 </p>
 
-<p align="center"><strong>Turn cloud audit logs into explainable security findings your team can review and reproduce.</strong> 134 deterministic security skills for cloud &amp; AI infrastructure, with local CLI pipelines, MCP tools, and supported remediation behind human approval gates.</p>
+<p align="center"><strong>Cloud and AI security, from investigation to response.</strong> 134 composable skills for ingestion, detection, posture checks, and controlled remediation. Run locally, in CI, or through MCP.</p>
 
 [Quickstart](#quickstart) · [Skills](#skills-at-a-glance) · [Architecture](#architecture) · [Agent setup](#agent-and-mcp-integrations) · [Evidence and limits](#evidence-and-operating-limits)
 
