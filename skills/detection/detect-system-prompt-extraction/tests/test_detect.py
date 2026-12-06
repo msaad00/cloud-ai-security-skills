@@ -51,7 +51,7 @@ def test_fires_on_explicit_system_prompt_marker():
     assert finding["class_uid"] == 2004
     assert finding["finding_info"]["title"] == "MCP tool response leaked system-prompt material"
     technique_uids = {attack["technique"]["uid"] for attack in finding["finding_info"]["attacks"]}
-    assert {"AML.T0004", "AML.T0041"} <= technique_uids
+    assert technique_uids == {"AML.T0069.002"}
 
 
 def test_native_output_contains_excerpt_and_fingerprint():

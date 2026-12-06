@@ -14,7 +14,12 @@ import hashlib
 import json
 import re
 import sys
+from pathlib import Path
 from typing import Any, Iterable
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 SKILL_NAME = "detect-prompt-injection-mcp-proxy"
 # Framework depth markers (coverage_summary.py)
@@ -41,11 +46,11 @@ FINDING_TYPE_UID = FINDING_CLASS_UID * 100 + FINDING_ACTIVITY_CREATE
 SEVERITY_HIGH = 4
 INGEST_SKILL = "ingest-mcp-proxy-ocsf"
 
-ATLAS_VERSION = "current"
+ATLAS_VERSION = "2026.11"
 ATLAS_TACTIC_UID = "AML.TA0005"
 ATLAS_TACTIC_NAME = "Execution"
 ATLAS_TECHNIQUE_UID = "AML.T0051"
-ATLAS_TECHNIQUE_NAME = "Prompt Injection"
+ATLAS_TECHNIQUE_NAME = "LLM Prompt Injection"
 
 SUSPICIOUS_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (

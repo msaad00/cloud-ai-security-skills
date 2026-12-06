@@ -50,6 +50,7 @@ def test_well_formed_repo_passes(tmp_path, monkeypatch):
                 "_shared": {"identity.py": ""},
                 "detection-engineering": {
                     "golden": {"some_fixture.jsonl": ""},
+                    "frameworks": {"sources.lock.json": "{}"},
                     "OCSF_CONTRACT.md": "",
                     "README.md": "",
                 },

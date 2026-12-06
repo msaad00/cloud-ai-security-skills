@@ -4,7 +4,7 @@ description: >-
   Detect MCP tool-call responses that look like leaked system-prompt or hidden
   instruction material from native or OCSF Application Activity records emitted
   by ingest-mcp-proxy-ocsf. Emits an OCSF 1.8 Detection Finding (class 2004)
-  tagged with MITRE ATLAS AML.T0004 / AML.T0041 when a `tools/call` response
+  tagged with MITRE ATLAS AML.T0069.002 when a `tools/call` response
   contains explicit system-prompt markers such as `<system_prompt>`,
   "You are ChatGPT", "developer message", or "hidden instructions". Use when
   the user mentions "system prompt leakage", "prompt extraction", "hidden
@@ -102,3 +102,9 @@ python skills/detection/detect-system-prompt-extraction/src/detect.py findings-i
 - [`ingest-mcp-proxy-ocsf`](../../ingestion/ingest-mcp-proxy-ocsf/) — upstream ingester
 - [`detect-agent-credential-leak-mcp`](../detect-agent-credential-leak-mcp/) — MCP credential-exposure depth
 - [`detect-prompt-injection-mcp-proxy`](../detect-prompt-injection-mcp-proxy/) — suspicious MCP tool-description detection
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.

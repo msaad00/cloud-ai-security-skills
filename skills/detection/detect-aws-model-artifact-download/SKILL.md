@@ -81,7 +81,7 @@ do not flood the signal.
 OCSF 1.8 Detection Finding (class 2004), severity HIGH (`severity_id=4`), with:
 
 - `finding_info.attacks[]` carrying ATT&CK `T1530` Data from Cloud Storage
-- `finding_info.attacks[]` carrying ATLAS `AML.T0035` ML Artifact Collection
+- `finding_info.attacks[]` carrying ATLAS `AML.T0035` AI Artifact Collection
 - `observables[]` including bucket, key, actor identity, account, region, and source IP
 
 The native projection (`--output-format native`) keeps the bucket, key,
@@ -111,3 +111,9 @@ python skills/detection/detect-aws-model-artifact-download/src/detect.py finding
 - [`detect-agent-credential-leak-mcp`](../detect-agent-credential-leak-mcp/) — AI-native credential leakage
 - [`detect-system-prompt-extraction`](../detect-system-prompt-extraction/) — explicit prompt leakage
 - [`model-serving-security`](../../evaluation/model-serving-security/) — AI-serving posture depth
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.

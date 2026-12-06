@@ -57,7 +57,7 @@ It does **not** claim generic GCS exfiltration coverage.
 ## Mappings
 
 - **MITRE ATT&CK**: `T1530` Data from Cloud Storage
-- **MITRE ATLAS**: `AML.T0035` ML Artifact Collection
+- **MITRE ATLAS**: `AML.T0035` AI Artifact Collection
 
 ## Input contract
 
@@ -91,3 +91,9 @@ High-confidence model artifact hits include:
 python skills/ingestion/ingest-gcp-audit-ocsf/src/ingest.py gcp-audit.jsonl \
   | python skills/detection/detect-gcp-model-artifact-download/src/detect.py
 ```
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.

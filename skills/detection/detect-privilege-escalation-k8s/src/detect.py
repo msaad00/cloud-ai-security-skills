@@ -72,7 +72,7 @@ R4_TACTIC_NAME = "Lateral Movement"
 R4_TECH_UID = "T1550"
 R4_TECH_NAME = "Use Alternate Authentication Material"
 R4_SUB_UID = "T1550.001"
-R4_SUB_NAME = "Application Access Tokens"
+R4_SUB_NAME = "Application Access Token"
 
 # Rule 1 correlation window (milliseconds)
 RULE1_WINDOW_MS = 5 * 60 * 1000

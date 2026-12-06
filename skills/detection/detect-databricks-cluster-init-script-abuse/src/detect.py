@@ -2,7 +2,7 @@
 
 Reads OCSF 1.8 API Activity (class 6003) records emitted by the upstream
 Databricks audit-log ingest pipeline and emits OCSF 1.8 Detection Finding
-(class 2004) tagged with MITRE ATT&CK T1059.004 (Unix Shell) + T1546
+(class 2004) tagged with MITRE ATT&CK T1059.004 (Unix Shell) + T1037
 (Boot or Logon Initialization Scripts) when a cluster init script is
 attached or modified to point at a remote, off-DBFS, or shell-command-
 encoding destination.
@@ -80,7 +80,7 @@ MITRE_TECHNIQUE_NAME = "Unix Shell"
 
 MITRE_PERSISTENCE_TACTIC_UID = "TA0003"
 MITRE_PERSISTENCE_TACTIC_NAME = "Persistence"
-MITRE_PERSISTENCE_TECHNIQUE_UID = "T1546"
+MITRE_PERSISTENCE_TECHNIQUE_UID = "T1037"
 MITRE_PERSISTENCE_TECHNIQUE_NAME = "Boot or Logon Initialization Scripts"
 
 OWASP_FINDING_TYPE = "OWASP-Top-10-A08"

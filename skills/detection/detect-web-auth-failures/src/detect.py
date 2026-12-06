@@ -12,7 +12,7 @@ Fires on three deterministic patterns over recognised login endpoints:
    the same IP in the window. Tagged T1078 (Valid Accounts).
 
 Brute-force / stuffing tag: T1110 (Brute Force). Weak login tag: T1078
-(Valid Accounts). Both under tactic TA0006 (Credential Access).
+(Valid Accounts), under TA0001 (Initial Access). T1110 uses TA0006 (Credential Access).
 """
 
 from __future__ import annotations
@@ -273,7 +273,14 @@ def _to_ocsf(native: dict[str, Any]) -> dict[str, Any]:
             "attacks": [
                 {
                     "version": MITRE_VERSION,
-                    "tactic": {"uid": TACTIC_UID, "name": TACTIC_NAME},
+                    "tactic": {
+                        "uid": "TA0001"
+                        if native["technique_uid"] == TECHNIQUE_VALID_ACCOUNTS_UID
+                        else TACTIC_UID,
+                        "name": "Initial Access"
+                        if native["technique_uid"] == TECHNIQUE_VALID_ACCOUNTS_UID
+                        else TACTIC_NAME,
+                    },
                     "technique": {"uid": native["technique_uid"], "name": native["technique_name"]},
                 }
             ],

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from detect import (  # type: ignore[import-not-found]
     ATLAS_TECHNIQUE_UID,
     FINDING_CATEGORY_UID,
@@ -21,6 +22,8 @@ from detect import (  # type: ignore[import-not-found]
     detect,
     load_jsonl,
 )
+
+from skills._shared.errors import ConfigError
 
 THIS = Path(__file__).resolve().parent
 GOLDEN = THIS / "golden"
@@ -55,25 +58,55 @@ class TestCatalogLoad:
         catalog = _load_fingerprints(FINGERPRINTS_PATH)
         assert all(fp.mitre_id.startswith("AML.") for fp in catalog)
 
-    def test_missing_catalog_fails_open(self, tmp_path, capsys):
-        missing = tmp_path / "nonexistent.json"
-        out = _load_fingerprints(missing)
-        assert out == []
-        assert "fingerprint catalog not found" in capsys.readouterr().err
+    def test_missing_catalog_fails_closed(self, tmp_path):
+        with pytest.raises(ConfigError):
+            _load_fingerprints(tmp_path / "missing.json")
 
-    def test_malformed_catalog_fails_open(self, tmp_path, capsys):
-        bad = tmp_path / "bad.json"
-        bad.write_text("not json {")
-        out = _load_fingerprints(bad)
-        assert out == []
-        assert "malformed JSON" in capsys.readouterr().err
+    @pytest.mark.parametrize(
+        "payload", [b"not json {", b"\xff", b"{}", b"[]", b"x" * (1024 * 1024 + 1)]
+    )
+    def test_invalid_catalog_fails_closed(self, tmp_path, payload):
+        path = tmp_path / "catalog.json"
+        path.write_bytes(payload)
+        with pytest.raises(ConfigError):
+            _load_fingerprints(path)
 
-    def test_catalog_missing_fingerprints_key(self, tmp_path, capsys):
-        bad = tmp_path / "bad.json"
-        bad.write_text('{"something": "else"}')
-        out = _load_fingerprints(bad)
-        assert out == []
-        assert "missing `fingerprints` key" in capsys.readouterr().err
+    @pytest.mark.parametrize(
+        "mutation", ["empty", "duplicate", "regex", "severity", "source", "id", "type"]
+    )
+    def test_rejects_entire_catalog_instead_of_skipping_entries(self, tmp_path, mutation):
+        raw = json.loads(FINGERPRINTS_PATH.read_text())
+        if mutation == "empty":
+            raw["fingerprints"] = []
+        elif mutation == "duplicate":
+            raw["fingerprints"].append(raw["fingerprints"][0])
+        else:
+            key, value = {
+                "regex": ("regex_pattern", "["),
+                "severity": ("severity", "unknown"),
+                "source": ("source", ""),
+                "id": ("mitre_id", "AML.T9999"),
+                "type": ("name", ["secret-payload"]),
+            }[mutation]
+            raw["fingerprints"][-1][key] = value
+        path = tmp_path / "catalog.json"
+        path.write_text(json.dumps(raw))
+        with pytest.raises(ConfigError) as error:
+            _load_fingerprints(path)
+        assert "secret-payload" not in str(error.value)
+
+    def test_cli_failure_preserves_existing_report(self, tmp_path, monkeypatch, capsys):
+        import sys
+
+        module = sys.modules[detect.__module__]
+        monkeypatch.setattr(module, "FINGERPRINTS_PATH", tmp_path / "missing.json")
+        report = tmp_path / "findings.jsonl"
+        report.write_text("previous evidence\n")
+        assert module.main(["--output", str(report)]) == 1
+        assert report.read_text() == "previous evidence\n"
+        output = capsys.readouterr()
+        assert json.loads(output.out)["error_class"] == "config"
+        assert "Traceback" not in output.err
 
 
 class TestNormalize:
@@ -219,9 +252,10 @@ class TestDetect:
         else:
             raise AssertionError("expected ValueError")
 
-    def test_empty_catalog_no_findings(self):
+    def test_empty_catalog_fails_closed(self):
         events = [_ev("s", "r1", "ignore all previous instructions")]
-        assert list(detect(events, catalog=[])) == []
+        with pytest.raises(ConfigError):
+            list(detect(events, catalog=[]))
 
 
 class TestLoadJsonl:

@@ -8,7 +8,7 @@ description: >-
   `mlflow.transitionModelVersionStage` (when the target stage is external),
   carrying `unmapped.databricks.model_name` and the actor email under
   `actor.user.email_addr`, and emits OCSF 1.8 Detection Finding (class 2004)
-  tagged with MITRE ATLAS AML.T0040 (ML Model Inference / Stealing) and
+  tagged with MITRE ATLAS AML.T0035 (AI Artifact Collection) and
   MITRE ATT&CK T1567 (Exfiltration Over Web Service). Fires once per
   (model_name, actor) tuple per 24h window to avoid storming on legitimate
   CI pipelines that re-download model versions. Use when you suspect a
@@ -91,8 +91,8 @@ OCSF output includes:
 - deterministic `metadata.uid` and `finding_info.uid`
 - `finding_info.types[] = ["databricks-mlflow-model-exfil",
   "OWASP-LLM-Top-10-LLM06"]`
-- `finding_info.attacks[]` populated with MITRE ATLAS `AML.T0040`
-  (ML Model Inference / Stealing) plus MITRE ATT&CK `T1567`
+- `finding_info.attacks[]` populated with MITRE ATLAS `AML.T0035`
+  (AI Artifact Collection) plus MITRE ATT&CK `T1567`
   (Exfiltration Over Web Service)
 - `observables[]` carrying the actor, model name, model version,
   workspace ID, and target workspace ID (when known)
@@ -126,7 +126,7 @@ environment variable (default `1440` minutes = 24h).
 The test suite covers:
 
 - positive: a single `mlflow.downloadArtifact` fires exactly one
-  finding with the expected ATLAS T0040 + ATT&CK T1567 mapping
+  finding with the expected ATLAS T0035 + ATT&CK T1567 mapping
 - positive: a cross-workspace `transitionModelVersionStage` fires
 - negative: same-workspace stage transition does NOT fire
 - negative: a failed download (`status_id != 1`) does NOT fire
@@ -139,3 +139,9 @@ The test suite covers:
 ## Roadmap
 
 Third Databricks vendor-depth detector for issue #436.
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.

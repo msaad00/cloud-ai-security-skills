@@ -7,7 +7,7 @@ description: >-
   them per session: the first event in a session that carries
   unmapped.mcp.model_artifact_sha256 establishes the baseline, and the first
   later event whose hash diverges fires one Detection Finding tagged with
-  MITRE ATLAS AML.T0010 (ML Supply Chain Compromise) and OWASP LLM03 (Supply
+  MITRE ATLAS AML.T0010 (Supply Chain Compromise) and OWASP LLM03 (Supply
   Chain). Use when the user mentions ML supply-chain tampering, model artifact
   drift in an agent session, OWASP LLM03, or ATLAS AML.T0010. Do NOT use on
   raw MCP proxy logs — feed them through ingest-mcp-proxy-ocsf first. Do NOT
@@ -43,7 +43,7 @@ SHA-256 the tool returns changes while the session keeps running. The agent
 keeps calling the now-tampered tool under the trust contract established at
 session start.
 
-This is the **ML Supply Chain Compromise** pattern. It maps to MITRE ATLAS
+This is the **Supply Chain Compromise** pattern. It maps to MITRE ATLAS
 **AML.T0010** and OWASP LLM Top 10 **LLM03 — Supply Chain**.
 
 ## Detection logic
@@ -77,7 +77,7 @@ One OCSF 1.8 Detection Finding (class 2004) per divergent hash. With
 OCSF output populates:
 
 - `finding_info.attacks[]` — MITRE ATLAS `AML.T0010`, tactic
-  `AML.TA0000` (ML Model Access pre-attack stage), surfaced via the
+  `AML.TA0004` (Initial Access), surfaced via the
   `finding_info.attacks` slot the way OWASP MCP detectors in this repo
   already do.
 - `finding_info.types[] = ["mcp-model-artifact-tampering", "llm-supply-chain"]`
@@ -92,3 +92,9 @@ python ../../ingestion/ingest-mcp-proxy-ocsf/src/ingest.py mcp-proxy.jsonl \
   | python src/detect.py \
   > artifact-tamper-findings.ocsf.jsonl
 ```
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.

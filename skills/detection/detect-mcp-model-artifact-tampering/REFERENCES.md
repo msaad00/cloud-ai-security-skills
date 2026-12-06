@@ -2,7 +2,7 @@
 
 ## Standards implemented
 
-- **MITRE ATLAS** — AML.T0010 ML Supply Chain Compromise
+- **MITRE ATLAS** — AML.T0010 Supply Chain Compromise
   https://atlas.mitre.org/techniques/AML.T0010
 - **OWASP LLM Top 10** — LLM03 Supply Chain
   https://genai.owasp.org/

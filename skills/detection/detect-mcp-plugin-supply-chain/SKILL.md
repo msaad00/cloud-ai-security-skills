@@ -77,7 +77,7 @@ OCSF output populates:
 - `finding_info.types[] = ["mcp-plugin-supply-chain", "llm-supply-chain"]`
 - `finding_info.attacks[]` — MITRE ATT&CK `T1195.001` Compromise Software
   Supply Chain (the tool's declaration is the software the agent ingests) and
-  MITRE ATLAS `AML.T0010` AI Supply Chain Compromise (Initial Access).
+  MITRE ATLAS `AML.T0010` Supply Chain Compromise (Initial Access).
 - deterministic `finding_info.uid`.
 - `observables[]` — session uid, tool name, host, source field (`$ref` /
   `default` / `description`).
@@ -94,3 +94,9 @@ python ../../ingestion/ingest-mcp-proxy-ocsf/src/ingest.py --preserve-mcp-conten
 The ingester keeps `mcp.tool.input_schema` only with `--preserve-mcp-content`
 (opt-in, see its [privacy note](../../ingestion/ingest-mcp-proxy-ocsf/SKILL.md#opt-in-content-preservation));
 without it this detector sees no schema and emits nothing.
+
+## Framework baseline
+
+ATLAS identifiers and tactic relationships are validated against the pinned
+2026.11 catalog in `skills/detection-engineering/frameworks/`. A taxonomy
+mapping describes the behavior under review; it does not prove attack success.
