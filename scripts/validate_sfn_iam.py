@@ -58,7 +58,8 @@ def validate(terraform: str, cloudformation: str) -> None:
     if wildcard != REQUIRED or len(re.findall(r'Resource\s*=\s*"\*"', block)) != 2:
         raise ValueError("Terraform wildcard actions differ from reviewed AWS requirements")
     # BaseLoader preserves CloudFormation intrinsic tags without executing them.
-    doc = yaml.load(cloudformation, Loader=yaml.BaseLoader)
+    # BaseLoader has no Python-object constructors (including unknown tags).
+    doc = yaml.load(cloudformation, Loader=yaml.BaseLoader)  # nosec B506
     policies = doc["Resources"]["StepFunctionRole"]["Properties"]["Policies"]
     statements = next(
         p["PolicyDocument"]["Statement"]

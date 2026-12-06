@@ -42,9 +42,16 @@ def test_missing_literal_policy_fails_closed():
 
 
 def test_extra_array_wildcard_is_rejected():
-    changed = TF.replace('Sid      = "InvokeLambdas"', 'Sid      = "InvokeLambdas"').replace(
+    changed = TF.replace(
         "Resource = [aws_lambda_function.parser.arn, aws_lambda_function.worker.arn]",
         'Resource = ["*"]',
     )
     with pytest.raises(ValueError):
         validate(changed, CFN)
+
+
+def test_python_yaml_tag_is_never_executed(tmp_path):
+    marker = tmp_path / "must-not-exist"
+    payload = CFN + f'\nIgnored: !!python/object/apply:os.system ["touch {marker}"]\n'
+    validate(TF, payload)
+    assert not marker.exists()
