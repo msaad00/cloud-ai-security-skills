@@ -34,6 +34,11 @@ behavior lives in each skill's `SKILL.md`; this index is the repo-wide map.
 | [SKILL_COMPOSITION.md](SKILL_COMPOSITION.md) | Composing skills into pipelines |
 | [ROADMAP.md](ROADMAP.md) | What's planned |
 
+## Engineering review
+
+[ENGINEERING_REVIEW.md](ENGINEERING_REVIEW.md) provides a short code-review route,
+a reproducible evidence command, and explicit scale, cost and security tradeoffs.
+
 ## Contracts
 
 | Doc | What it covers |

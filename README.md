@@ -58,6 +58,7 @@ Drop the last stage to see the raw OCSF Detection Finding. More paths: [`docs/QU
 
 | Need | Read |
 |---|---|
+| Review the engineering | [Design, scale, cost, security and reproducible evidence](docs/ENGINEERING_REVIEW.md) |
 | Understand the demo | [Demo walkthrough](docs/WALKTHROUGH.md) |
 | Evaluate on your logs | [Adoption pilot](docs/ADOPTION_PILOT.md) |
 | Pick a skill | [Skill catalog](docs/SKILL_INDEX.md) |

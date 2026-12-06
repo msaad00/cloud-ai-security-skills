@@ -6,10 +6,9 @@ does its work, and exits. That model is the right default — it keeps the
 trust envelope tight (RLIMIT, env scrub, optional sandbox wrap re-apply
 to every call) and stateless.
 
-It also has one ugly tail: a benchmark that walks 60+ controls in
-sequence pays the full cold-import cost on each call, and on a typical
-audit machine that's 12-18 seconds of `boto3` / `google-cloud-*` /
-`azure-mgmt-*` import latency before any work runs.
+Repeated invocations pay interpreter and SDK import costs. A warm worker can
+amortize those costs, but it cannot remove provider API latency, pagination or
+rate limits. Measure the selected skill and credential scope before enabling it.
 
 ## Opt-in persistent-worker pool
 
@@ -36,28 +35,23 @@ The pool currently warms five evaluation-layer skills:
 - `k8s-security-benchmark`
 - `container-security`
 
-These are the obvious hot loops: each iterates dozens of CIS controls
-and re-pays the SDK import on every one. Other skills can opt in later
+These skills can benefit when invoked repeatedly; controls within a single
+invocation already share that invocation’s imports. Other skills can opt in later
 by adding a `worker_mode: true` line to their `SKILL.md` frontmatter
 and the four-line `--worker` block to their entrypoint (see
 `skills/_shared/worker_harness.py`).
 
-### Latency expectations
+### Measure before tuning
 
-CSPM walks dominate cold-import wall time. Local hands-on against
-`cspm-aws-cis-benchmark` on the audit machine (no AWS credentials, so
-the workload short-circuits early — wall time is mostly process spin-up
-plus `boto3` import):
+A first warm call still starts an interpreter; later calls may reuse imports.
+The gain depends on the workload. Credential-free early failures do not measure
+a complete cloud assessment, and this repo does not publish a credentialed
+cold/warm speedup guarantee. Same-skill warm calls serialize within their deadline.
 
-| Scenario | Wall time |
-|---|---|
-| Fresh process per call (current default) | ~12-18s with credentials, ~0.27s without |
-| Warm pool — first call | same as cold (one-time spawn) |
-| Warm pool — subsequent calls | ~1-2s with credentials, ~0.10s without |
-
-The numbers depend heavily on what your skill imports and how many AWS
-calls each control issues. The shape (subsequent calls dominated by
-work, not import) is consistent.
+Use the reproducible [engineering review](ENGINEERING_REVIEW.md#scale-and-performance)
+and [runtime profiles](RUNTIME_PROFILES_SKILLS.md) for local measurement, then
+qualify provider API work separately. Record revision, environment, input scope,
+wall time, peak RSS and error/retry rates with each comparison.
 
 ### Knobs
 
