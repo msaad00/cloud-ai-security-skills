@@ -13,7 +13,7 @@ It also defines the repo-wide OCSF policy for adjacent layers:
 - Base schema: **OCSF 1.8.0** (current stable — verified against [schema.ocsf.io](https://schema.ocsf.io/)).
 - MCP-specific fields: **custom profile extension** `cloud_security_mcp`, bolted onto `Application Activity` (class 6002). This captures MCP tool schema, tool arguments, and proxy session ID without modifying the base OCSF schema.
 - **`Security Finding` (class 2001) is NOT used.** It has been deprecated since OCSF 1.1.0. All detections in this category emit **`Detection Finding` (class 2004)** instead.
-- MITRE ATT&CK v14 is pinned for this contract version. The `attacks[]` array lives inside `finding_info` (the OCSF 1.8 layout), not at the event root.
+- MITRE ATT&CK output declares its baseline per detector: legacy `v14` (validated against 14.1), or `v20.1` for the five migrated logging/firewall detectors. The `attacks[]` array lives inside `finding_info` (the OCSF 1.8 layout), not at the event root.
 
 ```
 contract version: 1.8.0+mcp.2026.04
@@ -267,7 +267,7 @@ The point: **a downstream tool (ClickHouse, Splunk OCSF app, Grafana) can pivot 
 
 ## MITRE ATT&CK version pinning
 
-- ATT&CK version: **v14** (pinned for the 1.8.0+mcp.2026.04 contract)
+- ATT&CK version: **per detector** (`v14` legacy compatibility or `v20.1`), pinned in the [framework catalogs](frameworks/README.md). Consumers must read each attack entry's `version`; historical findings retain their original baseline. The OCSF wire shape is unchanged.
 - Rationale: frozen once per contract version so detections are reproducible. To bump, cut a new contract version and update every detection skill's test fixtures.
 
 ## Custom MCP profile extension

@@ -130,7 +130,13 @@ def main() -> int:
             mappings,
             r"MITRE ATT&CK v14\*\*\s+\|\s+[^|]+\|\s+(\d+)\s+mapped skills",
             fws.get("mitre-attack-v14", 0),
-            "FRAMEWORK_MAPPINGS ATT&CK",
+            "FRAMEWORK_MAPPINGS ATT&CK v14",
+        ),
+        check(
+            mappings,
+            r"MITRE ATT&CK v20\.1\*\*\s+\|\s+[^|]+\|\s+(\d+)\s+mapped skills",
+            fws.get("mitre-attack-v20.1", 0),
+            "FRAMEWORK_MAPPINGS ATT&CK v20.1",
         ),
         check(architecture, r"repo ships \*\*(\d+) skills\*\*", total, "ARCHITECTURE total"),
         check(

@@ -20,7 +20,8 @@ from individual `SKILL.md` files.
 | Framework | Status | Where it appears |
 |---|---|---|
 | **OCSF 1.8** | core wire contract | all ingestion, detection, and view flows |
-| **MITRE ATT&CK v14** | strong and broader | 86 mapped skills across cloud, identity, Kubernetes, container, MCP, SaaS, Databricks, and remediation paths. Auto-generated rollup in [`docs/FRAMEWORK_COVERAGE.md`](FRAMEWORK_COVERAGE.md); per-skill mapping in [`docs/framework-coverage.json`](framework-coverage.json) |
+| **MITRE ATT&CK v14** | legacy compatibility baseline | 81 mapped skills across cloud, identity, Kubernetes, container, MCP, SaaS, Databricks, and remediation paths. Auto-generated rollup in [`docs/FRAMEWORK_COVERAGE.md`](FRAMEWORK_COVERAGE.md); per-skill mapping in [`docs/framework-coverage.json`](framework-coverage.json) |
+| **MITRE ATT&CK v20.1** | migrated logging and firewall mappings | 5 mapped skills: four cloud-log impairment detectors and Snowflake network-policy disablement; tactic TA0112. See the [migration contract](../skills/detection-engineering/frameworks/README.md). |
 | **MITRE ATLAS** | partial but real | AI-oriented evaluation, discovery, MCP prompt-injection plus response-layer override and exfiltration detection, and the first AWS + GCP cloud-native model-artifact collection slices |
 | **CIS Benchmarks / Controls** | strong | AWS, GCP, Azure, Kubernetes, container evaluation skills |
 | **NIST CSF 2.0** | strong | evaluation and some remediation skills |
@@ -60,9 +61,9 @@ Strongest current ATT&CK coverage:
 | `detect-entra-credential-addition` | T1098.001 for successful Entra application or service-principal credential additions and federated identity credential creation |
 | `detect-entra-role-grant-escalation` | T1098.003 for successful Entra app-role assignments that grant additional application permissions to service principals |
 | `detect-google-workspace-suspicious-login` | T1110 and T1078 for provider-marked Google Workspace suspicious logins and repeated failure-then-success bursts |
-| `detect-cloudtrail-disabled` | T1562.001 for successful AWS CloudTrail `StopLogging` and `DeleteTrail` operations |
-| `detect-gcp-audit-logs-disabled` | T1562.001 for successful GCP Cloud Logging `DeleteSink` and `DeleteLog` operations |
-| `detect-azure-activity-logs-disabled` | T1562.001 for successful Azure `Microsoft.Insights/diagnosticSettings/delete` operations |
+| `detect-cloudtrail-disabled` | T1685.002 for successful AWS CloudTrail `StopLogging` and `DeleteTrail` operations |
+| `detect-gcp-audit-logs-disabled` | T1685.002 for successful GCP Cloud Logging `DeleteSink` and `DeleteLog` operations |
+| `detect-azure-activity-logs-disabled` | T1685.002 for successful Azure `Microsoft.Insights/diagnosticSettings/delete` operations |
 | `detect-prompt-injection-mcp-proxy` | MITRE ATLAS AML.T0051 for explicit prompt-injection and instruction-smuggling language in MCP tool descriptions |
 | `detect-system-prompt-extraction` | MITRE ATLAS AML.T0004 / AML.T0041 for explicit system-prompt and hidden-instruction leakage markers in MCP tool-call responses |
 | `detect-tool-output-policy-bypass` | MITRE ATLAS AML.T0051 for explicit policy-bypass, approval-evasion, and user-concealment instructions embedded in MCP tool-call responses |
@@ -76,10 +77,10 @@ Strongest current ATT&CK coverage:
 | `discover-environment` | ATT&CK graph overlay for cloud resources and relationships |
 
 Notes:
-- ATT&CK is pinned in the shared OCSF contract.
+- ATT&CK versions are declared per detector in the shared OCSF contract; the registry distinguishes legacy v14-compatible and migrated v20.1 outputs.
 - ATT&CK mappings belong inside `finding_info.attacks[]` for OCSF 1.8 outputs, not as loose side metadata.
 - Cross-cloud logging impairment is now shipped as narrow, high-confidence
-  T1562.001 slices across AWS, GCP, and Azure. Broader sink drift, destination
+  T1685.002 slices across AWS, GCP, and Azure. Broader sink drift, destination
   weakening, and policy-drift depth remain separate follow-on work.
 - Current cross-cloud identity depth is strongest in `detect-lateral-movement`; the Azure slice now distinguishes Azure Activity control-plane pivots from Entra / Graph application-service-principal credential pivots.
 - The GCP slice in `detect-lateral-movement` is currently pinned to service-account and IAM Credentials anchors; workload-identity federation abuse is tracked separately so the docs do not overstate provider depth.
