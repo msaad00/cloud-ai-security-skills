@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import Decimal, DecimalException
 from typing import Any
 
 from skills._shared.runtime_telemetry import emit_stderr_event
@@ -21,6 +21,7 @@ _ONE_MS = timedelta(milliseconds=1)
 # datetime.max at millisecond precision; anything later cannot be rendered by
 # datetime.fromtimestamp downstream and is never a real event time.
 MAX_TS_MS = (datetime.max.replace(tzinfo=timezone.utc) - _EPOCH) // _ONE_MS
+_MAX_EPOCH_NS_EXCLUSIVE = Decimal((MAX_TS_MS + 1) * 1_000_000)
 _NUMERIC = re.compile(r"^\d+(\.\d+)?([eE][+-]?\d+)?$", re.ASCII)
 # Smallest numeric epoch accepted: 1e8 seconds is 1973-03-03T09:46:40Z, and so
 # is the 1e11 seconds/milliseconds cut-off below. Smaller numbers (a year, a
@@ -38,7 +39,7 @@ class TimestampUnparseable(ValueError):
 
 
 def _epoch_to_ms(number: Decimal) -> int | None:
-    if not number.is_finite() or number < _MIN_EPOCH:
+    if not number.is_finite() or number < _MIN_EPOCH or number >= _MAX_EPOCH_NS_EXCLUSIVE:
         return None
     if number < Decimal("1e11"):
         scaled = number * 1000
@@ -99,7 +100,12 @@ def parse_ts_ms(value: Any) -> int | None:
     numeric, at-or-before-1970-01-01T00:00:00Z, and post-year-9999 values
     return None.
     """
-    parsed = _parse_any(value)
+    # Bound numeric magnitudes before arithmetic/int conversion: a short
+    # exponent string can otherwise request a million-digit integer.
+    try:
+        parsed = _parse_any(value)
+    except (DecimalException, OverflowError, ValueError):
+        return None
     if parsed is None or parsed <= 0 or parsed > MAX_TS_MS:
         return None
     return parsed

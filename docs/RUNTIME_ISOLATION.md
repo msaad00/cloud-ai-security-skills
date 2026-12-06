@@ -60,8 +60,8 @@ subprocess under the platform's namespace / sandbox tooling:
   so the child exits when the wrapper does. Network stays on by
   default (cloud SDKs need it) — only skills whose `SKILL.md`
   declares `network_egress: []` get `--unshare-net`.
-- **macOS (`sandbox-exec`)** — the wrapper writes a per-call deny-by-
-  default `.sb` profile to `/tmp/`, allowing `file-read*`,
+- **macOS (`sandbox-exec`)** — the wrapper passes a deny-by-default
+  profile inline with `-p` (no per-call profile files), allowing `file-read*`,
   `file-write*` under `/tmp/` and the repo root, `process*`, and
   `network*` (toggled to `(deny network*)` when `network_egress: []`).
 - **Other platforms** — no-op fallback. The wrapper logs a one-shot

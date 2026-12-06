@@ -39,7 +39,9 @@ contract stable.
 
 ## Pre-Release
 
-1. Confirm scope and target version.
+1. Confirm scope and target version against the latest tag, including all existing
+   `Unreleased` changes. A breaking change already on `main` still determines the
+   version even when the last PR contains only fixes.
 2. Update [`CHANGELOG.md`](../CHANGELOG.md) with the material changes.
 3. Update `pyproject.toml` version and any README/version badge references.
 4. Confirm shipped-vs-planned language is still accurate in:
@@ -68,7 +70,8 @@ contract stable.
 
 ## Tag And Publish
 
-1. Merge the release PR to `main`.
+1. Merge the release PR to `main` and wait for CI on that exact merge commit.
+   A green PR run is not a substitute for the merged-main result.
 2. Create a signed tag:
 
 ```bash

@@ -20,6 +20,51 @@ The format is loosely based on Keep a Changelog.
   [migration contract](skills/detection/detect-aws-access-key-creation/SKILL.md#finding-identity-and-migration).
   Rule matching and source-event references are unchanged.
 
+### Fixed
+
+- MCP macOS sandbox profiles use correctly escaped path strings and are passed
+  inline, fixing execution in repositories with spaces/quotes and eliminating
+  per-call temporary profile files. Linux sandbox mount ordering preserves
+  repositories under `/tmp`. The existing opt-in/fallback policy is unchanged.
+- Ingestion rejects extreme numeric timestamp exponents before expanding them
+  into integers. Invalid decimal inputs are treated as unusable source time,
+  allowing later valid records to continue through detection.
+- OCSF validation rejects blank required identity/title strings and timestamps
+  beyond year 9999, including nanoseconds incorrectly emitted as milliseconds.
+- MITRE validation checks tactic membership even when display names are absent,
+  and checks tactic/technique roles and declared sub-technique parents.
+- Cloud runners checkpoint only acknowledged publications; failed, partial, and
+  legacy deliveries remain retryable. Delivery is at least once: consumers must
+  deduplicate by finding UID, and legacy markers may republish after upgrade (#781).
+- Failed webhook requests can retry within their timestamp window after workers
+  stop; in-flight and successfully completed signatures remain protected (#781).
+- MCP stdio/SSE and webhook admission enforce bounded inputs, queues, sessions,
+  concurrency and request rates; HTTP retries and JSON framing are bounded
+  (#772, #773, #775, #776).
+- Webhook sinks validate operator-owned destinations and report actual delivery
+  outcomes; incomplete CloudTrail/SARIF inputs fail explicitly (#774, #743, #742).
+- The Python client enforces the configured skill allowlist (#760).
+
+### Security and evidence
+
+- Required Step Functions wildcard exceptions are narrowly scoped, documented,
+  expiration-checked and validated; unnecessary log-writing grants were removed (#778).
+- ATT&CK/ATLAS catalogs are pinned and checked offline; retired mappings were
+  migrated and invalid adversarial fingerprint catalogs fail closed (#779, #780).
+- Synthetic detection-quality gates distinguish exclusions and unsupported evidence
+  from scored positives/negatives. They do not claim production precision
+  (#759, #776, #779).
+- AWS, Azure and GCP deployment case studies remain distinct from local capacity
+  tests and do not establish production-scale or failure-recovery guarantees
+  (#728, #729, #781).
+
+### Documentation
+
+- README navigation and mobile tables are easier to read; architecture visuals,
+  runtime boundaries, adoption pilot, ARTEX investigation guidance and evidence
+  limits distinguish shipped behavior from operator responsibilities (#771, #777, #781).
+- README now explicitly distinguishes `main` from the latest tagged release.
+
 ## [0.14.0] — 2026-10-07 — Replay-safe webhooks, source-only finding time
 
 Pre-1.0 MINOR release **with breaking changes** for webhook senders and MCP

@@ -32,6 +32,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from skills._shared.timestamps import MAX_TS_MS
+
 OCSF_VERSION = "1.8.0"
 
 REPO_PRODUCT_NAME = "cloud-ai-security-skills"
@@ -108,6 +110,9 @@ def _check_required_string(
         return None
     if not isinstance(value, str):
         errors.append(f"`{'.'.join(path)}` must be a string, got {type(value).__name__}")
+        return None
+    if not value.strip():
+        errors.append(f"`{'.'.join(path)}` must not be blank")
         return None
     return value
 
@@ -188,6 +193,9 @@ def validate_event(event: dict[str, Any]) -> list[str]:
             f"`time` looks like epoch seconds ({time_value}), OCSF_CONTRACT.md "
             "requires epoch milliseconds"
         )
+
+    elif time_value > MAX_TS_MS:
+        errors.append("`time` exceeds the supported epoch-millisecond range (year 9999)")
 
     # metadata envelope
     metadata = event.get("metadata")

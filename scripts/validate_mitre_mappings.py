@@ -62,6 +62,10 @@ def declarations(text: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         if key.endswith("_UID") and isinstance(uid, str) and ID.fullmatch(uid):
             stem = key[:-4]
             pairs.append({"uid": uid, "name": values.get(stem + "_NAME")})
+            if stem.endswith("TACTIC"):
+                pairs[-1]["kind"] = "tactic"
+            elif stem.endswith("TECHNIQUE"):
+                pairs[-1]["kind"] = "technique"
             if stem.endswith("TECHNIQUE"):
                 prefix = stem.split("TECHNIQUE")[0].removesuffix("SUB")
                 pairs[-1]["tactic"] = values.get(prefix + "TACTIC_UID")
@@ -76,6 +80,9 @@ def declarations(text: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
                     {
                         "uid": uid,
                         "name": record.get(field + "_name"),
+                        "kind": "tactic" if field == "tactic" else "technique",
+                        "sub_technique": field == "sub_technique",
+                        "parent": record.get("technique_uid") if field == "sub_technique" else None,
                         "tactic": record.get("tactic_uid") if field != "tactic" else None,
                     }
                 )
@@ -122,13 +129,20 @@ def check_source(
     for pair in pairs:
         uid, name = pair["uid"], pair.get("name")
         item = lookup(uid)
-        if not item or not name:
+        if not item:
             continue
-        allowed = {item["name"]}
-        if item.get("parent"):
-            allowed.add(lookup(item["parent"])["name"] + ": " + item["name"])
-        if name not in allowed:
-            errors.append(f"{uid}: name {name!r} != {item['name']!r}")
+        if pair.get("kind") and pair["kind"] != item["kind"]:
+            errors.append(f"{uid}: kind {item['kind']} cannot be used as {pair['kind']}")
+        if pair.get("sub_technique") and not item.get("parent"):
+            errors.append(f"{uid}: expected a sub-technique")
+        if pair.get("parent") and pair["parent"] != item.get("parent"):
+            errors.append(f"{uid}: parent {pair['parent']} != {item.get('parent')}")
+        if name:
+            allowed = {item["name"]}
+            if item.get("parent"):
+                allowed.add(lookup(item["parent"])["name"] + ": " + item["name"])
+            if name not in allowed:
+                errors.append(f"{uid}: name {name!r} != {item['name']!r}")
         tactic = pair.get("tactic")
         if tactic and item["kind"] == "technique" and tactic not in item["tactics"]:
             errors.append(f"{uid}: tactic {tactic} not in {item['tactics']}")
