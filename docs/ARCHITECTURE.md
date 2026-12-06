@@ -27,7 +27,7 @@ around them; they do not imply extra detection or persistence guarantees.
 | --- | --- | --- |
 | Ingestion | 25 ingesters and four source adapters | Normalization is local; source adapters read external stores |
 | Discovery | Five inventory and planning skills | Provider reads and documented exports |
-| Detection | 71 deterministic detectors | Read supplied evidence; emit findings |
+| Detection | 71 shipped detectors (deterministic) | Read supplied evidence; emit findings |
 | Evaluation | 12 posture / benchmark families | Provider reads; any remediation follows its explicit contract |
 | View | Two converters | SARIF and Mermaid exports |
 | Remediation | 12 controlled write bundles | Per-skill dry-run, approval, target and audit checks |
