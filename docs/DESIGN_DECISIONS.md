@@ -210,7 +210,10 @@ Why:
 
 ### 9. Make persistence idempotent and replay-safe
 
-Every persistence edge should converge safely on replay:
+Replay safety is a design objective, not an exactly-once guarantee. Append-only
+sinks can duplicate writes; a timeout can leave an unknown outcome. Operators
+must inspect receipts and destination state before retrying. See
+[SINK_CONTRACT.md](SINK_CONTRACT.md). Design new persistence edges around:
 
 - deterministic identifiers
 - append-only or merge-safe semantics

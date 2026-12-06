@@ -1,6 +1,9 @@
 # Skill Contract
 
-This document defines the minimum contract for a shipped skill in `cloud-ai-security-skills`.
+This document defines the minimum repo-specific contract for a shipped skill in
+`cloud-ai-security-skills`. Extended fields and structured metadata are consumed
+by this repo’s registry. Native client portability requires a separate validated
+projection; see [native skill portability](AGENT_DESIGN.md#native-skill-portability-is-a-separate-contract).
 
 The goal is to keep skills:
 
@@ -8,6 +11,11 @@ The goal is to keep skills:
 - safe for agents to call
 - grounded in official references
 - deterministic enough to test and trust
+
+Load contracts progressively: route from the catalog/description, read the selected
+`SKILL.md`, then load linked references, schemas and runbooks as needed. Keep
+mandatory safety and wire-contract rules in `SKILL.md`; move lengthy supporting
+examples to linked files. See [agent design](AGENT_DESIGN.md).
 
 ## Required layout
 
@@ -77,14 +85,19 @@ operational metadata.
   - `audit_log` — skills that emit findings via a `writes-audit` scope
   - `cloud_state` — skills under `skills/remediation/` (mutate cloud
     resources)
-- `telemetry` — declares what runtime telemetry is emitted. Every
-  shipped skill uses `stderr_jsonl` because runtime logs route through
-  `skills/_shared/logging.py`.
-- `privilege_escalation` — declares the cloud privilege the skill
-  needs:
-  - `none` — ingest/detect/view/output (no live cloud calls)
+- `telemetry` — declares the intended runtime logging convention
+  (`stderr_jsonl`). Check the entrypoint for its actual diagnostics; metadata
+  alone does not guarantee all errors use the shared logging envelope.
+- `privilege_escalation` — legacy layer-derived scanner classification:
+  - `none` — ingest/detect/view/output (not a statement about network calls)
   - `read` — discover/evaluate (cloud read APIs)
   - `read_write` — remediation (cloud write APIs)
+
+These scanner-oriented labels are derived classifications, not IAM grants,
+egress enforcement or proof of implementation behavior. Source adapters read
+remote stores and output sinks write to them even when a derived privilege
+label is `none`; inspect `side_effects`, `network_egress`, the source and the
+selected runtime before execution.
 
 `scripts/add_skill_trust_frontmatter.py` derives all five values from
 existing frontmatter and the skill's path, never from guesses; running

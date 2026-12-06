@@ -163,9 +163,11 @@ Patterns to remember:
 
 ### 3. Dry-run is supported everywhere
 
-- **Remediation workers** all accept `dry_run=True` which produces a
-  `RemediationStatus.DRY_RUN` result with the full step list but **no API
-  calls**. Use this when an agent is exploring or composing the workflow.
+- **Remediation workers** expose the dry-run interface documented by their
+  `SKILL.md` (`--dry-run`, a default plan, or a Python argument). Planning may
+  read provider APIs; do not equate dry-run with offline execution or assume
+  every worker returns the AWS IAM `RemediationStatus` type. MCP and the
+  Python library refuse write-capable apply calls.
 - **CSPM checks** are inherently dry-run because they're read-only.
 - **Reconciler** has `--dry-run` flag that prints the diff without writing the
   S3 manifest, which means EventBridge never fires.

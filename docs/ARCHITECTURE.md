@@ -18,7 +18,7 @@ remain with the operator. It does not describe a hosted, multi-tenant service.
 - Fail closed on unsupported API shapes, unsafe destinations and unauthorized
   write paths. Never expand IAM grants to make a test pass.
 
-## 3. Layer model
+## Layer model
 
 The seven skill layers live under `skills/`. Query packs and runtimes sit
 around them; they do not imply extra detection or persistence guarantees.
@@ -37,7 +37,7 @@ See the [catalog](SKILL_INDEX.md) and generated
 [framework coverage](FRAMEWORK_COVERAGE.md) for individual bundles. Framework
 mapping is declared coverage, not proof of operational detection accuracy.
 
-### 3.1 OCSF applicability by layer
+### OCSF applicability by layer
 
 OCSF 1.8 is the interoperability format for ingestion and detection, not a
 universal format for every output. Detectors emit Detection Finding `2004`.
@@ -186,3 +186,9 @@ MCP discovers only supported repo-owned entrypoint shapes. Verify `tools/list`
 and `tools/call` behavior; adding a directory alone does not prove wrapper parity.
 See [mcp-server/README.md](../mcp-server/README.md),
 [SCHEMA_VERSIONING.md](SCHEMA_VERSIONING.md) and [ROADMAP.md](ROADMAP.md).
+
+## Agent orchestration
+
+Agents select tools; deterministic entrypoints own detection and normalization.
+Host permissions own delegation and credentials. See [AGENT_DESIGN.md](AGENT_DESIGN.md)
+for bounded subagent work, evidence handoffs and the remaining qualification gaps.

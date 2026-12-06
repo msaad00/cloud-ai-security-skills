@@ -561,62 +561,22 @@ expired creds and surface a hint. **The agent and the cloud CLI do
 the rest.** That's the smallest contract that doesn't redundantly
 re-implement SSO, IDP, or the cloud SDK's credential chain.
 
-## What Anthropic suggests, and how the repo aligns
+## Agent design and enforcement boundaries
 
-Anthropic publishes guidance on tool design, MCP servers, Claude Agent SDK
-patterns, and sandbox posture. The repo intentionally tracks those
-recommendations — the alignment is documented here so future PRs can
-check against the platform's bar instead of re-deriving it.
+Use [AGENT_DESIGN.md](AGENT_DESIGN.md) for skill loading, delegation, evidence
+handoffs and current official references. The shipped adapters and graphs are
+examples; they are not a hosted identity service or a subagent scheduler.
 
-| Anthropic recommendation | Where it appears | Repo alignment |
+| Concern | Shipped behavior | Boundary |
 |---|---|---|
-| **SKILL.md frontmatter format** (Claude Skills) | [Anthropic Skills overview](https://docs.claude.com/en/docs/claude-code/skills) | ✓ every shipped skill carries the same shape (`name`, `description`, `Use when` / `Do NOT use`, capability metadata). Validator: `scripts/validate_skill_contract.py` |
-| **MCP `tools/list` returns names + structured annotations** | [MCP spec 2025-06-18](https://modelcontextprotocol.io/) | ✓ structured `annotations` (category, capability, approvalModel, executionModes, sideEffects, callerRoles, approverRoles, networkEgress, minApprovers) replaced the legacy description blob in #424 |
-| **`readOnlyHint` / `destructiveHint` / `idempotentHint`** | MCP spec | ✓ shipped on every tool; derived from SKILL.md frontmatter |
-| **Closed-set input schemas (`additionalProperties: false`)** | MCP spec | ✓ enforced for `_caller_context` + `_approval_context` (#413/#424). Unknown keys → `-32602 Invalid params` |
-| **Subagent + least-privilege tool surface** | [Claude Agent SDK](https://docs.claude.com/en/api/agent-sdk) | ✓ caller-allowlist intersection (`_caller_context.allowed_skills`) lets a parent agent restrict what a sub-agent can call. See [`presets/`](../presets/) for named bundles |
-| **Lifecycle hooks for guardrails** | [Claude Code hooks](https://docs.claude.com/en/docs/claude-code/hooks) | ✓ matches the wrapper's `_call_tool` lifecycle: pre-call validation (allowlist + schema), pre-call gate (dry-run + HITL), post-call audit |
-| **Structured tool-output JSON** | tool-design guidance | ✓ every skill emits OCSF / native JSONL on stdout; errors use the `SkillError` envelope (#437) |
-| **MCP server runs sandboxed** | [Anthropic security guidance](https://www.anthropic.com/news/agent-capabilities-api) | ✓ #428 adds RLIMIT enforcement; #438 adds container hardening (non-root, read-only, cap-drop, seccomp) |
-| **Authentication delegated to the platform / cloud CLI** | [Claude Desktop config docs](https://docs.claude.com/en/docs/claude-code/mcp) | ✓ skills use the cloud SDK default credential chain. Repo never sees passwords or tokens |
-| **OAuth via MCP for vendor APIs** | MCP spec 2025-06-18 | ⏳ not yet — we delegate to the cloud CLI. A follow-up could orchestrate an MCP-side OAuth dance for SaaS APIs (Workday, Okta) where the cloud-CLI pattern doesn't fit |
-| **Plain-text agent file format (`AGENTS.md`)** | [Anthropic docs](https://docs.claude.com/en/docs/claude-code/memory) | ✓ shipped at repo root; tells the agent the repo's guardrails before any tool call |
-| **Workflow composition by transcript, not inheritance** | Claude Agent SDK pattern | ✓ atomic skills + workflow markdown specs + presets (no nested sub-skills). [`SKILL_COMPOSITION.md`](SKILL_COMPOSITION.md) |
-| **Observability — one record per tool call** | tool-design guidance | ✓ exceeded — durable JSONL audit + HMAC-SHA-256 chain + tamper-evident verifier (#410) |
+| Skill routing | Contract frontmatter, presets and typed MCP overlays | Metadata describes intent; it does not authenticate a caller |
+| Tool restriction | Operator allowlist intersected with caller-requested scope | A caller can change its own metadata; enforce worker scope in host configuration |
+| Writes | MCP and `SkillsClient` reject write-capable apply calls | Approval metadata does not enable apply; use the documented authorized workflow |
+| Isolation | MCP resource limits, opt-in sandbox and hardened deployment examples | OS support and operator configuration matter; CLI, webhook and library controls differ |
+| Credentials | Provider SDK/CLI credentials supplied by the operator | Code uses credentials; do not claim the runtime never handles tokens |
+| Results | Skill-specific JSON/JSONL, console or export formats | Check the skill schema; not every entrypoint emits a shared error envelope |
+| Audit | MCP audit events with optional configured durable HMAC chain | Not a universal audit sink for every surface; retain keys and records separately |
+| Evaluation | Deterministic fixtures, contract checks and example harness tests | Synthetic results do not prove production accuracy or provider authorization |
 
-### Where we go beyond Anthropic's baseline
-
-These aren't in Anthropic's published guidance because they're
-operator-side, not platform-side, but they fit naturally with the
-agent model:
-
-- **HITL gate at the wrapper.** Anthropic's tool-design guidance calls
-  for human approval on destructive actions; we *enforce* it via the
-  `min_approvers` count rather than relying on the agent to ask.
-- **Tamper-evident audit chain.** HMAC-SHA-256 over `prev_hash + event`
-  makes the audit log a usable forensic artifact, not just a stream.
-- **Closed-set workflow surfaces.** `presets/*.json` with CI validation
-  (`scripts/validate_presets.py`) so a renamed skill cannot silently
-  break a deployed allowlist.
-- **Coverage as code.** `docs/COVERAGE_SNAPSHOT.md` is regenerable from
-  `framework-coverage.json` with a CI gate; the README's progress
-  numbers stop drifting.
-
-### Where the repo deliberately differs
-
-- **No agent-side prompting from inside a skill.** Skills are
-  non-interactive; the agent surfaces auth hints. Anthropic's tool
-  pattern allows interactive tools, but for cloud + AI security work
-  determinism beats interactivity.
-- **No managed multi-tenant runtime.** Anthropic's hosted Skills are
-  multi-tenant; this repo ships single-tenant primitives operators
-  run themselves. The trust contract stays in the operator's hands.
-
-### Reading list (Anthropic primary sources)
-
-- `https://docs.claude.com/en/docs/claude-code/skills` — Claude Skills format
-- `https://docs.claude.com/en/api/agent-sdk` — Claude Agent SDK reference
-- `https://modelcontextprotocol.io/` — MCP spec
-- `https://docs.claude.com/en/docs/claude-code/hooks` — lifecycle hooks
-- `https://docs.claude.com/en/docs/claude-code/memory` — `AGENTS.md` / `CLAUDE.md`
-- `https://docs.claude.com/en/docs/claude-code/mcp` — MCP server config in Claude Code
+The [architecture runtime matrix](ARCHITECTURE.md#runtime-boundaries) and
+[MCP audit contract](MCP_AUDIT_CONTRACT.md) describe the implementation limits.

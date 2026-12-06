@@ -15,10 +15,10 @@ The repo ships **134 skills** across these seven layers: 25 ingest skills plus 4
 | L1 Ingest | `skills/ingestion/` | raw source → normalized stream; `source-*` adapters replay warehouse rows | OCSF 1.8 |
 | L2 Discover | `skills/discovery/` | inventory, AI BOM, control evidence, graph context | native / CycloneDX |
 | L3 Detect | `skills/detection/` | deterministic attack-pattern findings with MITRE ATT&CK / ATLAS | OCSF Detection Finding 2004 |
-| L4 Evaluate | `skills/evaluation/` | benchmark and posture checks (CIS, K8s, containers, AI runtime, NIST AI RMF) | native; OCSF 2003 in `evaluate-cis-aws-foundations-ocsf` |
+| L4 Evaluate | `skills/evaluation/` | benchmark and posture checks (CIS, K8s, containers, AI runtime, NIST AI RMF) | native; OCSF Compliance Finding 2003 where supported |
 | L5 Remediate | `skills/remediation/` | HITL-gated writes, dry-run default, dual audit, re-verify | native audit records |
 | L6 View | `skills/view/` | render findings for humans and code scanning | SARIF · Mermaid |
-| L7 Output | `skills/output/` | append-only persistence sinks | pass-through |
+| L7 Output | `skills/output/` | append-only persistence sinks | native `sink_result` receipts |
 
 `skills/detection-engineering/` is not a layer: it holds the pinned
 [`OCSF_CONTRACT.md`](skills/detection-engineering/OCSF_CONTRACT.md) and the
@@ -29,10 +29,12 @@ browsable per-skill catalog is [`skills/README.md`](skills/README.md) and
 ## How skills compose
 
 Each skill is a standalone Python bundle (`SKILL.md` + `src/` + `tests/` +
-`REFERENCES.md`) that reads JSONL on stdin and writes JSONL on stdout, so
-layers compose with Unix pipes:
+`REFERENCES.md`) with a documented input/output contract. Stream-oriented ingestion, detection
+and view skills compose with Unix pipes; discovery, evaluation and remediation
+may use different inputs and native operational outputs:
 
 ```bash
+set -o pipefail
 python skills/ingestion/ingest-k8s-audit-ocsf/src/ingest.py audit.jsonl \
   | python skills/detection/detect-privilege-escalation-k8s/src/detect.py \
   | python skills/view/convert-ocsf-to-sarif/src/convert.py \
