@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# Score detectors changed by the current PR.
+# Gate all labelled detectors in the synthetic regression corpus.
 #
 # Writes the JSON output to scoring-results.json and prints a markdown
 # summary table to stdout suitable for posting as a PR comment. Used by
 # the .github/workflows/detector-scoring.yml job.
 #
 # Usage:
-#   scripts/score_pr_detectors.sh                   # vs origin/main
-#   BASE_REF=upstream/main scripts/score_pr_detectors.sh
+#   scripts/score_pr_detectors.sh
 #
 # Exit status mirrors score.py:
-#   0 — all selected detectors scored cleanly
-#   1 — at least one detector errored (subprocess crash, missing fixture)
+#   0 — all labelled detectors passed the strict synthetic gate
+#   1 — detector error, FP, FN, or unlabelled prediction
 #   2 — corpus load failure (treated as a hard CI failure)
 
 set -euo pipefail
@@ -19,7 +18,6 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
-BASE_REF="${BASE_REF:-origin/main}"
 RESULTS_FILE="${RESULTS_FILE:-scoring-results.json}"
 
 if command -v uv >/dev/null 2>&1; then
@@ -35,8 +33,7 @@ set +e
 SCORE_OUTPUT="$(
   "${PYTHON_CMD[@]}" \
     skills/detection-engineering/scoring/score.py \
-    --changed-only \
-    --base "$BASE_REF" \
+    --require-perfect \
     --markdown
 )"
 SCORE_STATUS=$?
@@ -61,15 +58,14 @@ echo "score_pr_detectors: wrote $RESULTS_FILE" >&2
 cat <<HEADER
 ## Detector precision/recall (synthetic corpus)
 
-This run scores detectors whose \`src/detect.py\` changed against
-\`$BASE_REF\`. All entries in the corpus are synthetic — see
+This run gates every labelled detector in the synthetic regression corpus. All entries in the corpus are synthetic — see
 [\`skills/detection-engineering/golden/README.md\`](../skills/detection-engineering/golden/README.md)
 for the honesty contract.
 
 HEADER
 
 if [ -z "${MARKDOWN_TABLE//[[:space:]]/}" ]; then
-  echo "_No corpus entries matched the changed-only filter._"
+  echo "_No labelled corpus results were produced._"
 else
   printf '%s\n' "$MARKDOWN_TABLE"
 fi

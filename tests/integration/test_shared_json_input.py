@@ -164,3 +164,56 @@ def test_first_line_array_followed_by_ndjson_is_expanded(
     doc, replay = JI.split_json_document(iter(lines))
     assert doc is None
     assert list(replay) == expected_lines
+
+
+@pytest.mark.parametrize("prefix", ["broken\n", "{\n", "\n", "{}\n"])
+def test_sniffing_stops_before_consuming_unbounded_source(prefix):
+    consumed = 0
+
+    def source():
+        nonlocal consumed
+        yield prefix
+        for _ in range(100000):
+            consumed += 1
+            yield " \n"
+
+    with pytest.raises(ValueError, match="sniff limit"):
+        JI.split_json_document(source(), max_document_bytes=32)
+    assert consumed < 20
+
+
+def test_empty_iterable_items_are_also_bounded():
+    with pytest.raises(ValueError, match="sniff limit"):
+        JI.split_json_document(itertools.repeat(""), max_buffered_lines=10)
+
+
+def test_jsonl_mode_preserves_lazy_malformed_record_handling():
+    doc, lines = JI.split_json_document(iter(["bad\n", "{}\n"]), mode="jsonl")
+    assert doc is None and list(lines) == ["bad\n", "{}\n"]
+
+
+def test_utf8_limit_and_bounded_readline():
+    import io
+
+    class Observed(io.StringIO):
+        sizes = []
+
+        def readline(self, size=-1):
+            self.sizes.append(size)
+            return super().readline(size)
+
+    stream = Observed("x" * 100000)
+    with pytest.raises(ValueError, match="line exceeds"):
+        JI.split_json_document(stream, max_line_bytes=16)
+    assert stream.sizes == [17] and stream.tell() == 17
+    with pytest.raises(ValueError, match="line exceeds"):
+        JI.split_json_document(["é" * 9], max_line_bytes=16)
+
+
+def test_explicit_document_and_invalid_mode(monkeypatch):
+    assert JI.split_json_document(["{\n", "}"], mode="document")[0] == {}
+    with pytest.raises(ValueError):
+        JI.split_json_document(["bad"], mode="document")
+    monkeypatch.setenv("CLOUD_SECURITY_INPUT_MODE", "invalid")
+    with pytest.raises(ValueError, match="INPUT_MODE"):
+        JI.split_json_document([])

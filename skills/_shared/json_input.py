@@ -6,7 +6,9 @@ decides which without buffering a JSONL stream: if the first non-blank line is
 a complete JSON value, the input is one document only when every later line is
 blank; otherwise the stream is replayed line by line as it is read. Only input
 whose first line is not a complete value (a multi-line document, or a
-malformed first record) is buffered, to attempt the whole-document parse.
+malformed first record) is buffered up to 16 MiB / 65536 lines. Each line
+is limited to 1 MiB UTF-8. CLOUD_SECURITY_INPUT_MODE=jsonl bypasses document
+sniffing; document explicitly requires a single valid JSON document.
 
 A leading UTF-8 byte-order mark is stripped once (stdin and `open(...,
 encoding="utf-8")` keep it). When the first line is a JSON array and NDJSON
@@ -20,11 +22,19 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
 from collections.abc import Iterable, Iterator
 from typing import Any
 
 
-def split_json_document(stream: Iterable[str]) -> tuple[Any, Iterator[str]]:
+def split_json_document(
+    stream: Iterable[str],
+    *,
+    mode: str | None = None,
+    max_line_bytes: int = 1024 * 1024,
+    max_document_bytes: int = 16 * 1024 * 1024,
+    max_buffered_lines: int = 65536,
+) -> tuple[Any, Iterator[str]]:
     """Return `(document, lines)`.
 
     `document` is the parsed value when the whole input is a single JSON
@@ -32,10 +42,32 @@ def split_json_document(stream: Iterable[str]) -> tuple[Any, Iterator[str]]:
     input). `lines` replays every input line in order for line-by-line
     parsing, and is empty when the input is blank.
     """
-    it = _strip_leading_bom(iter(stream))
+    mode = mode or os.environ.get("CLOUD_SECURITY_INPUT_MODE", "auto")
+    if mode not in {"auto", "jsonl", "document"}:
+        raise ValueError("CLOUD_SECURITY_INPUT_MODE must be auto, jsonl or document")
+    if min(max_line_bytes, max_document_bytes, max_buffered_lines) <= 0:
+        raise ValueError("JSON input limits must be positive")
+    it = _strip_leading_bom(_bounded_lines(stream, max_line_bytes))
+    if mode == "jsonl":
+        return None, it
     head: list[str] = []
-    for line in it:
+    buffered_bytes = 0
+
+    def append(line: str) -> None:
+        nonlocal buffered_bytes
+        buffered_bytes += len(line.encode("utf-8"))
+        if buffered_bytes > max_document_bytes or len(head) >= max_buffered_lines:
+            raise ValueError(
+                "JSON document sniff limit exceeded; split batches or select jsonl mode"
+            )
         head.append(line)
+
+    if mode == "document":
+        for line in it:
+            append(line)
+        return json.loads("".join(head)), iter(head)
+    for line in it:
+        append(line)
         if line.strip():
             break
     else:
@@ -44,7 +76,9 @@ def split_json_document(stream: Iterable[str]) -> tuple[Any, Iterator[str]]:
     try:
         first = json.loads(head[-1].strip())
     except json.JSONDecodeError:
-        buf = head + list(it)
+        for line in it:
+            append(line)
+        buf = head
         full = "\n".join(line.rstrip("\n") for line in buf).strip()
         try:
             return json.loads(full), iter(buf)
@@ -53,7 +87,7 @@ def split_json_document(stream: Iterable[str]) -> tuple[Any, Iterator[str]]:
 
     first_index = len(head) - 1
     for line in it:
-        head.append(line)
+        append(line)
         if line.strip():
             if isinstance(first, list):
                 head[first_index : first_index + 1] = [json.dumps(v) + "\n" for v in first]
@@ -66,3 +100,14 @@ def _strip_leading_bom(lines: Iterator[str]) -> Iterator[str]:
         yield line.removeprefix("\ufeff")
         break
     yield from lines
+
+
+def _bounded_lines(stream: Iterable[str], limit: int) -> Iterator[str]:
+    # TextIO.readline(size) prevents allocation of an entire untrusted line.
+    # For generic iterables the producer owns allocation; validate on receipt.
+    readline = getattr(stream, "readline", None)
+    lines = iter(lambda: readline(limit + 1), "") if callable(readline) else iter(stream)
+    for line in lines:
+        if len(line.encode("utf-8")) > limit:
+            raise ValueError("JSON input line exceeds byte limit")
+        yield line
