@@ -62,9 +62,9 @@ audit record is emitted per request.
 - **Bounded bodies.** Requests larger than `WEBHOOK_MAX_BODY_BYTES`
   (default 1 MiB) → `413`, enforced while streaming so a chunked upload
   without `Content-Length` cannot buffer past the cap.
-- **Sink fan-out.** Each emitted OCSF event is written to every sink in
+- **Sink fan-out.** Each emitted OCSF batch is passed to every sink in
   `WEBHOOK_SINK_TARGETS` (`s3,snowflake,clickhouse`). Sinks are the
-  shipped `skills/output/sink-*-jsonl` skills — same dual-audit, same
+  shipped `skills/output/sink-*-jsonl` skills — explicit receipts, same
   idempotent semantics.
 - **One audit record per request.** Same JSON shape as
   `mcp_tool_call`: route, payload SHA-256, sink fan-out targets, the
@@ -240,3 +240,39 @@ limits and slow-upload timeouts; these local controls do not replace it.
 Stdout capture still uses the existing subprocess behavior and needs container
 memory limits; this change does not claim bounded output or production load
 qualification.
+
+
+### Destination and delivery contract
+
+`WEBHOOK_SINK_TARGETS` must list unique supported targets and match the keys
+of operator-owned `WEBHOOK_SINK_CONFIG`. For a local dry-run:
+
+```bash
+export WEBHOOK_SINK_TARGETS=s3
+export WEBHOOK_SINK_CONFIG='{"s3":{"bucket":"example-security-lake","prefix":"findings","mode":"dry_run"}}'
+```
+
+Snowflake and ClickHouse use `{"table":"security.events","mode":"dry_run"}`.
+The receiver validates configuration shape at startup; the sink entrypoint
+validates destination syntax. Unknown fields and arbitrary CLI arguments are
+rejected. HTTP payloads cannot set destinations, modes or approval metadata.
+
+Apply is an operator deployment decision after reviewing the dry-run: set
+`mode` to `apply` and supply `approval` with `approver`, `role` (security_lead
+or data_platform_owner) and a nonempty change `reference`. This is a local
+policy record, not independent identity verification; protect deployment
+configuration and enforce authorization in the surrounding change process.
+Only the selected provider's documented credential variables are passed to
+its sink. No permissions or credentials are provisioned by this feature.
+
+Responses and audit rows distinguish `delivery_status`: `not_configured`,
+`dry_run`, `delivered`, `mixed`, or `failed`. Each sink result includes a
+validated count receipt and `status`. An exit code of zero without a valid
+receipt is a failure. A failed target makes the HTTP response 502 and audit
+result `delivery_failed`, preserving other targets' receipts. A dry-run never
+claims delivery. Delivery means the sink reported the write; independent
+readback verification remains an operator task.
+
+Do not blindly replay a failed fan-out: some targets or ClickHouse batches
+may already have committed. HMAC replay protection is separate from delivery
+idempotency. Reconcile target receipts and source IDs before retrying.

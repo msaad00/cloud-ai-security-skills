@@ -477,3 +477,40 @@ def test_slow_ingestion_keeps_health_responsive_and_slot_after_cancel(monkeypatc
                 pytest.fail("worker slot leaked after cancellation")
 
     asyncio.run(scenario())
+
+
+def test_delivery_failure_has_distinct_http_and_audit_status(monkeypatch):
+    server = _hmac_server(monkeypatch)
+    events = _capture_audit(monkeypatch, server)
+    monkeypatch.setattr(
+        server, "fan_out", lambda *a: [server.SinkResult("s3", False, 2, "test", "failed")]
+    )
+    response = TestClient(server.app).post(
+        "/webhook/ingest-cloudtrail-ocsf", content=b"{}", headers=_signed("secret", b"{}")
+    )
+    assert response.status_code == 502
+    assert response.json()["delivery_status"] == "failed"
+    assert events[-1]["result"] == "delivery_failed"
+
+
+def test_http_real_ingest_and_sink_dry_run(monkeypatch):
+    monkeypatch.setenv("WEBHOOK_ALLOWED_SKILLS", "ingest-cloudtrail-ocsf")
+    monkeypatch.setenv("WEBHOOK_BEARER_TOKEN", "test-token")
+    monkeypatch.delenv("WEBHOOK_HMAC_SECRETS", raising=False)
+    monkeypatch.setenv("WEBHOOK_SINK_TARGETS", "s3")
+    monkeypatch.setenv(
+        "WEBHOOK_SINK_CONFIG",
+        json.dumps({"s3": {"bucket": "test-security-lake", "prefix": "findings"}}),
+    )
+    server = _load_server(monkeypatch)
+    body = (
+        REPO_ROOT / "skills/detection-engineering/golden/cloudtrail_raw_sample.jsonl"
+    ).read_bytes()
+    response = TestClient(server.app).post(
+        "/webhook/ingest-cloudtrail-ocsf",
+        content=body,
+        headers={"Authorization": "Bearer test-token"},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["delivery_status"] == "dry_run"
+    assert response.json()["sink_results"][0]["receipt"]["input_records"] == 4

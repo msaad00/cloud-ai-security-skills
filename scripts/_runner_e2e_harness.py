@@ -143,18 +143,16 @@ def _load_webhook_app(env: dict[str, str]) -> Any:
 
 
 def run_webhook_scenario(samples: int) -> dict[str, Any]:
-    """Boot the webhook receiver in-process (FastAPI TestClient) and
-    exercise it with HMAC-signed CloudTrail events. The sink fan-out is
-    disabled here because the shipped sinks need CLI flags that the
-    receiver template does not yet pass; the sink-arrival assertion is
-    treated as an honest gap. The receiver subprocess does invoke the
-    real ingest skill, so the round-trip exercises router + auth +
-    skill subprocess + audit write.
+    """Exercise signed CloudTrail ingestion and the real S3 sink dry-run.
+
+    Verify the sink receipt and audit records without persisting cloud objects.
+    This is local synthetic integration evidence, not live storage delivery.
     """
     scenario = "ingest-cloudtrail-ocsf"
     correlation_ids: list[str] = []
     timings_ms: list[float] = []
-    sink_arrivals = 0  # See sink_status below.
+    sink_arrivals = 0  # Dry-run does not persist objects.
+    sink_plans = 0
 
     with tempfile.TemporaryDirectory() as tmp:
         audit_log = Path(tmp) / "webhook-audit.jsonl"
@@ -163,7 +161,10 @@ def run_webhook_scenario(samples: int) -> dict[str, Any]:
             "WEBHOOK_ALLOWED_SKILLS": scenario,
             "WEBHOOK_HMAC_SECRETS": json.dumps({scenario: secret}),
             "WEBHOOK_HMAC_HEADER": "X-Hub-Signature-256",
-            "WEBHOOK_SINK_TARGETS": "",
+            "WEBHOOK_SINK_TARGETS": "s3",
+            "WEBHOOK_SINK_CONFIG": json.dumps(
+                {"s3": {"bucket": "runner-e2e-example", "prefix": "findings", "mode": "dry_run"}}
+            ),
             "CLOUD_SECURITY_MCP_AUDIT_LOG": str(audit_log),
         }
         try:
@@ -243,6 +244,16 @@ def run_webhook_scenario(samples: int) -> dict[str, Any]:
                 continue
             timings_ms.append(dur_ms)
             payload = resp.json()
+            receipts = payload.get("sink_results", [])
+            if (
+                payload.get("delivery_status") != "dry_run"
+                or len(receipts) != 1
+                or receipts[0].get("status") != "dry_run"
+                or receipts[0].get("receipt", {}).get("input_records") != 1
+            ):
+                failures += 1
+                continue
+            sink_plans += 1
             cid = payload.get("correlation_id") or ""
             if cid:
                 correlation_ids.append(cid)
@@ -276,7 +287,8 @@ def run_webhook_scenario(samples: int) -> dict[str, Any]:
         "audit_chain_verified": None,
         "audit_chain_status": "not_applicable_receiver_audit_is_unchained",
         "sink_arrival_count": sink_arrivals,
-        "sink_status": "gap_sink_fanout_needs_per_sink_flags",
+        "sink_status": "dry_run_real_entrypoint_receipt_verified_no_storage_write",
+        "sink_plans_verified": sink_plans,
         "captured_at": _now_iso(),
         **timings_summary,
     }
