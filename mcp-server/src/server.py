@@ -10,7 +10,7 @@ import time
 import tomllib
 from collections.abc import Mapping
 from datetime import UTC, datetime
-from io import TextIOWrapper
+from io import BufferedReader, TextIOWrapper
 from pathlib import Path
 from typing import Any, BinaryIO, cast
 from uuid import uuid4
@@ -272,6 +272,22 @@ def _read_message(stream: BinaryIO) -> dict[str, Any] | None:
         if not chunk:
             raise ValueError("truncated message body")
         payload.extend(chunk)
+    decoded = json.loads(payload.decode("utf-8"))
+    if not isinstance(decoded, dict):
+        raise ValueError("JSON-RPC message payload must be an object")
+    return cast(dict[str, Any], decoded)
+
+
+def _read_json_line(stream: BinaryIO) -> dict[str, Any] | None:
+    # Include room for CRLF without allowing an unbounded readline allocation.
+    line = stream.readline(MAX_MESSAGE_BYTES + 2)
+    if not line:
+        return None
+    if not line.endswith(b"\n"):
+        raise ValueError("unterminated or oversized JSON-RPC line")
+    payload = line[:-1].removesuffix(b"\r")
+    if not 0 < len(payload) <= MAX_MESSAGE_BYTES:
+        raise ValueError("invalid JSON-RPC line size")
     decoded = json.loads(payload.decode("utf-8"))
     if not isinstance(decoded, dict):
         raise ValueError("JSON-RPC message payload must be an object")
@@ -822,9 +838,14 @@ def serve() -> int:
         sys.stderr.write(f"[mcp] {exc}\n")
         sys.stderr.flush()
         return 2
+    # Lock framing for the connection. Retain the old custom transport for
+    # existing Content-Length clients; standard MCP clients use JSON lines.
+    legacy = cast(BufferedReader, sys.stdin.buffer).peek(1)[:1] in (b"C", b"c")
     while True:
         try:
-            message = _read_message(sys.stdin.buffer)
+            message = (
+                _read_message(sys.stdin.buffer) if legacy else _read_json_line(sys.stdin.buffer)
+            )
         except (ValueError, UnicodeError, RecursionError):
             # Frame boundaries are no longer trusted. End this connection;
             # do not parse trailing attacker-controlled bytes as another call.
@@ -834,7 +855,11 @@ def serve() -> int:
             return 0
         response = _handle_request(message)
         if response is not None:
-            _write_message(sys.stdout.buffer, response)
+            if legacy:
+                _write_message(sys.stdout.buffer, response)
+            else:
+                sys.stdout.buffer.write(json.dumps(response).encode("utf-8") + b"\n")
+                sys.stdout.buffer.flush()
 
 
 if __name__ == "__main__":

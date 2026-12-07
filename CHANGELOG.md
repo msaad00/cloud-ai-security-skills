@@ -19,6 +19,11 @@ The format is loosely based on Keep a Changelog.
 
 ### Fixed
 
+- Default MCP stdio now accepts standard newline-delimited JSON-RPC, fixing
+  real-client initialization timeouts. Existing Content-Length custom clients
+  remain supported with framing fixed per connection. Input bounds and
+  fail-closed parsing apply to both formats.
+
 - Library and webhook ingest/sink subprocesses now cap stdout and stderr at
   10 MiB each by default, using the shared POSIX deadline/cleanup runner.
   Configure `SkillsClient.max_output_bytes` or `WEBHOOK_MAX_OUTPUT_BYTES` for

@@ -63,3 +63,27 @@ also passed the bundled Codex skill-authoring validator. These establish format
 and local routing evidence, not universal compatibility with every client UI,
 discovery mechanism, model or permission configuration. Run a read-only fixture
 in your chosen host before enabling broader workflows.
+
+
+## Observed client qualification
+
+On 2026-12-06, Codex CLI `0.171.0-alpha.13.2` was exercised through its
+local app-server protocol with adapters in a temporary `.agents/skills`
+directory. Its real `skills/list` loader discovered all 134 adapters as enabled,
+with no adapter errors. An ephemeral read-only session connected to the local
+MCP server and called ingestion, access-key detection and SARIF conversion:
+four synthetic CloudTrail events produced one `T1098` result preserving source
+UID `e1-create-key`.
+
+This test uncovered the old header-only stdio framing; the default entrypoint
+now supports standard MCP JSON lines while retaining existing custom clients.
+`mcp-server/tests/test_stdio_interop.py` repeats the wire-level pipeline in CI;
+input-bound tests cover malformed, oversized and mixed-framing streams.
+
+This is evidence for the installed Codex loader and MCP connection, not a
+model's skill selection, permission UI, Claude Code, Cursor or every Codex
+version. No model turn or cloud API call was required. For another host, export
+three demo adapters, import them using that host's skill mechanism, configure
+the same checkout's MCP server, and replay the [synthetic walkthrough](WALKTHROUGH.md).
+Record client version, discovered tools, calls, output and denied operations
+separately; installation alone is not a passed workflow.

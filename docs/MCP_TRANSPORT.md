@@ -27,9 +27,18 @@ and (for non-loopback binds) acknowledge the public exposure.
 python mcp-server/src/server.py < requests > responses
 ```
 
-The framing is `Content-Length`-prefixed JSON-RPC, identical to the
-LSP-style MCP framing. One process, one supervisor (the MCP client),
-one audit chain on stderr / the optional file sink.
+The default entrypoint accepts newline-delimited UTF-8 JSON-RPC, as required
+by the [MCP stdio specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
+Each request and response occupies one line; newlines inside JSON strings are
+escaped. Input messages are capped at 1 MiB before parsing. Malformed,
+unterminated or oversized frames close the connection without echoing payloads.
+
+For existing custom clients, a connection beginning with `Content-Length`
+(case-insensitive initial C) retains the previous header-framed protocol and
+its existing limits. Framing is fixed for that connection; clients cannot mix
+formats. New integrations should use standard JSON lines. No MCP configuration
+change is needed. One process has one supervisor and one audit chain on stderr
+or the optional file sink.
 
 Audit records on this transport carry `transport: "stdio"`.
 
