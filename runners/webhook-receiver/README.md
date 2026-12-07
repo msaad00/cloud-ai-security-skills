@@ -148,7 +148,11 @@ re-stamped. Two deliveries of the same body need different timestamps
 Replay limits to know:
 
 - The accepted-signature cache is in process memory, bounded to 10,000
-  entries (oldest evicted first). Replicas do not share it, and it is
+  entries. Unexpired claims are never evicted to admit new signatures. When
+  full, new signed requests return `503 replay_capacity_exceeded` before
+  execution, with `Retry-After`; back off with jitter and re-sign if the
+  timestamp expires. Existing duplicates still return 401. Capacity recovers
+  as claims expire or failed work releases them. Replicas do not share it, and it is
   empty after a restart, so across replicas the freshness window is the
   bound: a captured request can be replayed to a different replica until
   its timestamp is older than the window. Keep the window short and
