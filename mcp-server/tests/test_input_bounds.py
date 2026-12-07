@@ -81,3 +81,40 @@ def test_serve_closes_without_payload_in_stderr():
     assert result.stdout == b""
     assert b"secret-header" not in result.stderr
     assert b"closing stdio" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b"{}",
+        b"[]\n",
+        b"\n",
+        b'{"x":"\xff"}\n',
+        b"{\n",
+        b"{}" + b" " * (SERVER.MAX_MESSAGE_BYTES - 1) + b"\n",
+    ],
+)
+def test_invalid_json_lines_are_rejected(payload):
+    with pytest.raises((ValueError, UnicodeError)):
+        SERVER._read_json_line(io.BytesIO(payload))
+
+
+def test_json_line_exact_byte_limit_and_following_message():
+    payload = b'{"x":"' + b"a" * (SERVER.MAX_MESSAGE_BYTES - 8) + b'"}'
+    assert len(payload) == SERVER.MAX_MESSAGE_BYTES
+    stream = io.BytesIO(payload + b"\r\n{}\n")
+    assert SERVER._read_json_line(stream)["x"]
+    assert SERVER._read_json_line(stream) == {}
+    assert SERVER._read_json_line(stream) is None
+
+
+@pytest.mark.parametrize(
+    "first,second",
+    [(b"{}\n", b"Content-Length: 2\r\n\r\n{}"), (b"Content-Length: 2\r\n\r\n{}", b"{}\n")],
+)
+def test_connection_does_not_switch_framing(first, second):
+    result = subprocess.run(
+        [sys.executable, str(PATH)], input=first + second, capture_output=True, timeout=10
+    )
+    assert result.returncode == 2
+    assert b"closing stdio" in result.stderr
