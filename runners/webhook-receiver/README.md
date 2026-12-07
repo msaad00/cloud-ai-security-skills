@@ -81,6 +81,7 @@ audit record is emitted per request.
 | `WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS` | Freshness window in seconds, applied in both directions (default `300`). Older or future-dated requests return `401`. |
 | `WEBHOOK_ALLOW_LEGACY_HMAC` | **Deprecated.** `1` also accepts body-only signatures (no timestamp header) for senders that cannot be updated yet. Off by default because a body-only signature can be replayed after the window. |
 | `WEBHOOK_BEARER_TOKEN` | Bearer token. When set, `Authorization: Bearer <token>` is required on every route. Combine with HMAC for two-factor request auth. Every allowlisted skill needs an HMAC secret or this token. |
+| `WEBHOOK_BODY_TIMEOUT_SECONDS` | Total request-body read deadline (default `15`; positive integer). Slow uploads return `408`, release capacity, and never reach authentication or execution. |
 | `WEBHOOK_MAX_BODY_BYTES` | Max request body in bytes (default `1048576`). Larger bodies return `413`. |
 | `WEBHOOK_SINK_TARGETS` | Comma-separated subset of `s3`, `snowflake`, `clickhouse`. Empty means no sink fan-out (response payload only). |
 | `CLOUD_SECURITY_MCP_AUDIT_LOG` | Same env as the MCP wrapper — durable JSONL audit file (append + fsync per request). This surface does not add the HMAC chain fields. |
@@ -231,7 +232,9 @@ There is no pending execution queue. Ingest and sink subprocess waits run
 off the event loop, keeping health checks responsive. An active worker keeps
 its slot after client cancellation until its thread finishes. No cancellation
 can undo an already executed sink write; retain your idempotency strategy.
-The body cap is checked before extending the application buffer.
+The body cap is checked before extending the application buffer. A total body-read
+deadline also bounds incomplete uploads, including unauthenticated requests;
+receiving another chunk does not reset that deadline.
 
 Limits are shared across all routes in one process, including unauthorized
 traffic, and reset on restart. Multiple workers/replicas each get their own
