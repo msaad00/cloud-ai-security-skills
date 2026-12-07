@@ -4,6 +4,9 @@ Give any agent these 134 skills in under 60 seconds. Pick your client,
 paste the snippet, restart. Replace `/abs/path/to/cloud-ai-security-skills`
 with the absolute path to your local clone.
 
+For hosts that also discover native `SKILL.md` folders, use the optional
+[local adapter exporter](NATIVE_SKILLS.md). MCP configuration remains required.
+
 ---
 
 ## Claude Code (CLI)

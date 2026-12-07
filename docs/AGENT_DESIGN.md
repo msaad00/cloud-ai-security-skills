@@ -28,10 +28,11 @@ Some bundles exceed that description limit, and this repo uses structured
 framework/cloud lists in metadata. MCP consumes the repo contract directly;
 that does not prove a strict native skill loader will accept the same files.
 
-Before publishing native client bundles, add a validated export adapter that
-preserves concise routing, guardrails and references while projecting extended
-metadata into the target format. Test the actual target loader; do not silently
-truncate safety instructions or change the internal registry to satisfy it.
+Use the [local native adapter exporter](NATIVE_SKILLS.md) to project the
+discovery metadata while retaining the original contract and MCP boundary.
+Exports require the source checkout and configured server; they are not
+standalone bundles. Format validation and local MCP routing are tested; qualify
+discovery and permissions in the actual target host separately.
 
 ## Delegate bounded work
 
@@ -95,7 +96,7 @@ separate evidence levels.
 | Agent behavior | Example harness policies and regression tests | Real host delegation, cancellation and adversarial handoff trials |
 
 The most valuable next investments are authenticated host-side delegation for
-any shared deployment, validated native skill exports, and broader
+any shared deployment, native-client workflow qualification, and broader
 representative detector evaluations. These are qualification and
 implementation work, not capabilities conferred by this document. See
 [architecture](ARCHITECTURE.md), [performance](PERFORMANCE.md), and
