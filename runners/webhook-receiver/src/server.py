@@ -79,10 +79,22 @@ def _max_body_bytes() -> int:
     return value
 
 
+def _body_timeout_seconds() -> int:
+    name = "WEBHOOK_BODY_TIMEOUT_SECONDS"
+    try:
+        value = int(os.environ.get(name, "15"))
+    except ValueError:
+        value = 0
+    if value <= 0:
+        raise ValueError(f"{name} must be a positive integer")
+    return value
+
+
 # Validate configuration at import so a misconfigured deploy refuses to start.
 hmac_secrets()
 timestamp_tolerance_seconds()
 MAX_BODY_BYTES = _max_body_bytes()
+BODY_TIMEOUT_SECONDS = _body_timeout_seconds()
 REPLAY_CACHE = ReplayCache()
 ADMISSION = Admission(os.environ)
 sink_config(os.environ)
@@ -227,7 +239,11 @@ async def webhook(skill_name: str, request: Request) -> Response:
     worker_task: asyncio.Task[Any] | None = None
     try:
         try:
-            body = await _read_body(request)
+            body = await asyncio.wait_for(_read_body(request), BODY_TIMEOUT_SECONDS)
+        except TimeoutError:
+            audit_event["result"] = "error"
+            audit_event["error_type"] = "body_timeout"
+            raise HTTPException(status_code=408, detail="body_timeout") from None
         except _PayloadTooLarge:
             audit_event["result"] = "error"
             audit_event["error_type"] = "payload_too_large"

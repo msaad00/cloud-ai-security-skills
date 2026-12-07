@@ -672,3 +672,37 @@ def test_real_child_output_overflow_blocks_sink_and_recovers(monkeypatch, tmp_pa
         )
         assert recovered.status_code == 200
         assert len(sinks) == 1
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "invalid"])
+def test_body_timeout_config_fails_closed(monkeypatch, value):
+    monkeypatch.setenv("WEBHOOK_BODY_TIMEOUT_SECONDS", value)
+    with pytest.raises(ValueError, match="WEBHOOK_BODY_TIMEOUT_SECONDS"):
+        _load_server(monkeypatch)
+
+
+def test_slow_unauthenticated_upload_expires_and_releases_capacity(monkeypatch):
+    import asyncio
+
+    server = _load_server(monkeypatch)
+    monkeypatch.setattr(server, "BODY_TIMEOUT_SECONDS", 0.02)
+    events = _capture_audit(monkeypatch, server)
+
+    class SlowRequest:
+        headers = {}
+
+        async def stream(self):
+            await asyncio.Event().wait()
+            yield b""
+
+    async def scenario():
+        with pytest.raises(server.HTTPException) as error:
+            await asyncio.wait_for(server.webhook("ingest-cloudtrail-ocsf", SlowRequest()), 1)
+        assert error.value.status_code == 408
+        assert server.ADMISSION._active == 0
+        assert len(server.REPLAY_CACHE) == 0
+        assert events[-1]["error_type"] == "body_timeout"
+        assert server.ADMISSION.acquire() == 0
+        server.ADMISSION.release()
+
+    asyncio.run(scenario())
