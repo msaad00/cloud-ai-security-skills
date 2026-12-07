@@ -11,6 +11,12 @@ The format is loosely based on Keep a Changelog.
 
 ## [Unreleased]
 
+### Added
+
+- Local native-skill adapter export and consistency check. Exported metadata
+  follows a small Agent Skills subset; the source checkout and MCP server
+  remain required. Original contracts and runtime permissions are unchanged.
+
 ### Fixed
 
 - Library and webhook ingest/sink subprocesses now cap stdout and stderr at

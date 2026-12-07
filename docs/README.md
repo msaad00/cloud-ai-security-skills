@@ -39,6 +39,9 @@ behavior lives in each skill's `SKILL.md`; this index is the repo-wide map.
 [ENGINEERING_REVIEW.md](ENGINEERING_REVIEW.md) provides a short code-review route,
 a reproducible evidence command, and explicit scale, cost and security tradeoffs.
 
+See [NATIVE_SKILLS.md](NATIVE_SKILLS.md) for optional native skill adapters backed
+by the same local MCP server.
+
 ## Contracts
 
 | Doc | What it covers |

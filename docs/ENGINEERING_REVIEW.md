@@ -122,7 +122,7 @@ Before making stronger claims, distinguish these evidence levels:
 | Synthetic runtime and admission probes | Production scale, availability or tenant fairness |
 | Release signatures and provenance | Correctness of every finding or absence of vulnerabilities |
 
-The next useful work is validated native skill exports,
+The next useful work is native-client workflow qualification,
 and representative analyst-reviewed evaluations. Authenticated delegation is
 needed if introducing a shared deployment; it is not a reason to build a hosted
 control plane now. Use the existing [adoption pilot](ADOPTION_PILOT.md) to collect
