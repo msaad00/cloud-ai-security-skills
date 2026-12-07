@@ -191,11 +191,24 @@ def test_replay_cache_forgets_after_expiry():
     assert cache.check_and_store("k1", expires_at=NOW + 900, now=NOW + 301) is True
 
 
-def test_replay_cache_is_bounded():
-    cache = AUTH.ReplayCache(max_entries=3)
-    for i in range(10):
-        assert cache.check_and_store(f"k{i}", expires_at=NOW + 300, now=NOW) is True
-    assert len(cache) == 3
+def test_replay_cache_saturation_preserves_unexpired_claims():
+    cache = AUTH.ReplayCache(max_entries=2)
+    assert cache.check_and_store("first", expires_at=NOW + 300, now=NOW)
+    assert cache.check_and_store("second", expires_at=NOW + 300, now=NOW)
+    with pytest.raises(AUTH.ReplayCapacityError):
+        cache.check_and_store("third", expires_at=NOW + 300, now=NOW)
+    assert len(cache) == 2
+    assert not cache.check_and_store("first", expires_at=NOW + 300, now=NOW)
+    with pytest.raises(AUTH.ReplayCapacityError):
+        cache.check_and_store("third", expires_at=NOW + 300, now=NOW + 300)
+    assert cache.check_and_store("third", expires_at=NOW + 600, now=NOW + 301)
+    assert len(cache) == 1
+
+
+@pytest.mark.parametrize("capacity", [0, -1])
+def test_replay_cache_rejects_invalid_capacity(capacity):
+    with pytest.raises(ValueError):
+        AUTH.ReplayCache(max_entries=capacity)
 
 
 def test_bearer_passes_when_no_token_configured():

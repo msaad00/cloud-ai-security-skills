@@ -45,6 +45,7 @@ from admission import Admission  # noqa: E402
 from arg_policy import is_wrapper_only_env  # noqa: E402  pylint: disable=wrong-import-position
 from auth import (  # noqa: E402  pylint: disable=wrong-import-position
     ReplayCache,
+    ReplayCapacityError,
     auth_configured_for,
     hmac_secrets,
     timestamp_tolerance_seconds,
@@ -185,11 +186,21 @@ def _authenticate(
         return bearer_result.reason
     if hmac_result.replay_key:
         audit_event["hmac_scheme"] = "legacy_body_only" if hmac_result.legacy else "timestamped"
-        if not REPLAY_CACHE.check_and_store(
-            hmac_result.replay_key,
-            expires_at=hmac_result.replay_expires_at,
-            now=int(time.time()),
-        ):
+        try:
+            accepted = REPLAY_CACHE.check_and_store(
+                hmac_result.replay_key,
+                expires_at=hmac_result.replay_expires_at,
+                now=int(time.time()),
+            )
+        except ReplayCapacityError:
+            audit_event["result"] = "error"
+            audit_event["error_type"] = "replay_capacity_exceeded"
+            raise HTTPException(
+                status_code=503,
+                detail="replay_capacity_exceeded",
+                headers={"Retry-After": "1"},
+            ) from None
+        if not accepted:
             return "replayed_request"
         replay_claim.append(hmac_result.replay_key)
     return ""

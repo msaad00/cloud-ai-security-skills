@@ -56,6 +56,35 @@ def _capture_audit(monkeypatch, server) -> list[dict]:
     return events
 
 
+def test_replay_cache_full_rejects_new_work_without_forgetting_duplicates(monkeypatch):
+    monkeypatch.setenv("WEBHOOK_ALLOWED_SKILLS", "ingest-cloudtrail-ocsf")
+    monkeypatch.setenv("WEBHOOK_HMAC_SECRETS", json.dumps({"ingest-cloudtrail-ocsf": "secret"}))
+    monkeypatch.delenv("WEBHOOK_BEARER_TOKEN", raising=False)
+    server = _load_server(monkeypatch)
+    monkeypatch.setattr(server, "REPLAY_CACHE", server.ReplayCache(max_entries=1))
+    events = _capture_audit(monkeypatch, server)
+    calls = []
+    monkeypatch.setattr(server, "run_bytes", lambda *a, **k: calls.append("ingest") or _Done())
+    monkeypatch.setattr(server, "fan_out", lambda *a: [])
+    client = TestClient(server.app)
+    first_headers = _signed("secret", b"{}")
+    first = client.post("/webhook/ingest-cloudtrail-ocsf", content=b"{}", headers=first_headers)
+    assert first.status_code == 200
+    full = client.post(
+        "/webhook/ingest-cloudtrail-ocsf",
+        content=b'{"new":1}',
+        headers=_signed("secret", b'{"new":1}'),
+    )
+    assert full.status_code == 503
+    assert full.headers["retry-after"] == "1"
+    assert events[-1]["error_type"] == "replay_capacity_exceeded"
+    replay = client.post("/webhook/ingest-cloudtrail-ocsf", content=b"{}", headers=first_headers)
+    assert replay.status_code == 401
+    assert calls == ["ingest"]
+    assert server.ADMISSION._active == 0
+    assert len(server.REPLAY_CACHE) == 1
+
+
 def test_healthz_returns_ok(monkeypatch):
     server = _load_server(monkeypatch)
     client = TestClient(server.app)

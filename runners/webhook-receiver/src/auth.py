@@ -51,6 +51,10 @@ class AuthResult:
     legacy: bool = False
 
 
+class ReplayCapacityError(RuntimeError):
+    """No room for a new signature without weakening replay protection."""
+
+
 class ReplayCache:
     """Bounded in-process record of accepted signatures.
 
@@ -59,10 +63,12 @@ class ReplayCache:
     cache is per process: replicas behind a load balancer do not share it,
     and the timestamp window remains the cross-replica bound. Only verified
     signatures are stored, so an unauthenticated caller cannot fill it;
-    when full the oldest entry is evicted.
+    when full new claims fail closed until an existing entry expires or is released.
     """
 
     def __init__(self, max_entries: int = 10_000) -> None:
+        if max_entries <= 0:
+            raise ValueError("max_entries must be positive")
         self._max_entries = max_entries
         self._entries: OrderedDict[str, int] = OrderedDict()
         self._lock = threading.Lock()
@@ -77,9 +83,9 @@ class ReplayCache:
                 del self._entries[stale]
             if key in self._entries:
                 return False
+            if len(self._entries) >= self._max_entries:
+                raise ReplayCapacityError("replay cache capacity exhausted")
             self._entries[key] = expires_at
-            while len(self._entries) > self._max_entries:
-                self._entries.popitem(last=False)
             return True
 
     def release(self, key: str) -> None:
