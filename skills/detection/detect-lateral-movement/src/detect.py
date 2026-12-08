@@ -5,7 +5,7 @@ Reads a merged JSONL stream containing either:
   - native canonical-ish events from supported upstream skills
 
 Emits OCSF 1.8 Detection Finding (class 2004) for each distinct
-(provider, session, internal destination) tuple where a privileged-identity
+(anchor/flow provider and account, session, internal destination) tuple where a privileged-identity
 anchor precedes a meaningful east-west flow within the correlation window.
 
 Contract: see ../OCSF_CONTRACT.md
