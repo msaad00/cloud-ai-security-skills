@@ -36,65 +36,31 @@ with SARIF rule `T1098`. The report is written to
   <img src="docs/images/access-key-walkthrough.svg" width="960" alt="Synthetic example: role session alice successfully calls CreateAccessKey for IAM user bob. A rule match does not establish malicious intent.">
 </picture>
 
-This is an annotated example of the emitted finding, not an application screen.
-A legitimate key rotation also matches this rule; the finding alone does not
-establish compromise. **[Follow the investigation](docs/WALKTHROUGH.md)** to
-inspect the input, reproduce the result, check nonmatches, and decide what to
-investigate next.
-
-The same pipeline, spelled out — each stage is a standalone skill joined by a Unix pipe:
-
-```bash
-# Run this pipeline in Bash; propagate errors from every stage.
-set -o pipefail
-uv run python skills/ingestion/ingest-cloudtrail-ocsf/src/ingest.py \
-       skills/detection-engineering/golden/cloudtrail_raw_sample.jsonl \
-  | uv run python skills/detection/detect-aws-access-key-creation/src/detect.py \
-  | uv run python skills/view/convert-ocsf-to-sarif/src/convert.py \
-  > findings.sarif
-```
-
-Drop the last stage to see the raw OCSF Detection Finding. More paths: [`docs/QUICKSTART.md`](docs/QUICKSTART.md) · cloud SDK groups: [Installation guide](docs/INSTALL.md).
-
-| Need | Read |
-|---|---|
-| Review the engineering | [Design, scale, cost, security and reproducible evidence](docs/ENGINEERING_REVIEW.md) |
-| Understand the demo | [Demo walkthrough](docs/WALKTHROUGH.md) |
-| Evaluate on your logs | [Adoption pilot](docs/ADOPTION_PILOT.md) |
-| Pick a skill | [Skill catalog](docs/SKILL_INDEX.md) |
-| Wire an agent (MCP) | [Agent quickstart](docs/AGENT_QUICKSTART.md) |
-| Investigate ARTEX-like activity | [Investigation guide](docs/ARTEX_INVESTIGATION.md) |
-| Ship a SOC workflow | [SOC workflows](docs/HARNESS.md) |
-| Map to frameworks | [Framework coverage](docs/FRAMEWORK_COVERAGE.md) |
-| Browse every doc | [Documentation index](docs/README.md) |
-
-## Why use it
-
-- **From source evidence to an actionable finding.** Normalize provider logs, run explicit detection rules, and export findings to SARIF, Mermaid, or a configured data lake.
-- **Inspectable security logic.** Every skill includes a contract, Python source, tests, and official references. Agents select and compose skills; the rules determine the result.
-- **Portable workflows.** CLI, CI, MCP, the Python library, and reference runners reuse the same entrypoints. Start with the credential-free demo, then choose a deployment surface.
-
-## How the loop closes
-
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/images/closed-loop-flow-mobile.svg">
-  <img src="docs/images/closed-loop-flow.svg" width="960" alt="Review evidence, authorize a dry-run plan, apply through a supported workflow, retain audit evidence and verify separately.">
-</picture>
-
-Details: [`docs/REMEDIATION_VERIFICATION.md`](docs/REMEDIATION_VERIFICATION.md) (VERIFIED / DRIFT / UNREACHABLE) · [MCP audit contract](docs/MCP_AUDIT_CONTRACT.md) (HMAC-chained MCP audit log) · [`docs/DATA_FLOW.md`](docs/DATA_FLOW.md).
+A legitimate key rotation also matches this rule; a finding alone does not
+establish compromise. The [walkthrough](docs/WALKTHROUGH.md) explains this
+annotated example, the pipeline and the investigation steps. Each stage reads
+stdin and writes stdout. See [installation](docs/INSTALL.md) for cloud SDK groups.
 
 ## Skills at a glance
 
-| Layer | Count | Output |
-|---|---:|---|
-| Ingest | 25 | OCSF 1.8 |
-| Discover | 5 | native / bridge JSON |
-| Detect | 71 | OCSF Detection Finding 2004 |
-| Evaluate | 12 | compliance result |
-| Remediate | 12 | audited action trail |
-| View | 2 | SARIF · Mermaid |
-| Output | 3 | S3 · Snowflake · ClickHouse |
-| Sources | 4 | warehouse query adapters |
+<table width="100%">
+<tr>
+<td width="50%"><strong>Ingest: 25</strong><br>Normalize cloud and SaaS logs into OCSF 1.8.</td>
+<td width="50%"><strong>Detect: 71</strong><br>Apply deterministic rules and emit OCSF findings.</td>
+</tr>
+<tr>
+<td><strong>Discover: 5</strong><br>Inspect assets and identities without changing them.</td>
+<td><strong>Evaluate: 12</strong><br>Assess posture against declared benchmark checks.</td>
+</tr>
+<tr>
+<td><strong>Sources: 4</strong><br>Read warehouse data for analysis and replay.</td>
+<td><strong>Remediate: 12</strong><br>Plan response and apply through approved workflows.</td>
+</tr>
+<tr>
+<td><strong>Output: 3</strong><br>Send results to S3, Snowflake or ClickHouse.</td>
+<td><strong>View: 2</strong><br>Export findings as SARIF or Mermaid diagrams.</td>
+</tr>
+</table>
 
 Coverage by provider and framework: [`docs/COVERAGE_SNAPSHOT.md`](docs/COVERAGE_SNAPSHOT.md). Vendor ingest matrix: [`docs/INGEST_COVERAGE.md`](docs/INGEST_COVERAGE.md).
 
@@ -116,11 +82,9 @@ See the [runtime boundary table](docs/ARCHITECTURE.md#runtime-boundaries).
 install a scheduler: the repo ships reference runners, and operators configure
 queues, credentials, storage, monitoring, and re-verification.
 
-Deeper reads: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/SKILL_CONTRACT.md`](docs/SKILL_CONTRACT.md) · [`docs/diagrams/`](docs/diagrams/)
-
-Deployment case study: [GCP event delivery and replay suppression](docs/GCP_RUNNER_CASE_STUDY.md).
-
-Design rationale: [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) · [Security controls](SECURITY_BAR.md). Tests and CI gates: [`docs/CI_WORKFLOW.md`](docs/CI_WORKFLOW.md) · [`docs/TESTING.md`](docs/TESTING.md).
+For design tradeoffs, scale, cost and reproducible checks, start with the
+[engineering review](docs/ENGINEERING_REVIEW.md). The
+[architecture guide](docs/ARCHITECTURE.md) explains deployment boundaries.
 
 ## Evidence and operating limits
 
@@ -138,60 +102,34 @@ Design rationale: [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) · [Sec
 
 ## Agent and MCP integrations
 
-| Client | Doc |
-|---|---|
-| Claude Code | [Project MCP configuration](.mcp.json) |
-| Claude Desktop · Cursor · Windsurf · Codex · Cortex · Zed | [Client setup guides](docs/integrations/) |
-| Agent SDK · LangGraph harness | [Agent examples](examples/agents/) |
-| Webhook receiver | [Webhook receiver](runners/webhook-receiver/) |
-| Python library | [Python client](skills/_shared/library.py) |
+Use the [agent quickstart](docs/AGENT_QUICKSTART.md) to connect Claude, Codex,
+Cursor or another MCP client to the local server. Optional
+[native skill adapters](docs/NATIVE_SKILLS.md) provide discovery instructions
+backed by the same MCP tools.
 
-Presets: [`presets/`](presets/) · workflows: [`examples/workflows/`](examples/workflows/)
+For application integration, use the [Python client](skills/_shared/library.py)
+or [agent examples](examples/agents/). For event-driven execution, start with
+[reference runners](runners/) and their deployment requirements.
 
-<details>
-<summary><b>Workflow frameworks (LangGraph / LangChain)</b> — compose, don't replace</summary>
+## Use it on your data
 
-LangGraph owns multi-step workflow state, checkpoints, and HITL interrupts; this repo owns the facts, mappings, approval gates, and audit. MCP is the tool surface between them. The reference harness ([`langgraph_security_graph.py`](examples/agents/langgraph_security_graph.py), [`harness_profiles/`](examples/agents/harness_profiles/)) runs ingest → enrich → triage → analyst review → dry-run remediate → audit → verify closure. LangChain is optional glue ([`langchain_mcp_security_agent.py`](examples/agents/langchain_mcp_security_agent.py), [`harness_adapters.py`](examples/agents/harness_adapters.py)); wrapping skills as LCEL tools is a documented anti-pattern ([`examples/agents/README.md`](examples/agents/README.md)). Full guide: [SOC workflows](docs/HARNESS.md).
+The [adoption pilot](docs/ADOPTION_PILOT.md) walks through choosing a source,
+checking findings against analyst expectations, and testing failure recovery.
+[ClickHouse](docs/CLICKHOUSE_DATA_LAKE.md) and
+[Snowflake](docs/SNOWFLAKE_DATA_LAKE.md) guides cover storing and replaying
+results in an operator-owned warehouse. Persistence is explicitly configured;
+a detector invocation does not store its output automatically.
 
-![Agentic SOC orchestrator — LangGraph owns workflow; skills own trust rails.](docs/images/agentic-soc-orchestrator.svg)
+## Explore further
 
-</details>
-
-## Data lakes
-
-Closed-loop lake packs for operator-owned warehouses:
-
-- **ClickHouse** — [`docs/CLICKHOUSE_DATA_LAKE.md`](docs/CLICKHOUSE_DATA_LAKE.md) · [`packs/clickhouse/`](packs/clickhouse/)
-- **Snowflake** — [`docs/SNOWFLAKE_DATA_LAKE.md`](docs/SNOWFLAKE_DATA_LAKE.md) · [`packs/snowflake/`](packs/snowflake/)
-
-Write with `sink-*-jsonl` and replay with `source-*-query`. Route audit records
-through a configured sink when composing a closed loop; persistence is not
-automatically enabled by invoking a detector.
-
-## Trust · compliance · more
-
-| Topic | Doc |
-|---|---|
-| Trust posture | [Security policy](SECURITY.md) · [Security controls](SECURITY_BAR.md) |
-| Fixture provenance | [Synthetic scenarios](skills/detection-engineering/golden/README.md) · [Captured-traffic evidence status](skills/detection-engineering/captured/README.md) |
-| Framework mappings | [Mapping methodology](docs/FRAMEWORK_MAPPINGS.md) |
-| Security grades | [Security grades](docs/SECURITY_GRADES.md) |
-| Install | [Installation guide](docs/INSTALL.md) |
-| Supply chain | [Supply chain](docs/SUPPLY_CHAIN.md) |
-
-<details>
-<summary><b>Closed-loop coverage</b> — detections with paired remediation</summary>
-
-![Closed-loop coverage summary](docs/images/coverage-matrix-summary.svg)
-
-Full per-skill matrix: [Framework coverage](docs/FRAMEWORK_COVERAGE.md) · [`docs/images/coverage-matrix.svg`](docs/images/coverage-matrix.svg)
-
-</details>
-
-
+- [Skill catalog](docs/SKILL_INDEX.md) — choose a tool and read its contract.
+- [Framework coverage](docs/FRAMEWORK_COVERAGE.md) — inspect ATT&CK, ATLAS and benchmark mappings.
+- [SOC workflows](docs/HARNESS.md) — compose investigation and approved response.
+- [Security policy](SECURITY.md) and [controls](SECURITY_BAR.md) — understand safeguards and reporting.
+- [Documentation index](docs/README.md) — find installation, testing, supply-chain and operating guides.
 
 ## Roadmap · contributing
 
-Roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md) · issues [#253](../../issues/253) · [#254](../../issues/254) · [#255](../../issues/255). PRs: [`CONTRIBUTING.md`](CONTRIBUTING.md). Apache 2.0.
+[Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE)
 
-Companion scanner: [`agent-bom`](https://github.com/msaad00/agent-bom).
+Companion scanner: [agent-bom](https://github.com/msaad00/agent-bom).

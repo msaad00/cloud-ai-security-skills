@@ -79,14 +79,16 @@ def main() -> int:
     candidates: list[str | None] = [
         check(readme, r"(\d+)\s+deterministic security skills", total, "README total"),
         check(readme, r"(\d+)\s+composable skills", total, "README intro total"),
-        check(readme, r"\| Ingest \| (\d+) \|", layers["ingestion"], "README ingest"),
-        check(readme, r"\| Discover \| (\d+) \|", layers["discovery"], "README discover"),
-        check(readme, r"\| Detect \| (\d+) \|", layers["detection"], "README detect"),
-        check(readme, r"\| Evaluate \| (\d+) \|", layers["evaluation"], "README evaluate"),
-        check(readme, r"\| Remediate \| (\d+) \|", layers["remediation"], "README remediate"),
-        check(readme, r"\| View \| (\d+) \|", layers["view"], "README view"),
-        check(readme, r"\| Output \| (\d+) \|", layers["output"], "README output"),
-        check(readme, r"\| Sources \| (\d+) \|", layers["sources"], "README sources"),
+        check(readme, r"<strong>Ingest: (\d+)</strong>", layers["ingestion"], "README ingest"),
+        check(readme, r"<strong>Discover: (\d+)</strong>", layers["discovery"], "README discover"),
+        check(readme, r"<strong>Detect: (\d+)</strong>", layers["detection"], "README detect"),
+        check(readme, r"<strong>Evaluate: (\d+)</strong>", layers["evaluation"], "README evaluate"),
+        check(
+            readme, r"<strong>Remediate: (\d+)</strong>", layers["remediation"], "README remediate"
+        ),
+        check(readme, r"<strong>View: (\d+)</strong>", layers["view"], "README view"),
+        check(readme, r"<strong>Output: (\d+)</strong>", layers["output"], "README output"),
+        check(readme, r"<strong>Sources: (\d+)</strong>", layers["sources"], "README sources"),
         check(skill_index, r"The same (\d+) skill bundles", total, "SKILL_INDEX total"),
         check(
             agents,

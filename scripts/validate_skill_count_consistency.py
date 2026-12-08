@@ -32,14 +32,14 @@ CLAIMS: list[Claim] = [
     # README.md claims
     (REPO_ROOT / "README.md", r"(\d+) deterministic security skills", "total"),
     (REPO_ROOT / "README.md", r"(\d+) composable skills", "total"),
-    (REPO_ROOT / "README.md", r"\| Ingest \| (\d+) \|", "ingest_only"),
-    (REPO_ROOT / "README.md", r"\| Discover \| (\d+) \|", "discovery"),
-    (REPO_ROOT / "README.md", r"\| Detect \| (\d+) \|", "detection"),
-    (REPO_ROOT / "README.md", r"\| Evaluate \| (\d+) \|", "evaluation"),
-    (REPO_ROOT / "README.md", r"\| Remediate \| (\d+) \|", "remediation"),
-    (REPO_ROOT / "README.md", r"\| View \| (\d+) \|", "view"),
-    (REPO_ROOT / "README.md", r"\| Output \| (\d+) \|", "output"),
-    (REPO_ROOT / "README.md", r"\| Sources \| (\d+) \|", "sources"),
+    (REPO_ROOT / "README.md", r"<strong>Ingest: (\d+)</strong>", "ingest_only"),
+    (REPO_ROOT / "README.md", r"<strong>Discover: (\d+)</strong>", "discovery"),
+    (REPO_ROOT / "README.md", r"<strong>Detect: (\d+)</strong>", "detection"),
+    (REPO_ROOT / "README.md", r"<strong>Evaluate: (\d+)</strong>", "evaluation"),
+    (REPO_ROOT / "README.md", r"<strong>Remediate: (\d+)</strong>", "remediation"),
+    (REPO_ROOT / "README.md", r"<strong>View: (\d+)</strong>", "view"),
+    (REPO_ROOT / "README.md", r"<strong>Output: (\d+)</strong>", "output"),
+    (REPO_ROOT / "README.md", r"<strong>Sources: (\d+)</strong>", "sources"),
     # The L3 Detect mermaid claim was removed when both README mermaids were
     # replaced by docs/images/*.svg in #248 phase 1. Count-bearing SVG text and
     # descriptions are now checked directly because these visuals are source SVG.
