@@ -666,3 +666,20 @@ def test_accounts_reusing_session_and_destination_keep_distinct_findings():
             assert len(set(ids)) == 2
             assert list(detect(anchors + flows + flows, output_format=output)) == findings
             assert list(detect(list(reversed(anchors + flows)), output_format=output)) == findings
+
+
+def test_explicit_denial_overrides_traffic_activity():
+    for action in (0, 2, 99, True, "1", None):
+        flow = _flow()
+        flow["action_id"] = action
+        assert list(detect([_anchor_event(), flow])) == []
+    flow = _native_flow(disposition="DENIED")
+    flow["activity_id"] = 6
+    assert list(detect([_native_anchor(), flow])) == []
+
+
+def test_allowed_and_observed_traffic_still_correlate():
+    for action in (1, 3):
+        flow = _flow()
+        flow["action_id"] = action
+        assert len(list(detect([_anchor_event(), flow]))) == 1

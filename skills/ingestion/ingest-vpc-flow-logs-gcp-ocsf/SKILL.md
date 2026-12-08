@@ -84,6 +84,21 @@ python skills/ingestion/ingest-vpc-flow-logs-gcp-ocsf/src/ingest.py --output-for
 
 ## Notes
 
-- `disposition` maps to OCSF activity IDs where present; when absent, records default to accepted traffic
+- missing GCP `disposition` emits Traffic with `action_id: 3` (Observed), without claiming a firewall allow decision
 - byte and packet counters are aggregated across both directions when both are present
 - timestamps preserve flow `start_time` / `end_time` when the source provides them
+
+## Network decision compatibility
+
+Traffic reports use `activity_id: 6` for both allowed and denied traffic.
+The security-control `action_id` carries the decision: `1` Allowed, `2` Denied,
+`0` Unknown (GCP records without a disposition use `3` Observed).
+OCSF output declares `metadata.profiles: ["security_control"]`; native output
+preserves `action_id` and the source `disposition`. `status_id: 1` describes
+successful reporting, not permission to traverse the network.
+
+Earlier versions incorrectly emitted denied traffic as `activity_id: 7`
+(which OCSF defines as Listen). Reingest raw logs to correct historical rows;
+do not rewrite every activity 7, since genuine Listen events exist. Source
+event UIDs stay unchanged. Update downstream allow/deny filters to use
+`action_id`; activity 6 alone does not establish an allowed connection.

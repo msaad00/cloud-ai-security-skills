@@ -31,7 +31,6 @@ CATEGORY_NAME = "Network Activity"
 
 ACTIVITY_UNKNOWN = 0
 ACTIVITY_TRAFFIC = 6
-ACTIVITY_DENIED = 7
 
 SEVERITY_INFORMATIONAL = 1
 STATUS_SUCCESS = 1
@@ -55,8 +54,8 @@ def activity_id_for_decision(value: str | None) -> int:
     mapping = {
         "A": ACTIVITY_TRAFFIC,
         "ALLOW": ACTIVITY_TRAFFIC,
-        "D": ACTIVITY_DENIED,
-        "DENY": ACTIVITY_DENIED,
+        "D": ACTIVITY_TRAFFIC,
+        "DENY": ACTIVITY_TRAFFIC,
     }
     if value is None or value == "":
         return ACTIVITY_UNKNOWN
@@ -201,10 +200,12 @@ def _build_canonical_record(
         "activity_id": activity_id,
         "activity_name": {
             ACTIVITY_TRAFFIC: "traffic",
-            ACTIVITY_DENIED: "denied",
             ACTIVITY_UNKNOWN: "unknown",
         }.get(activity_id, "unknown"),
         "status_id": STATUS_SUCCESS,
+        "action_id": {"A": 1, "ALLOW": 1, "D": 2, "DENY": 2}.get(
+            (tuple_data.get("decision") or "").upper(), 0
+        ),
         "status": "success",
         "src": src,
         "dst": dst,
@@ -232,9 +233,11 @@ def _render_ocsf_record(canonical: dict[str, Any]) -> dict[str, Any]:
         "type_uid": CLASS_UID * 100 + canonical["activity_id"],
         "severity_id": SEVERITY_INFORMATIONAL,
         "status_id": STATUS_SUCCESS,
+        "action_id": canonical["action_id"],
         "time": canonical["time_ms"],
         "metadata": {
             "version": OCSF_VERSION,
+            "profiles": ["security_control"],
             "uid": canonical["event_uid"],
             "product": {
                 "name": "cloud-ai-security-skills",

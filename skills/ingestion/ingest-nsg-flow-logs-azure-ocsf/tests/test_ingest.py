@@ -12,7 +12,6 @@ assert _SPEC and _SPEC.loader
 _INGEST = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_INGEST)
 
-ACTIVITY_DENIED = _INGEST.ACTIVITY_DENIED
 ACTIVITY_TRAFFIC = _INGEST.ACTIVITY_TRAFFIC
 CATEGORY_UID = _INGEST.CATEGORY_UID
 CLASS_UID = _INGEST.CLASS_UID
@@ -44,7 +43,7 @@ class TestHelpers:
 
     def test_activity(self):
         assert activity_id_for_decision("A") == ACTIVITY_TRAFFIC
-        assert activity_id_for_decision("D") == ACTIVITY_DENIED
+        assert activity_id_for_decision("D") == ACTIVITY_TRAFFIC
 
     def test_subscription(self):
         rid = "/SUBSCRIPTIONS/00000000-0000-0000-0000-000000000000/RESOURCEGROUPS/rg/providers/MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/web-nsg"

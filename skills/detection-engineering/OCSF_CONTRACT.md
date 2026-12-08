@@ -359,3 +359,12 @@ This contract was originally drafted against OCSF 1.3 in error — 1.3 was super
 3. **`status_id` is recommended, not required** on Detection Finding. We continue to set it to `1` (Success) for parity across skills.
 
 Application Activity (6002) fields relevant to this category are unchanged between 1.3 and 1.8, so the ingest skill's output layout only needed a `metadata.version` bump.
+
+## Network flow decisions (4001)
+
+The shared validator pins Network Activity to category `4` and activity IDs
+`0, 1, 2, 3, 4, 5, 6, 7, 99`. Activity `6` means Traffic and `7` means Listen.
+AWS, GCP and Azure flow ingestors use the `security_control` profile to carry
+`action_id` (`1` Allowed, `2` Denied, `3` Observed, `0` Unknown) independently
+of activity. Consumers must not equate activity `6` with an allow decision.
+See each flow skill's compatibility notes before replaying older records.

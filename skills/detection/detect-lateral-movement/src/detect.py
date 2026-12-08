@@ -256,6 +256,9 @@ def _normalize_native_event(event: dict[str, Any]) -> dict[str, Any] | None:
         else:
             return None
 
+    dst_port = event.get("dst_port")
+    if dst_port is None:
+        dst_port = (event.get("dst") or {}).get("port")
     normalized: dict[str, Any] = {
         "source_format": "native",
         "event_kind": record_type,
@@ -277,11 +280,20 @@ def _normalize_native_event(event: dict[str, Any]) -> dict[str, Any] | None:
         ),
         "operation": str(event.get("operation") or event.get("api_operation") or ""),
         "service_name": str(event.get("service_name") or event.get("api_service") or ""),
-        "src_ip": str(event.get("src_ip") or ""),
-        "src_instance_uid": str(event.get("src_instance_uid") or event.get("instance_uid") or ""),
-        "dst_ip": str(event.get("dst_ip") or ""),
-        "dst_port": int(event["dst_port"]) if event.get("dst_port") is not None else None,
-        "traffic_bytes": _safe_int(event.get("traffic_bytes") or event.get("bytes")),
+        "src_ip": str(event.get("src_ip") or (event.get("src") or {}).get("ip") or ""),
+        "src_instance_uid": str(
+            event.get("src_instance_uid")
+            or event.get("instance_uid")
+            or (event.get("src") or {}).get("instance_uid")
+            or ""
+        ),
+        "dst_ip": str(event.get("dst_ip") or (event.get("dst") or {}).get("ip") or ""),
+        "dst_port": int(dst_port) if dst_port is not None else None,
+        "traffic_bytes": _safe_int(
+            event.get("traffic_bytes")
+            or event.get("bytes")
+            or (event.get("traffic") or {}).get("bytes")
+        ),
         "activity_id": _safe_int(event.get("activity_id")),
         "disposition": str(event.get("disposition") or ""),
         "raw": event,
@@ -578,6 +590,21 @@ def _is_candidate_flow(event: dict[str, Any]) -> bool:
         event["event_kind"] != "network_activity"
         or int(event["activity_id"]) != NET_ACTIVITY_ACCEPT
     ):
+        return False
+    # Activity 6 means a traffic report, not an allow decision. Older records
+    # omit action_id; retain compatibility, but explicit denials always win.
+    raw = event["raw"]
+    if "action_id" in raw and (type(raw["action_id"]) is not int or raw["action_id"] not in {1, 3}):
+        return False
+    if str(raw.get("disposition") or "").upper() in {
+        "D",
+        "DENY",
+        "DENIED",
+        "REJECT",
+        "REJECTED",
+        "BLOCKED",
+        "DROPPED",
+    }:
         return False
     if _safe_int(event["traffic_bytes"]) < _min_bytes():
         return False

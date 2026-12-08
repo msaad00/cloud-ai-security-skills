@@ -12,3 +12,6 @@
 ## Required permissions
 
 No AWS API permissions are required by this skill itself. It reads already-exported flow log records from stdin or local files.
+
+- OCSF 1.8 Network Activity enum: https://schema.ocsf.io/1.8.0/classes/network_activity
+- OCSF 1.8 security-control actions: https://schema.ocsf.io/1.8.0/profiles/security_control
