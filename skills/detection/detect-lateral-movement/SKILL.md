@@ -65,9 +65,9 @@ One pass over a merged normalized stream of API activity + network activity. The
    - `activity_id == 6` (Traffic ACCEPT — only successful flows count)
    - `dst_endpoint.ip` is **RFC1918 internal** (east-west, not egress to the internet)
    - `traffic.bytes >= 1024` (filter out scan probes — real data transfer threshold)
-3. Emit one finding per distinct `(provider, session_uid, dst_endpoint.ip, dst_endpoint.port)` tuple
+3. Emit one finding per distinct `(anchor provider/account, flow provider/account, session_uid, destination IP/port)` tuple
 
-**Stateless per-run, deterministic UIDs.** Findings are keyed on `(session_uid, dst_ip, dst_port)` so re-running on the same merged stream produces byte-identical output.
+**Stateless per-run, deterministic UIDs.** Finding identity includes both anchor and flow provider/account scope, session and destination. Missing scope remains explicit; it is not proof of tenant isolation. Replaying the same stream produces the same IDs.
 
 ## Cross-cloud identity coverage today
 
@@ -179,7 +179,7 @@ The output includes:
 - `finding_info.attacks[]` — two techniques populated per MITRE v14:
   - **T1021** Remote Services (Lateral Movement tactic, TA0008)
   - **T1078.004** Valid Accounts: Cloud Accounts (Defense Evasion / Persistence / Privilege Escalation / Initial Access — v14 lists multiple tactics for this technique; we pin Persistence as the primary)
-- `finding_info.uid` — deterministic (`det-lm-<provider-hash>-<session-hash>-<dst-hash>`)
+- `finding_info.uid` — deterministic (`det-lm-v2-<128-bit-hash>`)
 - `finding_info.types[]` — `["cloud-lateral-movement"]`
 - `observables[]` — provider, account, session uid, source principal, anchor operation, source instance, destination IP, destination port, bytes transferred, correlation window
 
@@ -224,3 +224,18 @@ Golden fixture parity: `../../detection-engineering/golden/lateral_movement_inpu
 - [`OCSF_CONTRACT.md`](../../detection-engineering/OCSF_CONTRACT.md) — the wire contract both upstream ingest skills honour
 - `convert-ocsf-to-sarif` — downstream view layer
 - `RUNBOOK.md` (this skill) — triage flow when a finding fires
+
+
+## Finding identity migration
+
+The Python detector now uses account-scoped `det-lm-v2-` identities. Earlier
+IDs omitted account scope and used short component hashes; a merged stream
+could suppress findings from a second account with the same session and
+private destination. The scan cursor and deduplication key now preserve scope
+on both sides of the correlation, including shared flows with missing accounts.
+
+Replaying historical inputs produces new finding IDs. Retain old evidence;
+version downstream deduplication or reprocess a bounded partition rather than
+assuming old and new IDs match. Warehouse SQL packs have separate query and
+identity contracts; this change does not migrate stored SQL-pack results.
+Detection predicates and ATT&CK mappings are unchanged.

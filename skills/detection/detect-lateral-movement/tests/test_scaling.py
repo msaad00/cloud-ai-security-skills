@@ -1,7 +1,7 @@
 """Dense-input parity and scaling tests for detect-lateral-movement.
 
-The parity digest was captured from the detector before the timeline
-rewrite, so any change in findings or their serialized bytes fails here.
+The scoped-identity digest pins serialized output; a simple exhaustive
+reference also verifies that the optimized scan does not suppress accounts.
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ TEMPLATES = [
 ANCHOR, FLOW = TEMPLATES[0], TEMPLATES[1]
 BASE_MS = ANCHOR["time"]
 PARITY_EVENTS = 3000
-PARITY_FINDINGS = 840
-PARITY_SHA256 = "6a22a4f473f59fe907eb24429f37c73e7aaeaa8f16b55f837ac9c79edda6ddc6"
+PARITY_FINDINGS = 1923
+PARITY_SHA256 = "7576819cd2a8a4ae10e12367b73c5b2b6272272a04644433d88095b1b5449bf0"
 
 
 def _anchor(i: int, time_ms: int, session: str, account: str | None) -> dict:
@@ -92,7 +92,7 @@ def _best_time(n: int) -> float:
     return best
 
 
-def test_mixed_output_matches_pre_rewrite_digest():
+def test_mixed_output_matches_scoped_identity_digest():
     lines = _serialize(detect(mixed_events(PARITY_EVENTS)))
     digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
     assert (len(lines), digest) == (PARITY_FINDINGS, PARITY_SHA256)
@@ -111,3 +111,41 @@ def test_dense_session_scales_near_linearly():
             break
     # 4x the events; anchors x destinations shows up as ~16x. Bound is generous for CI noise.
     assert min(ratios) <= 8, f"5k->20k ratios across attempts: {ratios}"
+
+
+def test_optimized_scan_matches_exhaustive_scoped_reference():
+    import detect as module
+
+    events = [module._normalize_event(event) for event in mixed_events(PARITY_EVENTS)]
+    anchors = sorted(
+        (e for e in events if module.is_identity_pivot_anchor(e)), key=lambda e: e["time_ms"]
+    )
+    flows = sorted((e for e in events if module._is_candidate_flow(e)), key=lambda e: e["time_ms"])
+    expected = {}
+    for anchor in anchors:
+        for flow in flows:
+            if not 0 <= flow["time_ms"] - anchor["time_ms"] <= module.CORRELATION_WINDOW_MS:
+                continue
+            if anchor["provider"] and anchor["provider"] != flow["provider"]:
+                continue
+            if (
+                anchor["account_uid"]
+                and flow["account_uid"]
+                and anchor["account_uid"] != flow["account_uid"]
+            ):
+                continue
+            key = (
+                anchor["provider"],
+                anchor["account_uid"],
+                flow["provider"],
+                flow["account_uid"],
+                anchor["session_uid"],
+                flow["dst_ip"],
+                flow["dst_port"],
+            )
+            if key not in expected:
+                expected[key] = module._build_native_finding(anchor_event=anchor, flow_event=flow)
+    actual = list(detect(mixed_events(PARITY_EVENTS), output_format="native"))
+    assert sorted(actual, key=lambda f: f["finding_uid"]) == sorted(
+        expected.values(), key=lambda f: f["finding_uid"]
+    )
