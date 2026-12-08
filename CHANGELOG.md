@@ -19,6 +19,11 @@ The format is loosely based on Keep a Changelog.
 
 ### Fixed
 
+- Lateral-movement correlation now preserves provider/account scope in scan
+  cursors, deduplication and 128-bit `det-lm-v2-` finding IDs. Accounts reusing a
+  session and destination no longer suppress one another. Historical replay
+  changes IDs; see the detector's finding identity migration notes.
+
 - Default MCP stdio now accepts standard newline-delimited JSON-RPC, fixing
   real-client initialization timeouts. Existing Content-Length custom clients
   remain supported with framing fixed per connection. Input bounds and

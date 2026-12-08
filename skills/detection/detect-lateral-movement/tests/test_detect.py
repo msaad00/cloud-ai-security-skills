@@ -646,3 +646,23 @@ class TestGoldenFixture:
         for f in findings:
             obs = {o["name"]: o["value"] for o in f["observables"]}
             assert obs["dst.ip"] != "10.0.4.99"
+
+
+def test_accounts_reusing_session_and_destination_keep_distinct_findings():
+    for shared_flow_account in (False, True):
+        anchors = [_anchor_event(account=account) for account in ("account-a", "account-b")]
+        flows = (
+            [_flow(account="")]
+            if shared_flow_account
+            else [_flow(account=account) for account in ("account-a", "account-b")]
+        )
+        for output in ("native", "ocsf"):
+            findings = list(detect(anchors + flows, output_format=output))
+            assert len(findings) == 2
+            ids = [
+                f["finding_uid"] if output == "native" else f["finding_info"]["uid"]
+                for f in findings
+            ]
+            assert len(set(ids)) == 2
+            assert list(detect(anchors + flows + flows, output_format=output)) == findings
+            assert list(detect(list(reversed(anchors + flows)), output_format=output)) == findings

@@ -5,7 +5,7 @@ Reads a merged JSONL stream containing either:
   - native canonical-ish events from supported upstream skills
 
 Emits OCSF 1.8 Detection Finding (class 2004) for each distinct
-(provider, session, internal destination) tuple where a privileged-identity
+(anchor/flow provider and account, session, internal destination) tuple where a privileged-identity
 anchor precedes a meaningful east-west flow within the correlation window.
 
 Contract: see ../OCSF_CONTRACT.md
@@ -189,8 +189,21 @@ def is_rfc1918(ip_str: str) -> bool:
     return any(ip in net for net in _PRIVATE_NETWORKS)
 
 
-def _short(s: str) -> str:
-    return hashlib.sha256((s or "").encode()).hexdigest()[:8]
+def _correlation_key(anchor: dict[str, Any], flow: dict[str, Any]) -> str:
+    # Preserve known and unknown scope separately; session names and private
+    # destinations can be reused across accounts. JSON avoids delimiter aliases.
+    return json.dumps(
+        [
+            anchor["provider"],
+            anchor["account_uid"],
+            flow["provider"],
+            flow["account_uid"],
+            anchor["session_uid"],
+            flow["dst_ip"],
+            flow["dst_port"],
+        ],
+        separators=(",", ":"),
+    )
 
 
 def _provider_display(provider: str) -> str:
@@ -393,7 +406,6 @@ def _build_native_finding(
     principal = str(anchor_event["actor_name"])
     provider_code = str(anchor_event["provider"])
     provider = _provider_display(provider_code)
-    provider_key = (provider_code or "cloud").lower()
     account = str(anchor_event["account_uid"])
     dst_ip = str(flow_event["dst_ip"])
     dst_port = flow_event["dst_port"]
@@ -403,8 +415,8 @@ def _build_native_finding(
     operation = str(anchor_event["operation"])
     correlation_window_ms = _correlation_window_ms()
 
-    dst_key = f"{dst_ip}:{dst_port}"
-    uid = f"det-lm-{_short(provider_key)}-{_short(session)}-{_short(dst_key)}"
+    material = _correlation_key(anchor_event, flow_event)
+    uid = "det-lm-v2-" + hashlib.sha256(material.encode("utf-8")).hexdigest()[:32]
 
     desc = (
         f"Principal '{principal}' triggered identity pivot operation '{operation}' "
@@ -622,7 +634,7 @@ def _iter_matching_flow_buckets(
 def detect(
     events: Iterable[dict[str, Any]], output_format: str = "ocsf"
 ) -> Iterable[dict[str, Any]]:
-    """Walk a merged stream. Yield one finding per (session, dst) pair.
+    """Walk a merged stream. Yield one finding per scoped (session, dst) pair.
 
     Deterministic output order: findings are yielded in anchor-event-time
     order (then by dst IP and port as tiebreaker).
@@ -645,11 +657,11 @@ def detect(
     seen: set[str] = set()
     findings: list[dict[str, Any]] = []
     window_ms = _correlation_window_ms()
-    # Anchors are visited in time order, so for one (provider, session,
+    # Anchors are visited in time order, so for one (provider, account, session,
     # timeline) the window [anchor_time, window_end] only moves forward.
     # Flows before `scanned_to` were already visited for that session and
     # their dedup keys are in `seen`, so each flow is scanned once per session.
-    scanned_to: dict[tuple[str, str, int], int] = {}
+    scanned_to: dict[tuple[str, str, str, int], int] = {}
 
     for anchor in identity_anchors:
         anchor_time = int(anchor["time_ms"])
@@ -661,7 +673,7 @@ def detect(
         for timeline in _iter_matching_flow_buckets(indexed_flows, anchor_provider, anchor_account):
             times: list[int] = timeline["times"]
             flows: list[dict[str, Any]] = timeline["flows"]
-            cursor = (anchor_provider, session, id(timeline))
+            cursor = (anchor_provider, anchor_account, session, id(timeline))
             start = max(bisect_left(times, anchor_time), scanned_to.get(cursor, 0))
             end = bisect_right(times, window_end)
             if start >= end:
@@ -670,7 +682,7 @@ def detect(
             for index in range(start, end):
                 flow = flows[index]
                 # Time order means the first unseen (dst, port) is its earliest flow.
-                dedup_key = f"{anchor_provider}|{session}|{flow['dst_ip']}|{flow['dst_port']}"
+                dedup_key = _correlation_key(anchor, flow)
                 if dedup_key in seen:
                     continue
                 native_finding = _build_native_finding(anchor_event=anchor, flow_event=flow)
@@ -683,7 +695,7 @@ def detect(
                     else native_finding
                 )
 
-    # Final deterministic ordering by anchor time, dst ip, dst port
+    # Scope-aware deterministic ordering, including otherwise identical accounts.
     findings.sort(
         key=lambda f: (
             str(
@@ -693,6 +705,7 @@ def detect(
                     "",
                 )
             ),
+            str(f.get("finding_uid") or f.get("finding_info", {}).get("uid", "")),
             str(
                 f.get("session_uid")
                 or next(
