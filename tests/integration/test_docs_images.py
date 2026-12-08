@@ -38,7 +38,13 @@ def test_readme_embedded_svgs_exist_and_parse():
     embedded = README_IMAGE_RE.findall(readme) + re.findall(
         r'(?:src|srcset)="(docs/images/[^" ]+\.svg)"', readme
     )
-    assert "docs/images/closed-loop-flow.svg" in embedded
+    assert {
+        "docs/images/hero-banner.svg",
+        "docs/images/access-key-walkthrough.svg",
+        "docs/images/access-key-walkthrough-mobile.svg",
+        "docs/images/runtime-architecture.svg",
+        "docs/images/runtime-architecture-mobile.svg",
+    } <= set(embedded)
     for rel in embedded:
         path = ROOT / rel
         assert path.is_file(), f"README embeds missing image {rel}"
