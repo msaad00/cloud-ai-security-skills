@@ -3,13 +3,16 @@
 Setup for OpenAI Codex CLI and the Codex IDE extensions (VS Code, JetBrains)
 against the repo's MCP server.
 
+First run the [local setup check](../AGENT_QUICKSTART.md#check-local-setup-first)
+and use the verified interpreter path below.
+
 ## CLI setup
 
 Codex CLI reads MCP servers from `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.cloud-ai-security-skills]
-command = "python3"
+command = "/absolute/path/to/cloud-ai-security-skills/.venv/bin/python"
 args = ["/absolute/path/to/cloud-ai-security-skills/mcp-server/src/server.py"]
 ```
 
@@ -17,13 +20,13 @@ Verify:
 
 ```bash
 codex mcp list
-# cloud-ai-security-skills  (stdio, N tools)
+# Confirms registration; use the local setup check for a live handshake.
 ```
 
 Start a session with skills available:
 
 ```bash
-codex chat --mcp cloud-ai-security-skills
+codex
 ```
 
 ## IDE extension setup
@@ -36,7 +39,7 @@ VS Code, `Restart IDE` in JetBrains) to pick up the new MCP entry.
 
 ```toml
 [mcp_servers.cloud-ai-security-skills]
-command = "python3"
+command = "/absolute/path/to/cloud-ai-security-skills/.venv/bin/python"
 args = ["/absolute/path/.../mcp-server/src/server.py"]
 env = { CLOUD_SECURITY_MCP_ALLOWED_SKILLS = "ingest-cloudtrail-ocsf,ingest-vpc-flow-logs-ocsf,detect-lateral-movement,detect-privilege-escalation-k8s" }
 ```
@@ -46,7 +49,7 @@ model cannot call what isn't in its tool registry.
 
 ## Codex-specific quirks
 
-- Codex CLI caches the tool list per session — restart the `codex chat`
+- Codex CLI caches the tool list per session — restart the `codex`
   process after editing `config.toml`.
 - If `python3` is behind a pyenv shim, prefer the absolute interpreter path
   (e.g. `/Users/you/.pyenv/versions/3.11.9/bin/python3`) to avoid PATH
