@@ -135,3 +135,16 @@ These are per-child capture limits, not whole-process RSS guarantees. Parsing,
 response serialization, concurrent requests and downstream clients add memory.
 Keep request/batch and aggregate admission limits; raising a capture limit is
 an operator sizing decision. No new thread pool or service is introduced.
+
+## Lateral-movement candidate retention
+
+The correlator now discards unrelated records during its single input pass;
+it does not retain a normalized copy of the entire export. A deterministic
+retention regression feeds 2,000 unrelated events and permits at most three
+live raw events, alongside existing exhaustive-result and dense-scaling tests.
+
+This reduces avoidable memory pressure on mixed audit streams without workers,
+threads or dependencies. It does not bound candidate or finding counts and
+is not an infinite-stream algorithm. Keep account/time-window partitioning.
+Lower retained memory is not a measured cloud-bill reduction; queue, storage,
+provider API and operator costs remain deployment-specific.

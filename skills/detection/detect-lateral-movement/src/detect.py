@@ -666,12 +666,14 @@ def detect(
     Deterministic output order: findings are yielded in anchor-event-time
     order (then by dst IP and port as tiebreaker).
     """
-    events_list = [
-        normalized for event in events if (normalized := _normalize_event(event)) is not None
-    ]
     identity_anchors: list[dict[str, Any]] = []
     candidate_flows: list[dict[str, Any]] = []
-    for ev in events_list:
+    # Keep only correlation candidates. Unrelated records may dominate exports
+    # and must not remain reachable for the lifetime of the entire batch.
+    for event in events:
+        ev = _normalize_event(event)
+        if ev is None:
+            continue
         if is_identity_pivot_anchor(ev):
             identity_anchors.append(ev)
         elif _is_candidate_flow(ev):

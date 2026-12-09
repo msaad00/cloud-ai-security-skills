@@ -149,3 +149,31 @@ def test_optimized_scan_matches_exhaustive_scoped_reference():
     assert sorted(actual, key=lambda f: f["finding_uid"]) == sorted(
         expected.values(), key=lambda f: f["finding_uid"]
     )
+
+
+def test_irrelevant_input_is_released_before_next_batch():
+    """Retention must depend on candidates, not the size of an unrelated export."""
+    import weakref
+
+    live = weakref.WeakValueDictionary()
+    peak = 0
+
+    class Event(dict):
+        pass
+
+    def unrelated_events():
+        nonlocal peak
+        for index in range(2000):
+            event = Event(
+                class_uid=6003,
+                time=BASE_MS,
+                api={"operation": "ListBuckets"},
+                cloud={"provider": "AWS"},
+            )
+            live[index] = event
+            peak = max(peak, len(live))
+            yield event
+
+    assert list(detect(unrelated_events())) == []
+    assert peak <= 3, f"retained {peak} irrelevant raw events"
+    assert len(live) == 0

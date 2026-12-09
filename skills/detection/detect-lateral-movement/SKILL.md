@@ -136,8 +136,10 @@ Operators can override the runtime thresholds without forking the skill:
 ### Batch sizing guidance
 
 This detector is designed for bounded batch windows, not as an infinite-stream
-in-memory correlator. Today it materializes the normalized event set for the
-current run before correlation.
+in-memory correlator. It consumes input once and retains only identity anchors
+and eligible flow candidates before correlation. Unrelated events are released
+as the input advances. Memory still grows with candidates and findings; use
+bounded windows even when most of an export is irrelevant.
 
 Recommended operator pattern:
 
