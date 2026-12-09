@@ -19,6 +19,13 @@ def _number(value: Any) -> bool:
     return type(value) in (int, float) and 0 <= value <= 1_000_000 and math.isfinite(value)
 
 
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    row = dict(pairs)
+    if len(row) != len(pairs):
+        raise ValueError("duplicate JSON field")
+    return row
+
+
 def summarize(stream: BinaryIO, hourly_rate: float | None = None) -> dict[str, Any]:
     if hourly_rate is not None and not _number(hourly_rate):
         raise ValueError("hourly rate must be finite and between 0 and 1000000")
@@ -37,7 +44,7 @@ def summarize(stream: BinaryIO, hourly_rate: float | None = None) -> dict[str, A
         if len(ids) >= MAX_ROWS:
             raise ValueError("sample exceeds 100000 rows")
         try:
-            row = json.loads(line)
+            row = json.loads(line, object_pairs_hook=_unique_fields)
             if not isinstance(row, dict):
                 raise ValueError
             allowed = {
@@ -67,7 +74,7 @@ def summarize(stream: BinaryIO, hourly_rate: float | None = None) -> dict[str, A
             review_minutes = row.get("review_minutes")
             if review_minutes is not None and not _number(review_minutes):
                 raise ValueError
-        except (ValueError, TypeError, UnicodeError, OverflowError):
+        except (ValueError, TypeError, UnicodeError, OverflowError, RecursionError):
             raise ValueError(f"line {line_number}: invalid or duplicate review row") from None
         ids.add(uid)
         counts["rows"] += 1

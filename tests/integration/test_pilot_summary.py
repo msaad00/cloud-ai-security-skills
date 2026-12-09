@@ -120,3 +120,16 @@ def test_cli_never_prints_partial_summary_or_private_input(tmp_path):
     assert result.returncode == 1 and result.stdout == ""
     assert "private-token" not in result.stderr and "private-secret" not in result.stderr
     assert json.loads(result.stderr)["status"] == "failed"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b'{"event_id":"private","expected":true,"expected":false,"predicted":true}',
+        b"[" * 2000 + b"0" + b"]" * 2000,
+    ],
+)
+def test_ambiguous_or_deeply_nested_json_fails_without_payload(payload):
+    with pytest.raises(ValueError, match="invalid or duplicate review row") as error:
+        PILOT.summarize(io.BytesIO(payload))
+    assert "private" not in str(error.value)
