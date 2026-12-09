@@ -31,6 +31,8 @@ only with the data owner's approval. See the [pilot guide](../ADOPTION_PILOT.md)
 - Labelled input sample selection / reviewer / sample size:
 - TP / FP / FN / unlabelled (rule matches, not maliciousness):
 - Precision / recall (or undefined with reason):
+- Optional offline summary: `scripts/summarize_pilot.py`; input hash and missing-label counts:
+- Recorded-review labor estimate / caller-supplied currency and hourly rate (or not measured):
 - Analyst dispositions: actionable / expected-approved / unresolved:
 - Setup minutes / total review minutes / investigations completed:
 - Existing-process comparison on the same scope (or not measured):
