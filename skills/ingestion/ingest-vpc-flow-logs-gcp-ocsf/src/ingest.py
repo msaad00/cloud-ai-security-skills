@@ -32,7 +32,6 @@ CATEGORY_NAME = "Network Activity"
 
 ACTIVITY_UNKNOWN = 0
 ACTIVITY_TRAFFIC = 6
-ACTIVITY_DENIED = 7
 
 SEVERITY_INFORMATIONAL = 1
 STATUS_SUCCESS = 1
@@ -63,7 +62,7 @@ def activity_id_for_disposition(disposition: str | None) -> int:
     if value in {"ACCEPT", "ALLOWED"}:
         return ACTIVITY_TRAFFIC
     if value in {"DENIED", "REJECT", "DROPPED"}:
-        return ACTIVITY_DENIED
+        return ACTIVITY_TRAFFIC
     return ACTIVITY_UNKNOWN
 
 
@@ -219,10 +218,12 @@ def _build_canonical_record(entry: dict[str, Any]) -> dict[str, Any] | None:
         "activity_id": activity_id,
         "activity_name": {
             ACTIVITY_TRAFFIC: "traffic",
-            ACTIVITY_DENIED: "denied",
             ACTIVITY_UNKNOWN: "unknown",
         }.get(activity_id, "unknown"),
         "status_id": STATUS_SUCCESS,
+        "action_id": {"ACCEPT": 1, "ALLOWED": 1, "DENIED": 2, "REJECT": 2, "DROPPED": 2, "": 3}.get(
+            (payload.get("disposition") or "").upper(), 0
+        ),
         "status": "success",
         "src": _endpoint(connection, "src", payload),
         "dst": _endpoint(connection, "dst", payload),
@@ -249,9 +250,11 @@ def _render_ocsf_record(canonical: dict[str, Any]) -> dict[str, Any]:
         "type_uid": CLASS_UID * 100 + canonical["activity_id"],
         "severity_id": SEVERITY_INFORMATIONAL,
         "status_id": STATUS_SUCCESS,
+        "action_id": canonical["action_id"],
         "time": canonical["time_ms"],
         "metadata": {
             "version": OCSF_VERSION,
+            "profiles": ["security_control"],
             "uid": canonical["event_uid"],
             "product": {
                 "name": "cloud-ai-security-skills",

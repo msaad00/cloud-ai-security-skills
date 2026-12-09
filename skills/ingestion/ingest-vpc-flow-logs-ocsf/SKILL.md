@@ -7,7 +7,7 @@ description: >-
   destination IP, ports, protocol, byte counts, packet counts, action
   (ACCEPT / REJECT), TCP flags, flow direction, and the VPC / subnet /
   ENI / instance identifiers into OCSF src_endpoint / dst_endpoint /
-  traffic / connection_info / cloud fields. Sets activity_id based on
+  traffic / connection_info / cloud fields. Separates traffic activity from the allow or deny
   action. Emits one OCSF event per flow log record. Use when the user
   mentions VPC Flow Logs, AWS network telemetry, east-west traffic, or
   wants to feed VPC Flow into a SIEM or lateral-movement detector. Do
@@ -71,9 +71,9 @@ VPC Flow Logs have an `action` field with two values: `ACCEPT` and `REJECT`. OCS
 
 | `action` | OCSF activity | id |
 |---|---|---:|
-| `ACCEPT` | Traffic (allowed) | 6 |
-| `REJECT` | Traffic Denied | 7 |
-| missing / `-` | Unknown | 0 |
+| `ACCEPT` | Traffic; `action_id: 1` (Allowed) | 6 |
+| `REJECT` | Traffic; `action_id: 2` (Denied) | 6 |
+| missing / `-` | Unknown; `action_id: 0` | 0 |
 
 ## Field mapping
 
@@ -89,7 +89,7 @@ VPC Flow Logs have an `action` field with two values: `ACCEPT` and `REJECT`. OCS
 | `tcp-flags` (bitmask) | `connection_info.tcp_flags` (comma-joined symbolic names) |
 | `start`, `end` (seconds) | `start_time` and `end_time` (ms epoch) |
 | `end` | `time` (ms epoch — the event "time" is the flow end time) |
-| `action` | derives `activity_id` per the table above |
+| `action` | derives `activity_id` and `action_id` per the table above |
 | `account-id` | `cloud.account.uid` |
 | `region` | `cloud.region` |
 | `interface-id` | `src_endpoint.interface_uid` (+ `dst_endpoint.interface_uid` for the destination side when known) |
@@ -164,3 +164,18 @@ aws logs start-query --log-group-name "/aws/vpc/flow" ... \
 ## Tests
 
 Golden fixture parity against [`../../detection-engineering/golden/vpc_flow_logs_raw_sample.log`](../../detection-engineering/golden/vpc_flow_logs_raw_sample.log) → [`../../detection-engineering/golden/vpc_flow_logs_sample.ocsf.jsonl`](../../detection-engineering/golden/vpc_flow_logs_sample.ocsf.jsonl). Plus unit tests for every field mapping, the `tcp-flags` bitmask decoder, the protocol-number table, ACCEPT vs REJECT activity mapping, header-driven vs default field order, and `NODATA` / `SKIPDATA` skipping.
+
+## Network decision compatibility
+
+Traffic reports use `activity_id: 6` for both allowed and denied traffic.
+The security-control `action_id` carries the decision: `1` Allowed, `2` Denied,
+`0` Unknown (GCP records without a disposition use `3` Observed).
+OCSF output declares `metadata.profiles: ["security_control"]`; native output
+preserves `action_id` and the source `disposition`. `status_id: 1` describes
+successful reporting, not permission to traverse the network.
+
+Earlier versions incorrectly emitted denied traffic as `activity_id: 7`
+(which OCSF defines as Listen). Reingest raw logs to correct historical rows;
+do not rewrite every activity 7, since genuine Listen events exist. Source
+event UIDs stay unchanged. Update downstream allow/deny filters to use
+`action_id`; activity 6 alone does not establish an allowed connection.

@@ -12,7 +12,6 @@ assert _SPEC and _SPEC.loader
 _INGEST = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_INGEST)
 
-ACTIVITY_DENIED = _INGEST.ACTIVITY_DENIED
 ACTIVITY_TRAFFIC = _INGEST.ACTIVITY_TRAFFIC
 CATEGORY_UID = _INGEST.CATEGORY_UID
 CLASS_UID = _INGEST.CLASS_UID
@@ -77,7 +76,7 @@ class TestHelpers:
 
     def test_disposition_to_activity(self):
         assert activity_id_for_disposition("ACCEPT") == ACTIVITY_TRAFFIC
-        assert activity_id_for_disposition("DENIED") == ACTIVITY_DENIED
+        assert activity_id_for_disposition("DENIED") == ACTIVITY_TRAFFIC
         assert activity_id_for_disposition(None) == ACTIVITY_TRAFFIC
 
     def test_parse_ts(self):
@@ -107,7 +106,7 @@ class TestConvertEntry:
 
     def test_denied_flow(self):
         event = convert_entry(_entry(disposition="DENIED"))
-        assert event["activity_id"] == ACTIVITY_DENIED
+        assert event["activity_id"] == ACTIVITY_TRAFFIC
 
     def test_skips_non_flow_record(self):
         assert convert_entry({"jsonPayload": {"foo": "bar"}}) is None

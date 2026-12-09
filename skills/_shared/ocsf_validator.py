@@ -11,7 +11,7 @@ Design:
     hardcoded from the pinned contract (`1.8.0+mcp.2026.04`) so validation
     runs the same way offline, in CI, and in a Lambda.
   - Scoped to the classes this repo actually emits: 3001, 3002, 6003, 6002,
-    4002, 2004, 2003, 5023. Unknown classes are permitted (pass-through) so
+    4001, 4002, 2004, 2003, 5023. Unknown classes are permitted (pass-through) so
     a future skill adding a new class is not blocked by the validator — just
     add the class to `CLASS_ACTIVITY_NAMES` when ready.
 
@@ -62,6 +62,7 @@ CLASS_ACTIVITY_NAMES: dict[int, tuple[int, set[int], str]] = {
     3001: (3, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 99}, "Account Change"),
     3002: (3, {0, 1, 2, 3, 4, 5, 99}, "Authentication"),
     # Network Activity
+    4001: (4, {0, 1, 2, 3, 4, 5, 6, 7, 99}, "Network Activity"),
     4002: (4, {0, 1, 2, 3, 4, 5, 6, 7, 8, 99}, "HTTP Activity"),
     # Discovery
     5023: (5, {0, 1, 2, 99}, "Cloud Resources Inventory Info"),

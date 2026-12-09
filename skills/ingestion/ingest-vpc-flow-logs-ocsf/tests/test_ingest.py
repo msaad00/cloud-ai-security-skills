@@ -12,7 +12,6 @@ assert _SPEC and _SPEC.loader
 _INGEST = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_INGEST)
 
-ACTIVITY_DENIED = _INGEST.ACTIVITY_DENIED
 ACTIVITY_TRAFFIC = _INGEST.ACTIVITY_TRAFFIC
 ACTIVITY_UNKNOWN = _INGEST.ACTIVITY_UNKNOWN
 CATEGORY_UID = _INGEST.CATEGORY_UID
@@ -101,7 +100,7 @@ class TestActivityId:
         assert activity_id_for_action("accept") == ACTIVITY_TRAFFIC
 
     def test_reject(self):
-        assert activity_id_for_action("REJECT") == ACTIVITY_DENIED
+        assert activity_id_for_action("REJECT") == ACTIVITY_TRAFFIC
 
     def test_dash(self):
         assert activity_id_for_action("-") == ACTIVITY_UNKNOWN
@@ -224,9 +223,9 @@ class TestConvertRecord:
         e = convert_record(self._base(action="ACCEPT"))
         assert e["activity_id"] == ACTIVITY_TRAFFIC
 
-    def test_reject_is_activity_7(self):
+    def test_reject_is_traffic(self):
         e = convert_record(self._base(action="REJECT"))
-        assert e["activity_id"] == ACTIVITY_DENIED
+        assert e["activity_id"] == ACTIVITY_TRAFFIC
 
     def test_nodata_returns_none(self):
         assert convert_record(self._base(**{"log-status": "NODATA"})) is None
@@ -363,7 +362,7 @@ class TestGoldenFixture:
 
     def test_fixture_has_one_reject(self):
         events = _load_jsonl(OCSF)
-        denied = [e for e in events if e["activity_id"] == ACTIVITY_DENIED]
+        denied = [e for e in events if e["action_id"] == 2]
         assert len(denied) == 1
         assert denied[0]["dst_endpoint"]["ip"] == "192.168.1.10"
 
@@ -382,3 +381,11 @@ class TestGoldenFixture:
         produced = list(ingest(RAW.read_text().splitlines(), output_format="native"))
         assert len(produced) == 5
         assert all(event["schema_mode"] == "native" for event in produced)
+
+
+def test_rejected_traffic_uses_security_control_action():
+    record = TestConvertRecord()._base(action="REJECT")
+    for convert in (convert_record, convert_record_native):
+        event = convert(record)
+        assert event["activity_id"] == 6
+        assert event["action_id"] == 2

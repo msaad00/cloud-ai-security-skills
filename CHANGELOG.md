@@ -19,6 +19,13 @@ The format is loosely based on Keep a Changelog.
 
 ### Fixed
 
+- AWS/GCP/Azure flow ingestion separates OCSF Traffic (`6`) from control actions
+  instead of labeling denials as Listen (`7`). Raw replay corrects historical
+  rows without changing source event UIDs; update decision filters to `action_id`.
+  Lateral-movement detection excludes explicit denials and reads the nested
+  native flow shape emitted by the ingestors. The shared validator now checks
+  Network Activity class/category/activity enums.
+
 - Lateral-movement correlation now preserves provider/account scope in scan
   cursors, deduplication and 128-bit `det-lm-v2-` finding IDs. Accounts reusing a
   session and destination no longer suppress one another. Historical replay

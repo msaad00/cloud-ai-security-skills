@@ -318,3 +318,19 @@ def test_blank_finding_identity_is_invalid(field):
 def test_unknown_class_still_requires_type_uid_relationship():
     errors = OCSF.validate_event(_base_auth_event(class_uid=7999, type_uid=300201))
     assert any("type_uid" in error for error in errors)
+
+
+@pytest.mark.parametrize("activity,category", [(8, 4), (6, 3)])
+def test_network_class_rejects_invalid_enum_or_category(activity, category):
+    event = _base_auth_event(
+        class_uid=4001, category_uid=category, activity_id=activity, type_uid=400100 + activity
+    )
+    assert OCSF.validate_event(event)
+
+
+@pytest.mark.parametrize("activity", [0, 1, 2, 3, 4, 5, 6, 7, 99])
+def test_network_class_accepts_pinned_activities(activity):
+    event = _base_auth_event(
+        class_uid=4001, category_uid=4, activity_id=activity, type_uid=400100 + activity
+    )
+    assert OCSF.validate_event(event) == []

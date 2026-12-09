@@ -62,7 +62,7 @@ One pass over a merged normalized stream of API activity + network activity. The
 2. Within a correlation window (default: 15 minutes), scan the Network Activity stream for flows where:
    - `cloud.provider` matches the anchor provider
    - `cloud.account.uid` matches the anchor account when both are present
-   - `activity_id == 6` (Traffic ACCEPT — only successful flows count)
+   - `activity_id == 6` (Traffic), with no explicit denial; when `action_id` is present it must be Allowed (`1`) or Observed (`3`)
    - `dst_endpoint.ip` is **RFC1918 internal** (east-west, not egress to the internet)
    - `traffic.bytes >= 1024` (filter out scan probes — real data transfer threshold)
 3. Emit one finding per distinct `(anchor provider/account, flow provider/account, session_uid, destination IP/port)` tuple
@@ -239,3 +239,12 @@ version downstream deduplication or reprocess a bounded partition rather than
 assuming old and new IDs match. Warehouse SQL packs have separate query and
 identity contracts; this change does not migrate stored SQL-pack results.
 Detection predicates and ATT&CK mappings are unchanged.
+
+### Flow decision compatibility
+
+Both OCSF and native ingestion now represent denied traffic as activity `6`
+with `action_id: 2`. The detector excludes it, including native deny disposition
+strings. Native nested `src`, `dst`, and `traffic` objects are supported alongside
+legacy flat fields. Older activity-6 records without a decision remain eligible
+for compatibility; this is not proof a firewall permitted the flow. Historical
+activity-7 records remain excluded. Reingest raw logs to correct old mappings.
