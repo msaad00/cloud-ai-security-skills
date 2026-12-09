@@ -1,6 +1,6 @@
 # Agent Quickstart
 
-Connect a client to the local skill server. First verify the interpreter,
+Give any agent these 134 skills through the local MCP server. First verify the interpreter,
 then use its absolute path in the client configuration. Replace
 `/abs/path/to/cloud-ai-security-skills` with your local clone.
 
