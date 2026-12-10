@@ -58,7 +58,7 @@ This skill correlates them.
 
 One pass over a merged normalized stream of API activity + network activity. The skill accepts OCSF input and the repo's native/canonical event shapes from supported upstream skills. For each identity-pivot anchor in the API stream:
 
-1. Record the `(cloud.provider, cloud.account.uid, actor.session.uid, time)` as an anchor
+1. Exclude failed or unknown pivot outcomes when `status_id` is provided; only integer `1` (Success) qualifies. Legacy events without `status_id` remain eligible, so missing status is not proof of success. Record the `(cloud.provider, cloud.account.uid, actor.session.uid, time)` as an anchor
 2. Within a correlation window (default: 15 minutes), scan the Network Activity stream for flows where:
    - `cloud.provider` matches the anchor provider
    - `cloud.account.uid` matches the anchor account when both are present
