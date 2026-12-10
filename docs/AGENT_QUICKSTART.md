@@ -1,11 +1,31 @@
 # Agent Quickstart
 
-Give any agent these 134 skills in under 60 seconds. Pick your client,
-paste the snippet, restart. Replace `/abs/path/to/cloud-ai-security-skills`
-with the absolute path to your local clone.
+Give any agent these 134 skills through the local MCP server. First verify the interpreter,
+then use its absolute path in the client configuration. Replace
+`/abs/path/to/cloud-ai-security-skills` with your local clone.
 
 For hosts that also discover native `SKILL.md` folders, use the optional
 [local adapter exporter](NATIVE_SKILLS.md). MCP configuration remains required.
+
+## Check local setup first
+
+From the repository root on Linux or macOS:
+
+```bash
+uv run --frozen --no-dev --group mcp python scripts/check_mcp_setup.py
+```
+
+A passing JSON report confirms a real newline-framed MCP initialize handshake
+and tool discovery using that interpreter. Use `command[0]` as the client
+configuration's executable and `command[1]` as its server argument. This avoids
+launching a different `python3` without the MCP dependency. Exit `1` includes a
+short next step for missing dependencies, a timeout or protocol failure.
+
+The check launches only the repo-owned server with a minimal environment and
+bounded output/deadline. It does not call skills, models or cloud APIs, install
+client configuration, or validate an operator's credentials and policy. Package
+installation may access the registry; the diagnostic itself is local. The
+report contains local paths: redact them before sharing publicly.
 
 ---
 

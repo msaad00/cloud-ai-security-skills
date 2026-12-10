@@ -683,3 +683,16 @@ def test_allowed_and_observed_traffic_still_correlate():
         flow = _flow()
         flow["action_id"] = action
         assert len(list(detect([_anchor_event(), flow]))) == 1
+
+
+def test_failed_identity_pivots_never_anchor_lateral_movement():
+    for anchor_factory, flow_factory in ((_anchor_event, _flow), (_native_anchor, _native_flow)):
+        for status in (0, 2, 99, True, "1", None):
+            anchor = anchor_factory()
+            anchor["status_id"] = status
+            assert not is_identity_pivot_anchor(anchor)
+            assert list(detect([anchor, flow_factory()])) == []
+        anchor = anchor_factory()
+        anchor["status_id"] = 1
+        assert is_identity_pivot_anchor(anchor)
+        assert len(list(detect([anchor, flow_factory()]))) == 1

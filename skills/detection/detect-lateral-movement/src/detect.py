@@ -261,6 +261,7 @@ def _normalize_native_event(event: dict[str, Any]) -> dict[str, Any] | None:
         dst_port = (event.get("dst") or {}).get("port")
     normalized: dict[str, Any] = {
         "source_format": "native",
+        **({"status_id": event["status_id"]} if "status_id" in event else {}),
         "event_kind": record_type,
         "provider": str(event.get("provider") or event.get("cloud_provider") or "").upper(),
         "account_uid": str(
@@ -311,6 +312,7 @@ def _normalize_ocsf_event(event: dict[str, Any]) -> dict[str, Any] | None:
         return {
             "source_format": "ocsf",
             "event_kind": "api_activity",
+            **({"status_id": event["status_id"]} if "status_id" in event else {}),
             "provider": (((event.get("cloud") or {}).get("provider")) or "").upper(),
             "account_uid": ((((event.get("cloud") or {}).get("account")) or {}).get("uid")) or "",
             "time_ms": _safe_int(event.get("time")),
@@ -359,6 +361,8 @@ def _normalize_event(event: dict[str, Any]) -> dict[str, Any] | None:
 
 def is_identity_pivot_anchor(event: dict[str, Any]) -> bool:
     """Return True when an API-activity event is a high-signal pivot anchor."""
+    if "status_id" in event and (type(event["status_id"]) is not int or event["status_id"] != 1):
+        return False
     normalized = _normalize_event(event)
     if normalized is None or normalized["event_kind"] != "api_activity":
         return False
@@ -666,12 +670,14 @@ def detect(
     Deterministic output order: findings are yielded in anchor-event-time
     order (then by dst IP and port as tiebreaker).
     """
-    events_list = [
-        normalized for event in events if (normalized := _normalize_event(event)) is not None
-    ]
     identity_anchors: list[dict[str, Any]] = []
     candidate_flows: list[dict[str, Any]] = []
-    for ev in events_list:
+    # Keep only correlation candidates. Unrelated records may dominate exports
+    # and must not remain reachable for the lifetime of the entire batch.
+    for event in events:
+        ev = _normalize_event(event)
+        if ev is None:
+            continue
         if is_identity_pivot_anchor(ev):
             identity_anchors.append(ev)
         elif _is_candidate_flow(ev):
@@ -822,7 +828,7 @@ def main(argv: list[str] | None = None) -> int:
     out_stream = sys.stdout if not args.output else open(args.output, "w", encoding="utf-8")
 
     try:
-        events = list(load_jsonl(in_stream))
+        events = load_jsonl(in_stream)
         for finding in detect(events, output_format=args.output_format):
             out_stream.write(json.dumps(finding, separators=(",", ":")) + "\n")
     except SkillError as exc:

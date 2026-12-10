@@ -8,15 +8,18 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import io
 import json
 import os
 import sys
 import time
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from detect import detect  # type: ignore[import-not-found]  # noqa: E402
+from detect import detect, main  # type: ignore[import-not-found]  # noqa: E402
 
 GOLDEN = Path(__file__).resolve().parents[3] / "detection-engineering" / "golden"
 TEMPLATES = [
@@ -149,3 +152,40 @@ def test_optimized_scan_matches_exhaustive_scoped_reference():
     assert sorted(actual, key=lambda f: f["finding_uid"]) == sorted(
         expected.values(), key=lambda f: f["finding_uid"]
     )
+
+
+@pytest.mark.parametrize("use_cli", [False, True])
+def test_irrelevant_input_is_released_before_next_batch(use_cli, monkeypatch):
+    """Retention must depend on candidates, not the size of an unrelated export."""
+    import weakref
+
+    live = weakref.WeakValueDictionary()
+    peak = 0
+
+    class Event(dict):
+        pass
+
+    def unrelated_events():
+        nonlocal peak
+        for index in range(2000):
+            event = Event(
+                class_uid=6003,
+                time=BASE_MS,
+                api={"operation": "ListBuckets"},
+                cloud={"provider": "AWS"},
+            )
+            live[index] = event
+            peak = max(peak, len(live))
+            yield event
+
+    if use_cli:
+        monkeypatch.setitem(main.__globals__, "load_jsonl", lambda _: unrelated_events())
+        monkeypatch.setattr(sys, "stdin", io.StringIO(""))
+        output = io.StringIO()
+        monkeypatch.setattr(sys, "stdout", output)
+        assert main([]) == 0
+        assert output.getvalue() == ""
+    else:
+        assert list(detect(unrelated_events())) == []
+    assert peak <= 3, f"retained {peak} irrelevant raw events"
+    assert len(live) == 0
