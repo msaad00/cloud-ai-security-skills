@@ -1,0 +1,5 @@
+{"event_id":"synthetic-1","expected":true,"predicted":true,"disposition":"actionable","traceable":true,"review_minutes":5}
+{"event_id":"synthetic-2","expected":true,"predicted":true,"disposition":"expected-approved","traceable":true,"review_minutes":2}
+{"event_id":"synthetic-3","expected":false,"predicted":true,"disposition":"unresolved","traceable":false,"review_minutes":3}
+{"event_id":"synthetic-4","expected":true,"predicted":false,"review_minutes":4}
+{"event_id":"synthetic-5","expected":false,"predicted":false,"review_minutes":1}

@@ -89,6 +89,49 @@ Labelled positives mean events that satisfy the documented detection rule,
 not necessarily malicious activity. Mark unreviewed data as unknown. Synthetic
 scorer results remain synthetic and cannot substitute for this review.
 
+## Summarize a reviewed sample locally
+
+The offline helper calculates metrics from your labels; it does not label events
+or infer malicious intent. Try the committed synthetic example first:
+
+```bash
+python scripts/summarize_pilot.py docs/examples/pilot-review.synthetic.jsonl
+```
+
+Expected: five rows, TP=2, FP=1, FN=1, TN=1, precision and recall both 2/3.
+This demonstrates the calculation, not detector performance.
+
+For a real pilot, create JSONL in your private evidence store with one row per
+independently reviewed source event (including nonmatches):
+
+```json
+{"event_id":"private-sample-alias","expected":true,"predicted":true,"disposition":"expected-approved","traceable":true,"review_minutes":2}
+```
+
+- `event_id`: unique nonblank sample identifier, at most 256 characters.
+- `expected`: analyst judgement that the documented rule should match; boolean,
+  or `null` when not reviewed. An approved operation may still be a true match.
+- `predicted`: boolean indicating whether the detector emitted a matching finding.
+  Derive it by tracing findings to source events, not by guessing from alert totals.
+- Optional `disposition`: `actionable`, `expected-approved` or `unresolved` for a
+  predicted finding. It measures usefulness independently of correctness.
+- Optional `traceable`: boolean for predicted findings; omission stays unknown.
+- Optional `review_minutes`: finite nonnegative recorded effort, never an estimate
+  silently substituted for missing time.
+
+Run `python scripts/summarize_pilot.py /private/path/review.jsonl`. Optional
+`--hourly-rate 60` uses **your supplied rate and currency** to calculate only
+recorded review labor. No default market price, setup cost, infrastructure bill
+or savings claim is assumed. Missing review time is counted separately.
+
+The helper rejects malformed/duplicate rows without emitting a partial report,
+caps rows at 100,000 and each line at 64 KiB, and never includes event IDs in its
+summary. It emits an input SHA-256 for reproducibility, not source authenticity.
+Incomplete labels or zero denominators produce `null` metrics. Recall is only
+meaningful for an independently reviewed sample that includes nonmatches;
+a findings-only export cannot measure missed detections. Counts and hashes can
+still be sensitive: review the summary before sharing. No reporting is automatic.
+
 ## Decide the next step
 
 - **Continue:** all stages succeed, collection gaps are understood, reviewed
