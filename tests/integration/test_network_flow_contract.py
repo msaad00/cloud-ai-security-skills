@@ -46,6 +46,7 @@ def test_cloud_decisions_survive_ingestion_and_correlation(skill, fixture, docum
         }[provider]
         anchor = {
             "class_uid": 6003,
+            "status_id": 1,
             "time": (flow["time_ms"] if native else flow["time"]) - 1000,
             "cloud": {"provider": provider, "account": {"uid": account}},
             "actor": {"session": {"uid": "network-contract-session"}},
@@ -56,3 +57,6 @@ def test_cloud_decisions_survive_ingestion_and_correlation(skill, fixture, docum
         flow["traffic"]["bytes"] = 4096
         findings = list(detector.detect([anchor, flow]))
         assert len(findings) == (1 if flow["action_id"] == 1 else 0)
+
+        anchor["status_id"] = 2
+        assert list(detector.detect([anchor, flow])) == []
