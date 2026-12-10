@@ -58,7 +58,7 @@ This skill correlates them.
 
 One pass over a merged normalized stream of API activity + network activity. The skill accepts OCSF input and the repo's native/canonical event shapes from supported upstream skills. For each identity-pivot anchor in the API stream:
 
-1. Record the `(cloud.provider, cloud.account.uid, actor.session.uid, time)` as an anchor
+1. Exclude failed or unknown pivot outcomes when `status_id` is provided; only integer `1` (Success) qualifies. Legacy events without `status_id` remain eligible, so missing status is not proof of success. Record the `(cloud.provider, cloud.account.uid, actor.session.uid, time)` as an anchor
 2. Within a correlation window (default: 15 minutes), scan the Network Activity stream for flows where:
    - `cloud.provider` matches the anchor provider
    - `cloud.account.uid` matches the anchor account when both are present
@@ -136,8 +136,10 @@ Operators can override the runtime thresholds without forking the skill:
 ### Batch sizing guidance
 
 This detector is designed for bounded batch windows, not as an infinite-stream
-in-memory correlator. Today it materializes the normalized event set for the
-current run before correlation.
+in-memory correlator. It consumes input once and retains only identity anchors
+and eligible flow candidates before correlation. Unrelated events are released
+as the input advances. Memory still grows with candidates and findings; use
+bounded windows even when most of an export is irrelevant.
 
 Recommended operator pattern:
 
