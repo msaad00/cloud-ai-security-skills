@@ -70,8 +70,24 @@ def severity_to_sarif_level(severity_id: int) -> str:
 # ---------------------------------------------------------------------------
 
 
+def _attacks(finding_info: dict[str, Any]) -> list[dict[str, Any]]:
+    attacks = finding_info.get("attacks")
+    if attacks is None:
+        return []
+    if not isinstance(attacks, list):
+        raise InputError("finding_info.attacks must be an array")
+    for attack in attacks:
+        if not isinstance(attack, dict):
+            raise InputError("attack mapping must be an object")
+        for field in ("technique", "tactic", "sub_technique"):
+            value = attack.get(field)
+            if value is not None and not isinstance(value, dict):
+                raise InputError("attack identifiers must be objects")
+    return attacks
+
+
 def _first_attack(finding_info: dict[str, Any]) -> dict[str, Any]:
-    attacks = finding_info.get("attacks") or []
+    attacks = _attacks(finding_info)
     return attacks[0] if attacks else {}
 
 
@@ -94,17 +110,18 @@ def _tactic_name(attack: dict[str, Any]) -> str:
 def _mitre_tags(attack: dict[str, Any]) -> list[str]:
     """Build the MITRE tag list for SARIF result/rule properties.tags."""
     tags: list[str] = []
+    framework = "atlas" if _technique_uid(attack).startswith("AML.") else "attack"
     tactic_uid = _tactic_uid(attack)
     if tactic_uid:
         # Slug-style tactic name for grep-friendliness
         tactic_slug = _tactic_name(attack).lower().replace(" ", "-")
-        tags.append(f"mitre/attack/{tactic_slug}/{tactic_uid}")
+        tags.append(f"mitre/{framework}/{tactic_slug}/{tactic_uid}")
     technique_uid = _technique_uid(attack)
     if technique_uid and technique_uid != "no-mitre":
-        tags.append(f"mitre/attack/technique/{technique_uid}")
+        tags.append(f"mitre/{framework}/technique/{technique_uid}")
     sub = (attack.get("sub_technique") or {}).get("uid")
     if sub:
-        tags.append(f"mitre/attack/sub-technique/{sub}")
+        tags.append(f"mitre/{framework}/sub-technique/{sub}")
     return tags
 
 
@@ -126,14 +143,19 @@ def _rule_for_attack(attack: dict[str, Any]) -> dict[str, Any]:
         "shortDescription": {"text": technique_name},
     }
 
+    is_atlas = technique_uid.startswith("AML.")
+    framework_name = "ATLAS" if is_atlas else "ATT&CK"
     desc_parts = []
     if tactic_uid and tactic_name:
-        desc_parts.append(f"MITRE ATT&CK tactic: {tactic_name} ({tactic_uid})")
+        desc_parts.append(f"MITRE {framework_name} tactic: {tactic_name} ({tactic_uid})")
     if technique_uid != "no-mitre":
         desc_parts.append(f"Technique: {technique_name} ({technique_uid})")
-        desc_parts.append(
-            f"Reference: https://attack.mitre.org/techniques/{technique_uid.replace('.', '/')}/"
+        reference = (
+            f"https://atlas.mitre.org/techniques/{technique_uid}"
+            if is_atlas
+            else f"https://attack.mitre.org/techniques/{technique_uid.replace('.', '/')}/"
         )
+        desc_parts.append(f"Reference: {reference}")
     if desc_parts:
         rule["fullDescription"] = {"text": " · ".join(desc_parts)}
 
@@ -204,8 +226,12 @@ def _build_result(finding: dict[str, Any]) -> dict[str, Any]:
         "detected_at_ms": finding.get("time"),
         "ocsf_class_uid": finding.get("class_uid"),
         "ocsf_severity_id": severity_id,
-        "tags": _mitre_tags(attack),
+        "tags": list(
+            dict.fromkeys(tag for mapping in _attacks(finding_info) for tag in _mitre_tags(mapping))
+        ),
     }
+    if _attacks(finding_info):
+        properties["mitre_attacks"] = _attacks(finding_info)
 
     if uid:
         properties["finding_uid"] = uid

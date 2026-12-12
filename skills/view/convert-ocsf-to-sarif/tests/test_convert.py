@@ -388,3 +388,39 @@ class TestGoldenFixture:
         doc = convert(findings)
         assert doc["$schema"].endswith("sarif-schema-2.1.0.json")
         assert doc["version"] == "2.1.0"
+
+
+def test_preserves_all_attack_mappings_and_versions_without_changing_primary_rule():
+    finding = _detection_finding()
+    secondary = {
+        "version": "v20.1",
+        "technique": {"uid": "T1562", "name": "Impair Defenses"},
+        "tactic": {"uid": "TA0112", "name": "Defense Impairment"},
+    }
+    finding["finding_info"]["attacks"].extend([secondary, secondary])
+    doc = convert([finding])
+    result = doc["runs"][0]["results"][0]
+    assert result["ruleId"] == "T1611"
+    assert result["properties"]["mitre_attacks"] == finding["finding_info"]["attacks"]
+    tags = result["properties"]["tags"]
+    assert tags.count("mitre/attack/technique/T1562") == 1
+    assert "mitre/attack/technique/T1611" in tags
+    assert len(doc["runs"][0]["results"]) == 1
+
+
+def test_atlas_rule_uses_atlas_reference_and_namespace():
+    finding = _load_jsonl(GOLDEN / "mcp_adversarial_input_pipe_findings.ocsf.jsonl")[0]
+    doc = convert([finding])
+    rule = doc["runs"][0]["tool"]["driver"]["rules"][0]
+    assert "https://atlas.mitre.org/techniques/AML.T0043" in rule["fullDescription"]["text"]
+    assert "MITRE ATLAS tactic" in rule["fullDescription"]["text"]
+    assert "mitre/atlas/technique/AML.T0043" in rule["properties"]["tags"]
+    assert not any(tag.startswith("mitre/attack/") for tag in rule["properties"]["tags"])
+
+
+@pytest.mark.parametrize("attacks", ["bad", [None], [{"technique": "bad"}]])
+def test_invalid_secondary_mapping_is_rejected(attacks):
+    finding = _detection_finding()
+    finding["finding_info"]["attacks"] = attacks
+    with pytest.raises(ValueError):
+        convert([finding])
