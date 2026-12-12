@@ -11,41 +11,50 @@ The format is loosely based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.17.0] — 2026-12-12 — Reliable pipelines and agent interoperability
+
+Pre-1.0 MINOR release with breaking identity, network mapping, and runtime
+changes. Read the [0.17 migration guide](docs/MIGRATION_0_17.md) before replay.
+
+### Changed (breaking)
+
+- Lateral-movement findings use account/provider-scoped `det-lm-v2-` IDs.
+  Update deduplication, suppression and join keys before replaying stored data.
+- AWS/GCP/Azure network flows use OCSF Traffic activity `6`; allow/deny decisions
+  belong in `action_id`. Replay raw logs and update filters that used activity `7`.
+- Library and webhook subprocess execution fails closed outside POSIX and caps
+  each output stream at 10 MiB by default. Configure finite batches and limits.
+- MCP wire JSON rejects duplicate members, non-finite/overflowed numbers, and
+  more than 64 container levels. Existing byte caps apply to both stdio framings.
+- S3 Select's Python `fetch_rows` now returns an iterator, with a 1 MiB per-record
+  bound. CLI output remains JSONL; callers must check exit status for partial reads.
+- SARIF uses `mitre/atlas` tags and ATLAS links for AML identifiers. Primary rule
+  IDs remain stable; all supplied mappings and versions are retained in properties.
+
 ### Added
 
-- Local native-skill adapter export and consistency check. Exported metadata
-  follows a small Agent Skills subset; the source checkout and MCP server
-  remain required. Original contracts and runtime permissions are unchanged.
+- Credential-free MCP prompt-injection and lateral-movement demos with evidence
+  receipts, a bounded local MCP setup check, and offline analyst pilot metrics.
+- Native skill adapter export backed by the existing local MCP tools.
+- Reproducible engineering review evidence and clearer architecture, agent,
+  deployment, performance, cost and adoption guides.
 
 ### Fixed
 
-- AWS/GCP/Azure flow ingestion separates OCSF Traffic (`6`) from control actions
-  instead of labeling denials as Listen (`7`). Raw replay corrects historical
-  rows without changing source event UIDs; update decision filters to `action_id`.
-  Lateral-movement detection excludes explicit denials and reads the nested
-  native flow shape emitted by the ingestors. The shared validator now checks
-  Network Activity class/category/activity enums.
-
-- Lateral-movement correlation now preserves provider/account scope in scan
-  cursors, deduplication and 128-bit `det-lm-v2-` finding IDs. Accounts reusing a
-  session and destination no longer suppress one another. Historical replay
-  changes IDs; see the detector's finding identity migration notes.
-
-- Default MCP stdio now accepts standard newline-delimited JSON-RPC, fixing
-  real-client initialization timeouts. Existing Content-Length custom clients
-  remain supported with framing fixed per connection. Input bounds and
-  fail-closed parsing apply to both formats.
-
-- Library and webhook ingest/sink subprocesses now cap stdout and stderr at
-  10 MiB each by default, using the shared POSIX deadline/cleanup runner.
-  Configure `SkillsClient.max_output_bytes` or `WEBHOOK_MAX_OUTPUT_BYTES` for
-  larger finite batches. Overflow fails without partial output; non-POSIX
-  library/webhook execution now fails closed. MCP text behavior is preserved.
-
-- Warm MCP workers now bound captured stdout and stderr before retaining output,
-  using a shared UTF-8 byte budget. Overflow discards partial output and retires
-  the worker; the next call starts fresh. This closes a memory-growth gap before
-  the parent reply-size check. Normal findings and mapping contracts are unchanged.
+- Standard newline-delimited MCP stdio initialization; legacy Content-Length
+  clients remain supported with framing fixed per connection.
+- Warm-worker output capture, library/webhook child output bounds, unauthenticated
+  webhook body reads, and fail-closed replay-cache capacity handling.
+- Lateral-movement correlation excludes failed identity pivots and denied flows,
+  preserves account boundaries, retains only candidate events, and rejects invalid
+  batches rather than emitting incomplete findings with successful exit status.
+- Warehouse source CLIs work without PYTHONPATH and validate SQL before connecting.
+  Source errors omit raw provider diagnostics. S3 Select reconstructs split UTF-8
+  records, streams results, and closes response streams on failure or completion.
+- SARIF preserves secondary mappings and corrects ATLAS references and tags.
+- Release source archives are built from the checked-out commit rather than an
+  unchecked HTTP response; tag/version mismatch fails before packaging, and the
+  full-lock SBOM export uses the frozen lockfile.
 
 ## [0.16.0] — 2026-12-06 — Identity and mapping integrity
 

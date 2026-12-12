@@ -18,7 +18,8 @@ Use GitHub Releases as the public download surface:
 Do not publish this to PyPI yet. `pyproject.toml` intentionally sets
 `package = false`, and dependency groups are scoped by operator surface.
 
-Before upgrading from 0.15.x, follow the [0.16 migration guide](MIGRATION_0_16.md).
+Before upgrading from 0.16.x, follow the [0.17 migration guide](MIGRATION_0_17.md).
+Upgrades from 0.15.x also require the [0.16 migration guide](MIGRATION_0_16.md).
 
 ## Download
 
@@ -28,8 +29,8 @@ Clone a signed tag:
 git clone https://github.com/msaad00/cloud-ai-security-skills.git
 cd cloud-ai-security-skills
 git fetch --tags
-git tag -v v0.16.0
-git checkout v0.16.0
+git tag -v v0.17.0
+git checkout v0.17.0
 ```
 
 Or download the source tarball from the matching GitHub Release.
@@ -39,7 +40,7 @@ Or download the source tarball from the matching GitHub Release.
 For release tarballs, verify the GitHub attestation before use:
 
 ```bash
-tag=v0.16.0
+tag=v0.17.0
 tarball="cloud-ai-security-skills-${tag}-source.tar.gz"
 
 gh attestation verify "${tarball}" \

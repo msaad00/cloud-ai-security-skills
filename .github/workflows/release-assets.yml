@@ -21,12 +21,11 @@ jobs:
     steps:
       - name: Resolve release tag
         id: meta
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
-          if [ "${{ github.event_name }}" = "release" ]; then
-            echo "tag=${{ github.event.release.tag_name }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
-          fi
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v7
         with:
@@ -39,23 +38,23 @@ jobs:
 
       - name: Export full-lock CycloneDX SBOM
         run: |
-          uv export \
+          uv export --frozen \
             --preview-features sbom-export \
             --format cyclonedx1.5 \
             --all-groups \
             --output-file cloud-ai-security-skills-full-lock.cdx.json
 
-      - name: Download signed source tarball from the release
+      - name: Build source tarball from the checked-out release commit
         env:
-          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
         run: |
-          tag="${{ steps.meta.outputs.tag }}"
-          out="cloud-ai-security-skills-${tag}-source.tar.gz"
-          curl -sSL -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/${{ github.repository }}/tarball/refs/tags/${tag}" \
-            -o "${out}"
-          ls -l "${out}"
-          echo "SOURCE_TARBALL=${out}" >> "$GITHUB_ENV"
+          set -euo pipefail
+          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          test "$RELEASE_TAG" = "v$version"
+          out="cloud-ai-security-skills-${RELEASE_TAG}-source.tar.gz"
+          git archive --format=tar --prefix="cloud-ai-security-skills-${RELEASE_TAG}/" HEAD | gzip -n > "$out"
+          tar -tzf "$out" > /dev/null
+          echo "SOURCE_TARBALL=$out" >> "$GITHUB_ENV"
 
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
@@ -90,8 +89,9 @@ jobs:
       - name: Upload signed SBOM and source-tarball set to release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
         run: |
-          gh release upload "${{ steps.meta.outputs.tag }}" \
+          gh release upload "$RELEASE_TAG" \
             cloud-ai-security-skills-full-lock.cdx.json \
             cloud-ai-security-skills-full-lock.cdx.json.sigstore.json \
             "${SOURCE_TARBALL}" \
