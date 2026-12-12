@@ -120,3 +120,12 @@ manager-injected credentials and TLS-enabled ClickHouse Cloud endpoints. Pair
 the connection with a ClickHouse role granting `SELECT` only on the sink
 tables (`security.findings_sink`, `security.events_sink`,
 `security.evidence_sink`, `security.audit_sink`) — never `*.*`.
+
+## Local preflight
+
+The documented script path works without a custom `PYTHONPATH`, including
+from another working directory when given an absolute path. `--help` does not
+require provider credentials or the optional provider SDK. Query validation
+runs before client creation; rejected SQL does not trigger authentication or
+a provider connection. Use least-privileged provider credentials for actual
+queries: the local SQL filter is not a database authorization boundary.

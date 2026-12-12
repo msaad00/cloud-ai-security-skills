@@ -6,9 +6,14 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 from typing import Any, Iterable, Iterator
 
-from skills._shared.read_only_sql import normalize_read_only_query
+REPO_ROOT = Path(__file__).resolve().parents[4]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from skills._shared.read_only_sql import normalize_read_only_query  # noqa: E402
 
 SKILL_NAME = "source-databricks-query"
 FETCH_BATCH_SIZE = 1000
@@ -53,11 +58,12 @@ def _normalize_row(row: Any, column_names: list[str]) -> dict[str, Any]:
 
 
 def fetch_rows(query: str, batch_size: int = FETCH_BATCH_SIZE) -> Iterator[dict[str, Any]]:
+    query = _normalize_query(query)
     conn = _connect()
     try:
         cursor = conn.cursor()
         try:
-            cursor.execute(_normalize_query(query))
+            cursor.execute(query)
             column_names = [column[0] for column in (cursor.description or [])]
             while rows := cursor.fetchmany(batch_size):
                 for row in rows:
