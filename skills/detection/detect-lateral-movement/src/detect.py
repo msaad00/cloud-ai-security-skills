@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import ipaddress
+import itertools
 import json
 import sys
 from bisect import bisect_left, bisect_right
@@ -28,7 +29,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from skills._shared.env import env_int  # noqa: E402
 from skills._shared.errors import ContractError, SkillError, emit_error  # noqa: E402
-from skills._shared.runtime_telemetry import emit_stderr_event  # noqa: E402
+from skills._shared.json_input import split_json_document  # noqa: E402
 from skills._shared.timestamps import emit_finding_time_missing, finding_time_ms  # noqa: E402
 
 SKILL_NAME = "detect-lateral-movement"
@@ -778,32 +779,23 @@ def _min_bytes() -> int:
 # ---------------------------------------------------------------------------
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError("non-finite JSON number")
+
+
 def load_jsonl(stream: Iterable[str]) -> Iterable[dict[str, Any]]:
-    for lineno, line in enumerate(stream, start=1):
-        line = line.strip()
-        if not line:
+    # Explicit JSONL mode preserves streaming and bounds each line to 1 MiB.
+    _, lines = split_json_document(stream, mode="jsonl")
+    for lineno, line in enumerate(lines, start=1):
+        if not line.strip():
             continue
         try:
-            obj = json.loads(line)
-        except json.JSONDecodeError as e:
-            emit_stderr_event(
-                SKILL_NAME,
-                level="warning",
-                event="json_parse_failed",
-                message=f"skipping line {lineno}: json parse failed: {e}",
-                line=lineno,
-            )
-            continue
-        if isinstance(obj, dict):
-            yield obj
-        else:
-            emit_stderr_event(
-                SKILL_NAME,
-                level="warning",
-                event="invalid_json_shape",
-                message=f"skipping line {lineno}: not a JSON object",
-                line=lineno,
-            )
+            obj = json.loads(line, parse_constant=_reject_json_constant)
+        except (ValueError, RecursionError):
+            raise ContractError(f"line {lineno}: invalid JSON object") from None
+        if not isinstance(obj, dict):
+            raise ContractError(f"line {lineno}: expected a JSON object")
+        yield obj
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -825,26 +817,31 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     in_stream = sys.stdin if not args.input else open(args.input, "r", encoding="utf-8")
-    out_stream = sys.stdout if not args.output else open(args.output, "w", encoding="utf-8")
+    out_stream = None
 
     try:
         events = load_jsonl(in_stream)
-        for finding in detect(events, output_format=args.output_format):
+        findings = iter(detect(events, output_format=args.output_format))
+        # Correlation consumes the whole batch before yielding. Prime it before
+        # opening a destination so invalid input cannot destroy an older report.
+        first = next(findings, None)
+        out_stream = sys.stdout if not args.output else open(args.output, "w", encoding="utf-8")
+        for finding in itertools.chain(() if first is None else (first,), findings):
             out_stream.write(json.dumps(finding, separators=(",", ":")) + "\n")
     except SkillError as exc:
         return emit_error(SKILL_NAME, exc)
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+    except (json.JSONDecodeError, UnicodeDecodeError):
         return emit_error(
             SKILL_NAME,
             ContractError(
-                f"input is not JSONL: {exc}",
+                "input must be UTF-8 JSONL objects",
                 hint="ensure each input line is a valid JSON object from ingest-vpc-flow-logs-ocsf or ingest-cloudtrail-ocsf",
             ),
         )
     finally:
         if args.input:
             in_stream.close()
-        if args.output:
+        if args.output and out_stream is not None:
             out_stream.close()
 
     return 0

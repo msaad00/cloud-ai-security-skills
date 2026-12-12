@@ -250,3 +250,17 @@ strings. Native nested `src`, `dst`, and `traffic` objects are supported alongsi
 legacy flat fields. Older activity-6 records without a decision remain eligible
 for compatibility; this is not proof a firewall permitted the flow. Historical
 activity-7 records remain excluded. Reingest raw logs to correct old mappings.
+
+### Input failure behavior
+
+Malformed JSON, non-object rows, non-finite JSON numbers, excessive nesting,
+invalid UTF-8 and lines larger than 1 MiB fail the batch with a nonzero exit
+and a payload-free contract error. No partial findings are emitted. Blank
+lines are allowed, and a leading UTF-8 BOM is accepted. The CLI consumes the
+batch before opening `--output`, preserving an existing report on invalid
+input, including when input and output paths are identical.
+
+Earlier versions skipped malformed/non-object rows and returned success.
+Do not treat those historical successful exits as evidence of complete input.
+Fix or quarantine corrupt exports before replay; this detector no longer
+silently salvages partial batches. Valid-input finding identities are unchanged.

@@ -7,6 +7,8 @@ import os
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from detect import (  # type: ignore[import-not-found]
@@ -591,20 +593,14 @@ class TestCrossCloudAnchors:
 
 
 class TestLoadJsonl:
-    def test_skips_malformed(self, capsys):
-        out = list(load_jsonl(['{"bad": ', '{"class_uid": 6003}']))
-        assert out == [{"class_uid": 6003}]
-        assert "skipping line 1" in capsys.readouterr().err
+    def test_malformed_batch_raises_contract_error(self):
+        from skills._shared.errors import ContractError
 
-    def test_skips_malformed_with_json_stderr(self, capsys, monkeypatch):
-        monkeypatch.setenv("SKILL_LOG_FORMAT", "json")
-        out = list(load_jsonl(['{"bad": ', '{"class_uid": 6003}']))
-        assert out == [{"class_uid": 6003}]
-        payload = json.loads(capsys.readouterr().err.strip())
-        assert payload["skill"] == SKILL_NAME
-        assert payload["level"] == "warning"
-        assert payload["event"] == "json_parse_failed"
-        assert payload["line"] == 1
+        with pytest.raises(ContractError, match="line 1: invalid JSON"):
+            list(load_jsonl(['{"bad": ', '{"class_uid": 6003}']))
+
+    def test_bom_and_blank_lines_preserve_valid_objects(self):
+        assert list(load_jsonl(['\ufeff{"class_uid":6003}\n', "\n"])) == [{"class_uid": 6003}]
 
 
 # ── Golden fixture parity ───────────────────────────────────────
