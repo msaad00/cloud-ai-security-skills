@@ -81,6 +81,8 @@ def fetch_rows(query: str, batch_size: int = FETCH_BATCH_SIZE) -> Iterator[dict[
 
 
 def main(argv: list[str] | None = None) -> int:
+    from skills._shared.runtime_telemetry import emit_stderr_event
+
     parser = argparse.ArgumentParser(
         description="Run a read-only Snowflake query and emit raw JSONL rows."
     )
@@ -100,7 +102,13 @@ def main(argv: list[str] | None = None) -> int:
         for row in fetch_rows(query):
             sys.stdout.write(json.dumps(row, default=str, separators=(",", ":")) + "\n")
     except Exception as exc:
-        print(f"[{SKILL_NAME}] {exc}", file=sys.stderr)
+        emit_stderr_event(
+            SKILL_NAME,
+            level="error",
+            event="source_query_failed",
+            message="Source query failed; check read-only SQL, credentials, and provider configuration.",
+            error_type=type(exc).__name__,
+        )
         return 1
     return 0
 

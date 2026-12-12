@@ -38,6 +38,15 @@ into the existing `ingest-*`, `detect-*`, `discover-*`, or `view/*` skills.
 - You want to fetch rows directly into a skill pipeline without downloading the full object
 - You need a read-only source step before `ingest-*` or `detect-*`
 
+## Error privacy
+
+Adapter-emitted failures omit raw provider exception text, which can contain
+query literals, credentials, or private endpoints. Exit status 1 signals failure;
+`SKILL_LOG_FORMAT=json` adds a structured `source_query_failed` event and exception
+type on stderr. Stdout remains raw result rows, and earlier rows may exist when a
+query fails: check the exit status before accepting the result as complete.
+This does not redact logs independently emitted by third-party SDKs.
+
 ## Do NOT use
 
 - For `PUT`, `COPY`, `DELETE`, lifecycle, ACL, bucket-policy, or object-mutation operations

@@ -41,6 +41,15 @@ this source.
 - You want to fetch rows directly into a skill pipeline (replay, backfill, recompute)
 - You need a read-only source step before `ingest-*`, `detect-*`, `view-*`, or `discover-*`
 
+## Error privacy
+
+Adapter-emitted failures omit raw provider exception text, which can contain
+query literals, credentials, or private endpoints. Exit status 1 signals failure;
+`SKILL_LOG_FORMAT=json` adds a structured `source_query_failed` event and exception
+type on stderr. Stdout remains raw result rows, and earlier rows may exist when a
+query fails: check the exit status before accepting the result as complete.
+This does not redact logs independently emitted by third-party SDKs.
+
 ## Do NOT use
 
 - For `INSERT`, `ALTER`, `DROP`, `CREATE`, `OPTIMIZE`, `TRUNCATE`, `KILL`, or grant operations
