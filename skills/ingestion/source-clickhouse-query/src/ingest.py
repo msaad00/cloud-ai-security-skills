@@ -9,7 +9,6 @@ import sys
 from typing import Any, Iterable, Iterator
 
 from skills._shared.read_only_sql import normalize_read_only_query
-from skills._shared.runtime_telemetry import emit_stderr_event  # noqa: E402
 
 SKILL_NAME = "source-clickhouse-query"
 
@@ -56,6 +55,8 @@ def fetch_rows(query: str) -> Iterator[dict[str, Any]]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from skills._shared.runtime_telemetry import emit_stderr_event
+
     parser = argparse.ArgumentParser(
         description="Run a read-only ClickHouse query and emit raw JSONL rows."
     )

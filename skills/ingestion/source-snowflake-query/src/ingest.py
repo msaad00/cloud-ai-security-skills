@@ -10,7 +10,6 @@ import sys
 from typing import Any, Iterable, Iterator
 
 from skills._shared.read_only_sql import normalize_read_only_query
-from skills._shared.runtime_telemetry import emit_stderr_event  # noqa: E402
 
 SKILL_NAME = "source-snowflake-query"
 FETCH_BATCH_SIZE = 1000
@@ -76,6 +75,8 @@ def fetch_rows(query: str, batch_size: int = FETCH_BATCH_SIZE) -> Iterator[dict[
 
 
 def main(argv: list[str] | None = None) -> int:
+    from skills._shared.runtime_telemetry import emit_stderr_event
+
     parser = argparse.ArgumentParser(
         description="Run a read-only Snowflake query and emit raw JSONL rows."
     )

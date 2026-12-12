@@ -14,7 +14,6 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from skills._shared import aws  # noqa: E402
-from skills._shared.runtime_telemetry import emit_stderr_event  # noqa: E402
 
 SKILL_NAME = "source-s3-select"
 ALLOWED_PREFIXES = ("SELECT",)
@@ -106,6 +105,8 @@ def fetch_rows(
 
 
 def main(argv: list[str] | None = None) -> int:
+    from skills._shared.runtime_telemetry import emit_stderr_event
+
     parser = argparse.ArgumentParser(
         description="Run a read-only S3 Select query and emit raw JSONL rows."
     )
