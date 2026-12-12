@@ -85,12 +85,11 @@ def fetch_rows(
     input_serialization: str,
     compression_type: str,
 ) -> list[dict[str, Any]]:
-    expression = _normalize_expression(expression)
     response = _client().select_object_content(
         Bucket=bucket,
         Key=key,
         ExpressionType="SQL",
-        Expression=expression,
+        Expression=_normalize_expression(expression),
         InputSerialization=_input_serialization(input_serialization, compression_type),
         OutputSerialization={"JSON": {"RecordDelimiter": "\n"}},
     )

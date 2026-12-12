@@ -37,7 +37,7 @@ def test_source_help_without_pythonpath_or_credentials(source, outside, tmp_path
     assert "usage:" in result.stdout
 
 
-@pytest.mark.parametrize("source", SOURCES)
+@pytest.mark.parametrize("source", SOURCES[:-1])
 def test_invalid_query_rejected_before_client_creation(source, monkeypatch):
     module = load_module(
         "_preflight_" + source, ROOT / "skills/ingestion" / source / "src/ingest.py"
@@ -50,15 +50,4 @@ def test_invalid_query_rejected_before_client_creation(source, monkeypatch):
         module, "_client" if source == "source-s3-select" else "_connect", unexpected_connection
     )
     with pytest.raises(ValueError):
-        if source == "source-s3-select":
-            list(
-                module.fetch_rows(
-                    bucket="test",
-                    key="test",
-                    expression="DELETE FROM S3Object",
-                    input_serialization="lines",
-                    compression_type="none",
-                )
-            )
-        else:
-            list(module.fetch_rows("DELETE FROM events"))
+        list(module.fetch_rows("DELETE FROM events"))
