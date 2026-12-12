@@ -41,6 +41,10 @@ establish compromise. The [walkthrough](docs/WALKTHROUGH.md) explains this
 annotated example, the pipeline and the investigation steps. Each stage reads
 stdin and writes stdout. See [installation](docs/INSTALL.md) for cloud SDK groups.
 
+Try [MCP prompt injection and cloud lateral-movement demos](docs/OFFLINE_DEMOS.md)
+with just Python—no credentials or cloud SDKs. Each produces local findings,
+SARIF, and a checked evidence receipt.
+
 ## Skills at a glance
 
 <table width="100%">
