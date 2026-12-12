@@ -352,3 +352,12 @@ accept/reject counts, worker concurrency, latency, health latency, recovery and
 peak process RSS from isolated probes. Latencies include rejected calls and
 exclude network/proxy costs. Workers and sink delay are simulated; this is a
 control regression test, not measured cloud ingestion capacity or an SLO.
+
+### JSON decoding boundary
+
+Both stdio framings and HTTP reject duplicate object members (including nested
+caller context), non-finite numbers, numeric overflow, and JSON nesting beyond 64 container levels
+before dispatch. HTTP returns `400 invalid_json`; stdio uses its existing parse
+error behavior. Body byte limits still apply before decoding. JSON errors never
+include the submitted payload. A rejected HTTP request does not consume tool
+execution capacity or prevent a subsequent valid request.

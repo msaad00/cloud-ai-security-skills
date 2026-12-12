@@ -714,3 +714,22 @@ def test_context_field_types_match_advertised_schema():
     for context, key, value in invalid:
         with pytest.raises(ValueError, match=key):
             MODULE._validate_context({key: value}, context)
+
+
+def test_both_stdio_framings_reject_ambiguous_json():
+    import io
+
+    import pytest
+
+    for body in (
+        b'{"method":"ping","method":"tools/list"}',
+        b'{"id":NaN}',
+        b'{"params":{"x":1,"x":2}}',
+        b'{"id":1e999}',
+    ):
+        for reader, framed in (
+            (MODULE._read_json_line, body + b"\n"),
+            (MODULE._read_message, f"Content-Length: {len(body)}\r\n\r\n".encode() + body),
+        ):
+            with pytest.raises(ValueError):
+                reader(io.BytesIO(framed))

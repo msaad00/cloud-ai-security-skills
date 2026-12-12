@@ -22,6 +22,7 @@ if str(CURRENT_DIR) not in sys.path:
 import arg_policy  # noqa: E402
 import one_shot  # noqa: E402
 import sandbox  # noqa: E402
+import wire_json  # noqa: E402
 import worker_pool  # noqa: E402
 from audit_sink import AuditSink, sink_from_env  # noqa: E402
 from resource_limits import from_env as _resource_limits_from_env  # noqa: E402
@@ -272,7 +273,7 @@ def _read_message(stream: BinaryIO) -> dict[str, Any] | None:
         if not chunk:
             raise ValueError("truncated message body")
         payload.extend(chunk)
-    decoded = json.loads(payload.decode("utf-8"))
+    decoded = wire_json.loads(payload.decode("utf-8"))
     if not isinstance(decoded, dict):
         raise ValueError("JSON-RPC message payload must be an object")
     return cast(dict[str, Any], decoded)
@@ -288,7 +289,7 @@ def _read_json_line(stream: BinaryIO) -> dict[str, Any] | None:
     payload = line[:-1].removesuffix(b"\r")
     if not 0 < len(payload) <= MAX_MESSAGE_BYTES:
         raise ValueError("invalid JSON-RPC line size")
-    decoded = json.loads(payload.decode("utf-8"))
+    decoded = wire_json.loads(payload.decode("utf-8"))
     if not isinstance(decoded, dict):
         raise ValueError("JSON-RPC message payload must be an object")
     return cast(dict[str, Any], decoded)
