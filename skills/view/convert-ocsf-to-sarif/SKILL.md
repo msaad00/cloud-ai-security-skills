@@ -54,7 +54,7 @@ Blank input alone produces a valid empty report; it does not prove coverage.
 | `finding_info.attacks[0].technique.uid` | `result.ruleId` |
 | `finding_info.attacks[0].technique.name` | `result.rule.shortDescription.text` (under `tool.driver.rules[]`) |
 | `finding_info.attacks[0].tactic.uid` + `tactic.name` | `result.rule.properties.tags[]` (e.g. `mitre/attack/initial-access/TA0001`) |
-| `finding_info.attacks[0].sub_technique.uid` (if present) | appended to `result.properties.tags[]` |
+| `finding_info.attacks[]` | Complete mappings, including versions, in `result.properties.mitre_attacks`; deduplicated tags from every mapping in `result.properties.tags[]` |
 | `severity_id` | `result.level` per the table below |
 | `metadata.product.feature.name` | `result.properties.detector` (which skill emitted the finding) |
 | product family | `tool.driver.name` is fixed to `cloud-ai-security-skills-detection-engineering` |
@@ -114,3 +114,13 @@ requirements; passing this converter's tests is not proof of a hosted upload.
 ## Tests
 
 Golden fixture parity: runs the K8s priv-esc golden findings (`../../detection-engineering/golden/k8s_priv_esc_findings.ocsf.jsonl`) through the converter and asserts the output matches a frozen SARIF golden (`../../detection-engineering/golden/k8s_priv_esc_findings.sarif`). Plus unit tests for severity mapping, MITRE rule deduplication, multi-finding handling, edge cases (missing attacks, missing observables, empty input), the SARIF GUID constraint, and CLI failure behavior that preserves prior reports.
+
+## Framework fidelity
+
+The first mapping remains the primary `ruleId` for compatibility. Every supplied
+mapping is retained in `result.properties.mitre_attacks`, including version,
+tactic, technique and sub-technique fields; one finding still produces one result.
+ATLAS identifiers use `mitre/atlas` tags and ATLAS reference URLs. ATT&CK keeps
+its existing tags and URLs. This preserves source assertions; the converter does
+not independently validate them against the framework catalogs. Consumers may
+not display custom properties, so inspect the exported JSON for full mappings.

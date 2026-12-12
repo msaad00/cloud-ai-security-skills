@@ -97,6 +97,23 @@
               "mitre/attack/technique/T1552",
               "mitre/attack/sub-technique/T1552.007"
             ],
+            "mitre_attacks": [
+              {
+                "version": "v14",
+                "tactic": {
+                  "name": "Credential Access",
+                  "uid": "TA0006"
+                },
+                "technique": {
+                  "name": "Unsecured Credentials",
+                  "uid": "T1552"
+                },
+                "sub_technique": {
+                  "name": "Container API",
+                  "uid": "T1552.007"
+                }
+              }
+            ],
             "finding_uid": "det-k8s-r1-secret-enum-8af26d6d-c7203b19",
             "observables": [
               {
@@ -160,6 +177,19 @@
               "mitre/attack/privilege-escalation/TA0004",
               "mitre/attack/technique/T1611"
             ],
+            "mitre_attacks": [
+              {
+                "version": "v14",
+                "tactic": {
+                  "name": "Privilege Escalation",
+                  "uid": "TA0004"
+                },
+                "technique": {
+                  "name": "Escape to Host",
+                  "uid": "T1611"
+                }
+              }
+            ],
             "finding_uid": "det-k8s-r2-pod-exec-8af26d6d-59d9c001",
             "observables": [
               {
@@ -222,6 +252,19 @@
             "tags": [
               "mitre/attack/persistence/TA0003",
               "mitre/attack/technique/T1098"
+            ],
+            "mitre_attacks": [
+              {
+                "version": "v14",
+                "tactic": {
+                  "name": "Persistence",
+                  "uid": "TA0003"
+                },
+                "technique": {
+                  "name": "Account Manipulation",
+                  "uid": "T1098"
+                }
+              }
             ],
             "finding_uid": "det-k8s-r3-rbac-self-grant-8af26d6d-773c3208",
             "observables": [
