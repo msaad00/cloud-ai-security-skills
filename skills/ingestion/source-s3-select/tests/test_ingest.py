@@ -210,3 +210,20 @@ def test_stream_closed_on_completion_and_failure(monkeypatch, tail):
         with pytest.raises((ValueError, UnicodeDecodeError)):
             list(rows)
     assert stream.closed
+
+
+def test_rejects_query_before_creating_client(monkeypatch):
+    def unexpected():
+        pytest.fail("invalid SQL must not initialize a provider client")
+
+    monkeypatch.setattr(_INGEST, "_client", unexpected)
+    with pytest.raises(ValueError):
+        list(
+            fetch_rows(
+                bucket="b",
+                key="k",
+                expression="DELETE FROM S3Object",
+                input_serialization="lines",
+                compression_type="none",
+            )
+        )
