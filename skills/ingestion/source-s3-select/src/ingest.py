@@ -7,7 +7,7 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Iterator
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
@@ -17,6 +17,7 @@ from skills._shared import aws  # noqa: E402
 
 SKILL_NAME = "source-s3-select"
 ALLOWED_PREFIXES = ("SELECT",)
+MAX_RECORD_BYTES = 1024 * 1024
 
 
 def _read_expression(cli_expression: str | None, stdin: Iterable[str]) -> str:
@@ -60,21 +61,30 @@ def _client() -> Any:
 
 
 def _iter_record_payloads(payload: Iterable[dict[str, Any]]) -> Iterable[str]:
-    buffer = ""
+    # A Records frame can split a UTF-8 character or contain many JSONL records.
+    buffer = bytearray()
     for event in payload:
         if "Records" not in event:
             continue
         chunk = event["Records"].get("Payload", b"")
-        if not chunk:
-            continue
-        buffer += chunk.decode("utf-8")
-        while "\n" in buffer:
-            line, buffer = buffer.split("\n", 1)
-            stripped = line.strip()
-            if stripped:
-                yield stripped
-    if buffer.strip():
-        yield buffer.strip()
+        start = 0
+        while start < len(chunk):
+            end = chunk.find(b"\n", start)
+            stop = len(chunk) if end < 0 else end
+            if len(buffer) + stop - start > MAX_RECORD_BYTES:
+                raise ValueError("S3 Select record exceeds byte limit")
+            buffer.extend(chunk[start:stop])
+            if end < 0:
+                break
+            line = buffer.decode("utf-8").strip()
+            buffer.clear()
+            if line:
+                yield line
+            start = end + 1
+    if buffer:
+        line = buffer.decode("utf-8").strip()
+        if line:
+            yield line
 
 
 def fetch_rows(
@@ -84,7 +94,7 @@ def fetch_rows(
     expression: str,
     input_serialization: str,
     compression_type: str,
-) -> list[dict[str, Any]]:
+) -> Iterator[dict[str, Any]]:
     response = _client().select_object_content(
         Bucket=bucket,
         Key=key,
@@ -94,14 +104,15 @@ def fetch_rows(
         OutputSerialization={"JSON": {"RecordDelimiter": "\n"}},
     )
 
-    normalized: list[dict[str, Any]] = []
-    for line in _iter_record_payloads(response["Payload"]):
-        value = json.loads(line)
-        if isinstance(value, dict):
-            normalized.append(value)
-        else:
-            normalized.append({"value": value})
-    return normalized
+    payload = response["Payload"]
+    try:
+        for line in _iter_record_payloads(payload):
+            value = json.loads(line)
+            yield value if isinstance(value, dict) else {"value": value}
+    finally:
+        close = getattr(payload, "close", None)
+        if callable(close):
+            close()
 
 
 def main(argv: list[str] | None = None) -> int:

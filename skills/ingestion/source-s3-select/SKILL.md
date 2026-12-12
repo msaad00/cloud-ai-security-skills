@@ -106,3 +106,15 @@ Uses the standard AWS SDK credential chain and optional region configuration:
 
 This skill is read-only but still egresses to AWS. Prefer short-lived,
 manager-injected credentials or workload identity patterns.
+
+## Streaming results
+
+Rows are emitted as the response arrives. UTF-8 records may span S3 response
+frames; the adapter reconstructs each record before decoding and limits each
+record to 1 MiB (excluding the newline). It does not retain the full result set.
+The response stream is closed on completion, parsing failure, or iterator close.
+A failure can leave earlier rows on stdout: check the exit status and stage output
+before treating a query as complete.
+
+AWS documents partial and multiple records per frame in the
+[S3 Select response contract](https://docs.aws.amazon.com/boto3/latest/reference/services/s3/client/select_object_content.html).
