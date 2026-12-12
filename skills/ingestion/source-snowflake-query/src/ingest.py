@@ -7,9 +7,14 @@ import json
 import logging
 import os
 import sys
+from pathlib import Path
 from typing import Any, Iterable, Iterator
 
-from skills._shared.read_only_sql import normalize_read_only_query
+REPO_ROOT = Path(__file__).resolve().parents[4]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from skills._shared.read_only_sql import normalize_read_only_query  # noqa: E402
 
 SKILL_NAME = "source-snowflake-query"
 FETCH_BATCH_SIZE = 1000
@@ -60,11 +65,12 @@ def _dict_cursor_class() -> Any:
 
 
 def fetch_rows(query: str, batch_size: int = FETCH_BATCH_SIZE) -> Iterator[dict[str, Any]]:
+    query = _normalize_query(query)
     conn = _connect()
     try:
         cursor = conn.cursor(_dict_cursor_class())
         try:
-            cursor.execute(_normalize_query(query))
+            cursor.execute(query)
             while rows := cursor.fetchmany(batch_size):
                 for row in rows:
                     yield dict(row) if isinstance(row, dict) else {"value": row}
