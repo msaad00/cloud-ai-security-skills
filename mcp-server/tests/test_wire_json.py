@@ -29,3 +29,7 @@ def test_json_strings_and_sibling_members_are_not_nesting_or_duplicates():
 def test_invalid_payload_has_no_source_diagnostic(payload):
     with pytest.raises(ValueError, match="^invalid JSON payload$"):
         wire_json.loads(payload)
+
+
+def test_wide_payload_does_not_count_siblings_as_depth():
+    assert len(wire_json.loads("[" + ",".join("0" for _ in range(100_000)) + "]")) == 100_000

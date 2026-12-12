@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Iterator
 from typing import Any
 
 MAX_NESTING = 64
@@ -39,14 +40,22 @@ def loads(payload: str | bytes) -> Any:
         decoded = json.loads(
             payload, object_pairs_hook=_object, parse_constant=_constant, parse_float=_float
         )
-        pending = [(decoded, 1)]
+        # Keep only one iterator per container level, not a second list of
+        # every value in a wide request. Extra traversal state is O(depth).
+        pending: list[tuple[Iterator[Any], int]] = [(iter([decoded]), 0)]
         while pending:
-            value, depth = pending.pop()
+            children, depth = pending[-1]
+            try:
+                value = next(children)
+            except StopIteration:
+                pending.pop()
+                continue
             if isinstance(value, (dict, list)):
-                if depth > MAX_NESTING:
+                if depth >= MAX_NESTING:
                     raise ValueError("JSON nesting limit exceeded")
-                children = value.values() if isinstance(value, dict) else value
-                pending.extend((child, depth + 1) for child in children)
+                pending.append(
+                    (iter(value.values() if isinstance(value, dict) else value), depth + 1)
+                )
         return decoded
     except (ValueError, RecursionError):
         raise ValueError("invalid JSON payload") from None
