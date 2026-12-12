@@ -10,6 +10,7 @@ behavior lives in each skill's `SKILL.md`; this index is the repo-wide map.
 
 | Doc | What it covers |
 |---|---|
+| [OFFLINE_DEMOS.md](OFFLINE_DEMOS.md) | Try AI-tool and cloud-correlation workflows without credentials |
 | [WALKTHROUGH.md](WALKTHROUGH.md) | Investigate an access-key finding from source event to next steps |
 | [ARTEX_INVESTIGATION.md](ARTEX_INVESTIGATION.md) | Behavioral detection routing, evidence collection and approved response |
 | [ADOPTION_PILOT.md](ADOPTION_PILOT.md) | Bounded read-only evaluation with acceptance criteria |
