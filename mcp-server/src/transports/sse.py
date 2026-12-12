@@ -50,6 +50,7 @@ if str(CURRENT_DIR) not in sys.path:
     sys.path.insert(0, str(CURRENT_DIR))
 
 import dispatch  # noqa: E402
+import wire_json  # noqa: E402
 from key_rotation import (  # noqa: E402
     KEYS_ENV_FALLBACK,
     KEYS_FILE_ENV,
@@ -165,7 +166,7 @@ async def _read_json_object(request: Request, max_bytes: int) -> dict[str, Any]:
             raise _BodyError(413, "payload_too_large")
         body.extend(chunk)
     try:
-        payload = json.loads(bytes(body))
+        payload = wire_json.loads(bytes(body))
     except ValueError as exc:
         raise _BodyError(400, "invalid_json") from exc
     if not isinstance(payload, dict):

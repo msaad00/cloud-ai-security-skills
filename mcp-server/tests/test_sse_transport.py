@@ -679,3 +679,29 @@ def test_invalid_capacity_configuration_rejected(monkeypatch, tmp_path, name):
     monkeypatch.setenv(name, "0")
     with pytest.raises(ValueError):
         _build_app(monkeypatch, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b'{"method":"ping","method":"tools/list"}',
+        b'{"method":"ping","params":{"scope":"one","scope":"two"}}',
+        b'{"method":"ping","id":NaN}',
+        b'{"method":"ping","id":Infinity}',
+        b'{"method":"ping","params":' + b"[" * 2000 + b"0" + b"]" * 2000 + b"}",
+    ],
+)
+def test_invalid_json_never_dispatches_and_next_request_works(body, monkeypatch, tmp_path):
+    app, _ = _build_app(monkeypatch, tmp_path)
+    calls = []
+    monkeypatch.setattr(
+        DISPATCH, "handle_request", lambda *a, **kw: calls.append(a) or {"ok": True}
+    )
+    with TestClient(app) as client:
+        headers = {"Authorization": "Bearer test-key"}
+        response = client.post("/rpc", content=body, headers=headers)
+        assert response.status_code == 400
+        assert response.json()["error"] == "invalid_json"
+        assert calls == []
+        assert client.post("/rpc", json={"method": "ping"}, headers=headers).status_code == 200
+        assert len(calls) == 1
