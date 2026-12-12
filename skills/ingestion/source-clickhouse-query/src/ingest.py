@@ -6,9 +6,14 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 from typing import Any, Iterable, Iterator
 
-from skills._shared.read_only_sql import normalize_read_only_query
+REPO_ROOT = Path(__file__).resolve().parents[4]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from skills._shared.read_only_sql import normalize_read_only_query  # noqa: E402
 
 SKILL_NAME = "source-clickhouse-query"
 
@@ -44,9 +49,10 @@ def _connect() -> Any:
 
 
 def fetch_rows(query: str) -> Iterator[dict[str, Any]]:
+    query = _normalize_query(query)
     client = _connect()
     try:
-        with client.query_rows_stream(_normalize_query(query)) as stream:
+        with client.query_rows_stream(query) as stream:
             column_names = list(stream.source.column_names)
             for row in stream:
                 yield {column_names[i]: value for i, value in enumerate(row)}
