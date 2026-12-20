@@ -27,6 +27,8 @@ The format is loosely based on Keep a Changelog.
 
 ### Added
 
+- Optional five-tool read-only MCP bundle with a separate publication workflow.
+
 - Three local read-only workflows for MCP tool drift, prompt injection signals
   and CloudTrail IAM access key creation. The MIT-0 instruction folders run
   separately installed Apache-2.0 code and expose counts only.

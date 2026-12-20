@@ -149,3 +149,21 @@ Transports:
 - `sse` / streamable HTTP is opt-in for networked clients and requires bearer
   keys plus the dependency groups documented in
   [`docs/MCP_TRANSPORT.md`](../docs/MCP_TRANSPORT.md).
+
+## Read-only MCP bundle
+
+The optional `cloud-ai-security-skills.mcpb` release package includes only
+CloudTrail and MCP proxy ingestion and the access-key creation, tool drift and
+prompt injection detectors. It includes pure Python PyYAML and its license.
+Use Python 3.11+ on Linux or macOS. Unlike the OpenClaw counts-only instructions,
+the MCP tools return event or finding detail to the client. Use synthetic or
+sanitized logs when the client connects to a hosted model.
+
+Verify the package before installation with
+`gh attestation verify cloud-ai-security-skills.mcpb --repo koda-ai-studio/cloud-ai-security-skills`.
+To reproduce from a clean release checkout run
+`uv run --frozen --group mcp python scripts/build_mcpb.py` in an empty output
+location with the script and project paths adjusted as needed.
+The manual Publish read-only MCP bundle workflow requires main at the published
+tag. It checks all three pipelines, attests the archive and submits the hash-bound
+entry to the MCP Registry. A GitHub release alone does not publish a listing.
