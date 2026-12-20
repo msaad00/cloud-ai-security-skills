@@ -198,7 +198,7 @@ SELECT
             'uid', finding_uid,
             'product', OBJECT_CONSTRUCT(
                 'name', 'cloud-ai-security-skills',
-                'vendor_name', 'msaad00/cloud-ai-security-skills',
+                'vendor_name', 'koda-ai-studio/cloud-ai-security-skills',
                 'feature', OBJECT_CONSTRUCT('name', 'packs/lateral-movement/snowflake.sql')
             ),
             'labels', ARRAY_CONSTRUCT('query-pack', LOWER(provider), 'lateral-movement', 'snowflake')

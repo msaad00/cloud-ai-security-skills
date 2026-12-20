@@ -1,7 +1,7 @@
 # Step Functions wildcard review
 
-Code-scanning alerts [#9](https://github.com/msaad00/cloud-ai-security-skills/security/code-scanning/9)
-and [#10](https://github.com/msaad00/cloud-ai-security-skills/security/code-scanning/10)
+Code-scanning alerts [#9](https://github.com/koda-ai-studio/cloud-ai-security-skills/security/code-scanning/9)
+and [#10](https://github.com/koda-ai-studio/cloud-ai-security-skills/security/code-scanning/10)
 refer to the IAM departures Step Functions execution role.
 
 The CloudWatch Logs statement previously granted `CreateLogGroup`,

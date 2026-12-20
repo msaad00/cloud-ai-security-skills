@@ -15,9 +15,9 @@ Read next:
 
 | Runner | Template shipped | Handler tests | IaC validation in CI | Walkthrough committed | Local emulated end-to-end in CI | Real deploy proof captured | Tracking issue |
 |---|---|---|---|---|---|---|---|
-| `aws-s3-sqs-detect` | yes | yes | yes | yes | yes (`moto`, ingest leg) | yes (2026-10-07) — [evidence](aws-s3-sqs-detect/README.md#live-deploy-verification-status) | [#198](https://github.com/msaad00/cloud-ai-security-skills/issues/198) |
-| `gcp-gcs-pubsub-detect` | yes | yes | yes | yes | yes (in-process SDK fakes) | yes (2026-10-07) — [evidence](gcp-gcs-pubsub-detect/README.md#live-deploy-verification-status) | [#198](https://github.com/msaad00/cloud-ai-security-skills/issues/198) |
-| `azure-blob-eventgrid-detect` | yes | yes | yes | yes | yes (in-process SDK fakes) | yes (2026-10-07) — [evidence](azure-blob-eventgrid-detect/README.md#live-deploy-verification-status) | [#198](https://github.com/msaad00/cloud-ai-security-skills/issues/198) |
+| `aws-s3-sqs-detect` | yes | yes | yes | yes | yes (`moto`, ingest leg) | yes (2026-10-07) — [evidence](aws-s3-sqs-detect/README.md#live-deploy-verification-status) | [#198](https://github.com/koda-ai-studio/cloud-ai-security-skills/issues/198) |
+| `gcp-gcs-pubsub-detect` | yes | yes | yes | yes | yes (in-process SDK fakes) | yes (2026-10-07) — [evidence](gcp-gcs-pubsub-detect/README.md#live-deploy-verification-status) | [#198](https://github.com/koda-ai-studio/cloud-ai-security-skills/issues/198) |
+| `azure-blob-eventgrid-detect` | yes | yes | yes | yes | yes (in-process SDK fakes) | yes (2026-10-07) — [evidence](azure-blob-eventgrid-detect/README.md#live-deploy-verification-status) | [#198](https://github.com/koda-ai-studio/cloud-ai-security-skills/issues/198) |
 
 Current repo reality:
 

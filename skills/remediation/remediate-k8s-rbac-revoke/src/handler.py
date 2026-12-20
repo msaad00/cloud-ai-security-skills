@@ -554,7 +554,7 @@ def _build_drift_ocsf_finding(target: Target, *, checked_at_ms: int) -> dict[str
             "uid": finding_uid,
             "product": {
                 "name": "cloud-ai-security-skills",
-                "vendor_name": "msaad00/cloud-ai-security-skills",
+                "vendor_name": "koda-ai-studio/cloud-ai-security-skills",
                 "feature": {"name": SKILL_NAME},
             },
             "labels": ["remediation", "drift", "verification"],

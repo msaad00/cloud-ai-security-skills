@@ -127,14 +127,13 @@ Verification example (consumer side):
 tag=vX.Y.Z
 tarball="cloud-ai-security-skills-${tag}-source.tar.gz"
 cosign verify-blob \
-  --certificate      "${tarball}.pem" \
-  --signature        "${tarball}.sig" \
-  --certificate-identity-regexp 'https://github.com/msaad00/cloud-ai-security-skills/' \
+  --bundle "${tarball}.sigstore.json" \
+  --certificate-identity "https://github.com/koda-ai-studio/cloud-ai-security-skills/.github/workflows/release-assets.yml@refs/tags/${tag}" \
   --certificate-oidc-issuer     'https://token.actions.githubusercontent.com' \
   "${tarball}"
 
 gh attestation verify "${tarball}" \
-  --repo msaad00/cloud-ai-security-skills
+  --repo koda-ai-studio/cloud-ai-security-skills
 ```
 
 ## Future Tightenings

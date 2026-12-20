@@ -67,7 +67,7 @@ def test_ocsf_envelope_shape():
     assert event["metadata"]["version"] == "1.8.0"
     assert event["metadata"]["uid"] == "100001"
     assert event["metadata"]["product"]["feature"]["name"] == SKILL_NAME
-    assert event["metadata"]["product"]["vendor_name"] == "msaad00/cloud-ai-security-skills"
+    assert event["metadata"]["product"]["vendor_name"] == "koda-ai-studio/cloud-ai-security-skills"
     assert event["src_endpoint"]["ip"] == "203.0.113.10"
     assert event["actor"]["user"]["uid"] == "MARK"
     assert _snowflake(event)["event_id"] == "100001"

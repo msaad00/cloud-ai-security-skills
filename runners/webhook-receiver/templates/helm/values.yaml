@@ -3,7 +3,7 @@
 ## / --cap-drop=ALL / --security-opt=no-new-privileges runtime flags.
 
 image:
-  repository: ghcr.io/msaad00/cloud-security-webhook-receiver
+  repository: ghcr.io/koda-ai-studio/cloud-security-webhook-receiver
   tag: ""        # defaults to .Chart.appVersion
   pullPolicy: IfNotPresent
 

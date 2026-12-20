@@ -11,7 +11,7 @@ quick demo. Dependency installation may access the package registry.
 ## Run it
 
 ```bash
-git clone https://github.com/msaad00/cloud-ai-security-skills.git
+git clone https://github.com/koda-ai-studio/cloud-ai-security-skills.git
 cd cloud-ai-security-skills
 uv sync --frozen
 uv run make demo

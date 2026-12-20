@@ -302,6 +302,6 @@ pytest skills/detection/detect-mcp-tool-drift/tests/     -o "testpaths=tests"
 
 ## Integration with agent-bom
 
-This repo provides the security automations. [agent-bom](https://github.com/msaad00/agent-bom)
+This repo provides the security automations. [agent-bom](https://github.com/koda-ai-studio/agent-bom)
 provides continuous scanning and a unified graph. Use together for detection +
 response.

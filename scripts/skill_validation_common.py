@@ -120,7 +120,7 @@ ALLOWED_GITHUB_PREFIXES = (
     "aquasecurity/tracee",
     "cncf-tags/container-device-interface",
     "falcosecurity/rules",
-    "msaad00/agent-bom",
+    "koda-ai-studio/agent-bom",
     "opencontainers/image-spec",
     "OWASP/ASVS",
     "OWASP/CheatSheetSeries",

@@ -7,7 +7,7 @@
         "driver": {
           "name": "cloud-ai-security-skills-detection-engineering",
           "version": "0.1.0",
-          "informationUri": "https://github.com/msaad00/cloud-ai-security-skills",
+          "informationUri": "https://github.com/koda-ai-studio/cloud-ai-security-skills",
           "rules": [
             {
               "id": "T1552",
