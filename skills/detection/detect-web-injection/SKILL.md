@@ -5,8 +5,8 @@ description: >-
   Reads OCSF 1.8 HTTP Activity (class 4002) records and fires when the
   request URL query string OR request body matches one of a curated set
   of deterministic SQL / shell-command / LDAP / NoSQL / XPath /
-  template injection signatures (UNION SELECT, OR 1=1, ;rm -rf,
-  $(whoami), `;ls`, `(|(uid=*`, `{{ 7*7 }}`, `$ne` operator, etc.).
+  template injection signatures such as tautologies, destructive shell
+  commands, command substitution and template expressions.
   Emits OCSF Detection Finding 2004 tagged OWASP A03 + MITRE ATT&CK
   T1190 (Exploit Public-Facing Application). Use when an upstream
   ingester normalizes web / WAF / API-gateway logs into OCSF 4002 and

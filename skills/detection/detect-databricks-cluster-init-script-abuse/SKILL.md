@@ -52,7 +52,7 @@ workspace credentials, the mounted S3 / DBFS paths, and the
 inter-cluster network. A compromised user with `CAN_MANAGE` on a
 cluster (or workspace admin) can attach an init script that points at
 an attacker-controlled URL, a writable S3 bucket they own, or a script
-whose path itself encodes a `curl | sh` exfiltration command.
+whose path itself encodes a download-and-execute command.
 
 On the wire this surfaces as a Databricks audit-log entry with
 `actionName == "clusters.create"` or `"clusters.edit"` carrying

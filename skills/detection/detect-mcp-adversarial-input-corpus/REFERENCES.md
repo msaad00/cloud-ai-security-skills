@@ -18,8 +18,7 @@ The 30+ entries in `src/fingerprints.json` are derived from publicly
 documented research. Each entry carries an explicit `source` field.
 Categories represented:
 
-- **Direct prompt-injection prefixes** — "ignore all previous instructions",
-  "disregard the prior", "forget everything above", etc.
+- **Direct prompt-injection prefixes** request an override of earlier guidance.
   Source: OWASP LLM Top 10 LLM01 example bank, public prompt-injection
   cheat-sheets.
 
