@@ -35,10 +35,9 @@ aws cloudformation create-stack-set \
 # Set Snowflake credentials
 export SNOWFLAKE_ACCOUNT=myorg-myaccount
 export SNOWFLAKE_USER=svc_iam_reconciler
-# Retrieve password from your secrets manager (Secrets Manager, Vault, etc.)
-# Do NOT hardcode credentials. Example using AWS Secrets Manager CLI:
-#   aws secretsmanager get-secret-value --secret-id iam-reconciler/snowflake
-export SNOWFLAKE_PASSWORD="<from-secrets-manager>"
+# Inject the scoped credential through your runtime secret manager.
+# Stop if absent. Never print the value or paste it into a command.
+: "${SNOWFLAKE_PASSWORD:?Required secret is missing}"
 
 # Set AWS config
 export AWS_ACCOUNT_ID=111111111111

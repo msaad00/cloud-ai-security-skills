@@ -8,7 +8,7 @@ agent. One page. Copy-paste.
 ## 1 · Run the fixture demo (no cloud creds)
 
 ```bash
-git clone https://github.com/msaad00/cloud-ai-security-skills.git
+git clone https://github.com/koda-ai-studio/cloud-ai-security-skills.git
 cd cloud-ai-security-skills
 uv sync --frozen             # install uv first: https://docs.astral.sh/uv/
 uv run make demo

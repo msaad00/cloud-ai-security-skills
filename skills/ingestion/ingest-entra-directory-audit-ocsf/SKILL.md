@@ -30,8 +30,8 @@ compatibility: >-
   calls write APIs.
 metadata:
   author: msaad00
-  homepage: https://github.com/msaad00/cloud-ai-security-skills
-  source: https://github.com/msaad00/cloud-ai-security-skills/tree/main/skills/ingestion/ingest-entra-directory-audit-ocsf
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/ingestion/ingest-entra-directory-audit-ocsf
   version: 0.1.0
   frameworks:
     - OCSF 1.8

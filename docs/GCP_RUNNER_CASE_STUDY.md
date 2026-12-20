@@ -31,7 +31,7 @@ The deployment found gaps that local handler tests had not covered:
   configurable Firestore database.
 
 The fixes and their context are recorded in
-[PR #729](https://github.com/msaad00/cloud-ai-security-skills/pull/729).
+[PR #729](https://github.com/koda-ai-studio/cloud-ai-security-skills/pull/729).
 This illustrates why a local SDK fake cannot establish that cloud packaging,
 identity bindings, and delivery are correct.
 

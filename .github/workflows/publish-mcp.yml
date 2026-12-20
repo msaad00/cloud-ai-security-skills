@@ -1,0 +1,61 @@
+name: Publish read-only MCP bundle
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  publish:
+    if: github.repository == 'koda-ai-studio/cloud-ai-security-skills' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Require the published version at this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = false
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/setup-python-deps
+        with:
+          sync-args: --group mcp
+      - run: |
+          uv run pytest tests/integration/test_mcpb.py -q
+          uv run python scripts/build_mcpb.py
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: cloud-ai-security-skills.mcpb
+      - name: Attach bundle or verify the existing release copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=cloud-ai-security-skills.mcpb
+          if ! gh release upload "$TAG" "$file"; then
+            gh release download "$TAG" --pattern "$file" --dir "$RUNNER_TEMP"
+            cmp "$file" "$RUNNER_TEMP/$file"
+          fi
+      - name: Verify publisher and publish with GitHub OIDC
+        env:
+          MCP_PUBLISHER_VERSION: v1.8.41
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSLO "$base_url/$archive"
+          curl -fsSLO "$base_url/$archive.sigstore.json"
+          cosign verify-blob --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$archive"
+          tar xzf "$archive" mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

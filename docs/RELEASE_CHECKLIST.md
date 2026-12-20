@@ -87,7 +87,7 @@ git push origin vX.Y.Z
 6. Verify the release workflow attached the signed CycloneDX SBOM **and** the signed source tarball:
    - SBOM: `cloud-ai-security-skills-full-lock.cdx.json` plus `.sigstore.json`
    - Source tarball: `cloud-ai-security-skills-<tag>-source.tar.gz` plus `.sigstore.json`
-7. Verify the release workflow published SLSA build-provenance attestations for both the SBOM and the source tarball, plus a CycloneDX SBOM attestation binding the SBOM to the tarball. The attestations appear under the repo's GitHub attestation log and can be checked with `gh attestation verify <asset> --repo msaad00/cloud-ai-security-skills`.
+7. Verify the release workflow published SLSA build-provenance attestations for both the SBOM and the source tarball, plus a CycloneDX SBOM attestation binding the SBOM to the tarball. The attestations appear under the repo's GitHub attestation log and can be checked with `gh attestation verify <asset> --repo koda-ai-studio/cloud-ai-security-skills`.
 
 ## Post-Release
 

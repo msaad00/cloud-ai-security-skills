@@ -50,7 +50,7 @@ def _base_auth_event(**overrides) -> dict:
             "uid": "evt-001",
             "product": {
                 "name": "cloud-ai-security-skills",
-                "vendor_name": "msaad00/cloud-ai-security-skills",
+                "vendor_name": "koda-ai-studio/cloud-ai-security-skills",
                 "feature": {"name": "ingest-okta-system-log-ocsf"},
             },
         },
@@ -76,7 +76,7 @@ def _base_finding(**overrides) -> dict:
             "uid": "det-001",
             "product": {
                 "name": "cloud-ai-security-skills",
-                "vendor_name": "msaad00/cloud-ai-security-skills",
+                "vendor_name": "koda-ai-studio/cloud-ai-security-skills",
                 "feature": {"name": "detect-okta-mfa-fatigue"},
             },
         },
@@ -201,6 +201,11 @@ class TestMetadataPinning:
         event["metadata"]["product"]["name"] = "some-other-repo"
         errors = OCSF.validate_event(event)
         assert any("product.name" in e for e in errors)
+
+    def test_archived_vendor_name(self):
+        event = _base_auth_event()
+        event["metadata"]["product"]["vendor_name"] = "msaad00/cloud-ai-security-skills"
+        assert not OCSF.validate_event(event)
 
     def test_vendor_name_must_match_repo(self):
         event = _base_auth_event()

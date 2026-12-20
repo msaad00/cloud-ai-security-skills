@@ -65,7 +65,7 @@ def test_ocsf_envelope_shape():
     assert event["metadata"]["version"] == "1.8.0"
     assert event["metadata"]["uid"] == "req-1"
     assert event["metadata"]["product"]["feature"]["name"] == SKILL_NAME
-    assert event["metadata"]["product"]["vendor_name"] == "msaad00/cloud-ai-security-skills"
+    assert event["metadata"]["product"]["vendor_name"] == "koda-ai-studio/cloud-ai-security-skills"
     assert event["api"]["operation"] == "secrets.getSecret"
     assert event["api"]["service"]["name"] == "databricks.secrets"
     assert event["src_endpoint"]["ip"] == "203.0.113.10"

@@ -192,7 +192,7 @@ SELECT
                 'uid', finding_uid,
                 'product', NAMED_STRUCT(
                     'name', 'cloud-ai-security-skills',
-                    'vendor_name', 'msaad00/cloud-ai-security-skills',
+                    'vendor_name', 'koda-ai-studio/cloud-ai-security-skills',
                     'feature', NAMED_STRUCT('name', 'packs/lateral-movement/databricks.sql')
                 ),
                 'labels', ARRAY('query-pack', LOWER(provider), 'lateral-movement', 'databricks')

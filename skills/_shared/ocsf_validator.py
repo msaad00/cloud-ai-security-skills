@@ -37,7 +37,7 @@ from skills._shared.timestamps import MAX_TS_MS
 OCSF_VERSION = "1.8.0"
 
 REPO_PRODUCT_NAME = "cloud-ai-security-skills"
-REPO_PRODUCT_VENDOR = "msaad00/cloud-ai-security-skills"
+REPO_PRODUCT_VENDOR = "koda-ai-studio/cloud-ai-security-skills"
 
 # OCSF severity_id enum per 1.8.
 SEVERITY_IDS = {0, 1, 2, 3, 4, 5, 6}
@@ -204,9 +204,15 @@ def validate_event(event: dict[str, Any]) -> list[str]:
         _check_pinned_string(event, ("metadata", "version"), OCSF_VERSION, errors)
         _check_required_string(event, ("metadata", "uid"), errors)
         _check_pinned_string(event, ("metadata", "product", "name"), REPO_PRODUCT_NAME, errors)
-        _check_pinned_string(
-            event, ("metadata", "product", "vendor_name"), REPO_PRODUCT_VENDOR, errors
-        )
+        product = metadata.get("product")
+        # Accept archived records from before the v0.18 repository transfer.
+        if (
+            not isinstance(product, dict)
+            or product.get("vendor_name") != "msaad00/cloud-ai-security-skills"
+        ):
+            _check_pinned_string(
+                event, ("metadata", "product", "vendor_name"), REPO_PRODUCT_VENDOR, errors
+            )
         feature_name = _check_required_string(
             event, ("metadata", "product", "feature", "name"), errors
         )

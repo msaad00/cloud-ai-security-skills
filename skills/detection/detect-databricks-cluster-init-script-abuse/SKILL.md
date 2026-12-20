@@ -30,8 +30,8 @@ input_formats: ocsf
 output_formats: native, ocsf
 concurrency_safety: stateless
 metadata:
-  homepage: https://github.com/msaad00/cloud-ai-security-skills
-  source: https://github.com/msaad00/cloud-ai-security-skills/tree/main/skills/detection/detect-databricks-cluster-init-script-abuse
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/detection/detect-databricks-cluster-init-script-abuse
   version: 0.1.0
   frameworks:
     - OCSF 1.8
@@ -52,7 +52,7 @@ workspace credentials, the mounted S3 / DBFS paths, and the
 inter-cluster network. A compromised user with `CAN_MANAGE` on a
 cluster (or workspace admin) can attach an init script that points at
 an attacker-controlled URL, a writable S3 bucket they own, or a script
-whose path itself encodes a `curl | sh` exfiltration command.
+whose path itself encodes a download-and-execute command.
 
 On the wire this surfaces as a Databricks audit-log entry with
 `actionName == "clusters.create"` or `"clusters.edit"` carrying

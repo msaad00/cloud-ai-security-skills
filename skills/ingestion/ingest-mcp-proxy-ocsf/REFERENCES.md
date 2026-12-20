@@ -6,7 +6,7 @@
 - **MCP JSON-RPC shape** — https://modelcontextprotocol.io/specification/server/tools
 - **MCP `tools/list` result** — https://modelcontextprotocol.io/specification/server/tools#listing-tools
 - **MCP `tools/call` request** — https://modelcontextprotocol.io/specification/server/tools#calling-tools
-- **agent-bom proxy log format** (the upstream producer) — https://github.com/msaad00/agent-bom
+- **agent-bom proxy log format** (the upstream producer) — https://github.com/koda-ai-studio/agent-bom
 
 ## Output format
 

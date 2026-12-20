@@ -97,6 +97,13 @@ def _best_time(n: int) -> float:
 
 def test_mixed_output_matches_scoped_identity_digest():
     lines = _serialize(detect(mixed_events(PARITY_EVENTS)))
+    # Preserve the historical behavioral digest across the v0.18 vendor rename.
+    lines = [
+        line.replace(
+            '"koda-ai-studio/cloud-ai-security-skills"', '"msaad00/cloud-ai-security-skills"'
+        )
+        for line in lines
+    ]
     digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
     assert (len(lines), digest) == (PARITY_FINDINGS, PARITY_SHA256)
 

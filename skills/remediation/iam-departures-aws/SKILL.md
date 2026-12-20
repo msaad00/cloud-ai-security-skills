@@ -36,8 +36,8 @@ compatibility: >-
   clickhouse-connect, or httpx (Workday API).
 metadata:
   author: msaad00
-  homepage: https://github.com/msaad00/cloud-ai-security-skills
-  source: https://github.com/msaad00/cloud-ai-security-skills/tree/main/skills/remediation/iam-departures-aws
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/remediation/iam-departures-aws
   version: 0.2.0
   frameworks:
     - MITRE ATT&CK

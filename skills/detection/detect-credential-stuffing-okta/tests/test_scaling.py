@@ -69,6 +69,13 @@ def _best_time(n: int) -> float:
 def test_dense_output_matches_pre_rewrite_digest():
     events = dense_events(PARITY_EVENTS, users=40, step_ms=20, success_every=13, gap_every=900)
     lines = _serialize(detect(events))
+    # Preserve the historical behavioral digest across the v0.18 vendor rename.
+    lines = [
+        line.replace(
+            '"koda-ai-studio/cloud-ai-security-skills"', '"msaad00/cloud-ai-security-skills"'
+        )
+        for line in lines
+    ]
     digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
     assert (len(lines), digest) == (PARITY_FINDINGS, PARITY_SHA256)
 

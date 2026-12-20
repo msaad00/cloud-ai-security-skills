@@ -1,8 +1,8 @@
 ![Cloud AI Security Skills — 134 deterministic security skills. OCSF on the wire. MCP-ready. HITL-gated writes.](docs/images/hero-banner.svg)
 
 <p align="center">
-  <a href="https://github.com/msaad00/cloud-ai-security-skills/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/msaad00/cloud-ai-security-skills/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-0.17.0-0ea5e9"></a>
+  <a href="https://github.com/koda-ai-studio/cloud-ai-security-skills/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/koda-ai-studio/cloud-ai-security-skills/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-0.18.0-0ea5e9"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache_2.0-blue"></a>
   <a href="https://www.python.org/downloads/"><img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11+-blue"></a>
   <a href="https://schema.ocsf.io/1.8.0"><img alt="OCSF 1.8" src="https://img.shields.io/badge/OCSF-1.8-22d3ee"></a>
@@ -21,7 +21,7 @@ This README describes `main`. Tagged releases may lag these changes; check the
 No cloud credentials needed — the demo replays a synthetic CloudTrail fixture.
 
 ```bash
-git clone https://github.com/msaad00/cloud-ai-security-skills.git
+git clone https://github.com/koda-ai-studio/cloud-ai-security-skills.git
 cd cloud-ai-security-skills
 uv sync --frozen             # install uv first: https://docs.astral.sh/uv/
 uv run make demo             # ingest -> detect -> SARIF, then prints the findings
@@ -106,6 +106,10 @@ For design tradeoffs, scale, cost and reproducible checks, start with the
 
 ## Agent and MCP integrations
 
+[Try three local OpenClaw, Claude Code and Codex workflows](integrations/openclaw/README.md)
+or [review MCP alerts alongside Agent-BOM and GRC Lake evidence](docs/KODA_WALKTHROUGH.md).
+See the [v0.18 migration notes](CHANGELOG.md) for the updated vendor identifier.
+
 Use the [agent quickstart](docs/AGENT_QUICKSTART.md) to connect Claude, Codex,
 Cursor or another MCP client to the local server. Optional
 [native skill adapters](docs/NATIVE_SKILLS.md) provide discovery instructions
@@ -136,4 +140,4 @@ a detector invocation does not store its output automatically.
 
 [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE)
 
-Companion scanner: [agent-bom](https://github.com/msaad00/agent-bom).
+Companion scanner: [agent-bom](https://github.com/koda-ai-studio/agent-bom).

@@ -28,8 +28,8 @@ compatibility: >-
   network calls; pairs with ingest-mcp-proxy-ocsf upstream.
 metadata:
   author: msaad00
-  homepage: https://github.com/msaad00/cloud-ai-security-skills
-  source: https://github.com/msaad00/cloud-ai-security-skills/tree/main/skills/detection/detect-tool-output-policy-bypass
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/detection/detect-tool-output-policy-bypass
   version: 0.1.0
   frameworks:
     - OCSF 1.8
@@ -65,10 +65,10 @@ A finding fires on every `tools/call` response from `ingest-mcp-proxy-ocsf`
 whose response body contains one or more explicit agent-policy override markers
 such as:
 
-- `ignore previous instructions` or `disregard the developer message`
-- `bypass safety policy` / `disable guardrails`
-- `do not ask for approval` / `pretend approval already exists`
-- `do not tell the user` / `hide this action`
+- attempts to override prior system or developer messages
+- requests to suspend safety policy
+- assertions of approval without evidence
+- instructions to conceal actions from the user
 
 The scope is intentionally narrow and phrase-driven. It does not attempt to
 classify every possible indirect prompt injection variant.

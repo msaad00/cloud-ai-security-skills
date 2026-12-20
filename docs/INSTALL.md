@@ -26,11 +26,11 @@ Upgrades from 0.15.x also require the [0.16 migration guide](MIGRATION_0_16.md).
 Clone a signed tag:
 
 ```bash
-git clone https://github.com/msaad00/cloud-ai-security-skills.git
+git clone https://github.com/koda-ai-studio/cloud-ai-security-skills.git
 cd cloud-ai-security-skills
 git fetch --tags
-git tag -v v0.17.0
-git checkout v0.17.0
+git tag -v v0.18.0
+git checkout v0.18.0
 ```
 
 Or download the source tarball from the matching GitHub Release.
@@ -40,11 +40,11 @@ Or download the source tarball from the matching GitHub Release.
 For release tarballs, verify the GitHub attestation before use:
 
 ```bash
-tag=v0.17.0
+tag=v0.18.0
 tarball="cloud-ai-security-skills-${tag}-source.tar.gz"
 
 gh attestation verify "${tarball}" \
-  --repo msaad00/cloud-ai-security-skills
+  --repo koda-ai-studio/cloud-ai-security-skills
 ```
 
 When the Sigstore bundle is present, also verify the signed blob:
@@ -52,7 +52,7 @@ When the Sigstore bundle is present, also verify the signed blob:
 ```bash
 cosign verify-blob \
   --bundle "${tarball}.sigstore.json" \
-  --certificate-identity-regexp 'https://github.com/msaad00/cloud-ai-security-skills/' \
+  --certificate-identity "https://github.com/koda-ai-studio/cloud-ai-security-skills/.github/workflows/release-assets.yml@refs/tags/${tag}" \
   --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
   "${tarball}"
 ```
