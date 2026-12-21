@@ -12,6 +12,13 @@ description: >-
   events.
 purpose: Convert raw Kubernetes audit logs (`audit.k8s.io/v1`) into normalized API activity records, with OCSF as the default wire format and native output as an option. Maps user, source IP, verb, objectRef, and response stat...
 capability: ingest
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -22,6 +29,11 @@ side_effects: none
 input_formats: raw
 output_formats: native, ocsf
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/ingestion/ingest-k8s-audit-ocsf
+  optional_bins:
+    - kubectl
 ---
 
 # ingest-k8s-audit-ocsf

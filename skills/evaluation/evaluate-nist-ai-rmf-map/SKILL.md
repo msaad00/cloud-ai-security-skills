@@ -20,6 +20,13 @@ description: >-
   or MANAGE — those ship as sibling skills.
 purpose: Implements 10 of the NIST AI RMF 1.0 MAP function's ~18 documented subcategories. Use when an org wants to programmatically validate their NIST AI RMF MAP posture against a manifest of system / model cards documenting...
 capability: evaluate
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

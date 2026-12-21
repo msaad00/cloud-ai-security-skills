@@ -17,6 +17,13 @@ description: >-
   scanner over a frozen catalog.
 purpose: Detect MCP requests matching the adversarial-input fingerprint catalog (ATLAS AML.T0043).
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -27,6 +34,9 @@ side_effects: none
 input_formats: canonical, native, ocsf
 output_formats: native, ocsf
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/detection/detect-mcp-adversarial-input-corpus
 ---
 
 # detect-mcp-adversarial-input-corpus

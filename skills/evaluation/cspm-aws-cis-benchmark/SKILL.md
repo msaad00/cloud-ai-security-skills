@@ -14,6 +14,13 @@ description: >-
   bypass protected-resource deny-lists.
 purpose: Assess AWS accounts against CIS AWS Foundations Benchmark v3.0. Runs 22 automated read-only checks across IAM, Storage, Logging, Networking, and security services. Produces per-control pass/fail results with remediati...
 capability: write-cloud
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: true
+  outbound_http: true
+  shell_exec: false
 persistence: audit_log
 telemetry: stderr_jsonl
 privilege_escalation: read

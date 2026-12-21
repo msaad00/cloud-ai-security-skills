@@ -22,6 +22,13 @@ description: >-
   third-party MCP server author.
 purpose: Quarantine an MCP tool flagged by detect-mcp-tool-drift (T1195.001 supply chain compromise) or detect-prompt-injection-mcp-proxy (MITRE ATLAS AML.T0051) by appending a structured entry to a JSONL quarantine file the o...
 capability: write-storage
+capabilities:
+  read_findings: true
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: cloud_state
 telemetry: stderr_jsonl
 privilege_escalation: read_write
@@ -54,6 +61,8 @@ metadata:
     - SOC 2
   cloud:
     - mcp
+  optional_bins:
+    - terraform
 ---
 
 # remediate-mcp-tool-quarantine

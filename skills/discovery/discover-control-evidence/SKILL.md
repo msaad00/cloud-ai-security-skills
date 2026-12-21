@@ -14,6 +14,13 @@ description: >-
   findings — this skill expects inventory artifacts, not events.
 purpose: Generate deterministic technical-control evidence from discovery-layer inventory artifacts.
 capability: discover
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

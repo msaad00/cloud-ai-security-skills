@@ -31,12 +31,17 @@ def normalize_read_only_query(query: str) -> str:
     if ";" in cleaned:
         raise ValueError("multiple SQL statements are not allowed")
 
-    head = cleaned.lstrip("(\n\t ").upper()
-    if not any(head.startswith(prefix) for prefix in ALLOWED_PREFIXES):
+    if leading_keyword(cleaned) not in ALLOWED_PREFIXES:
         raise ValueError("only SELECT, WITH, SHOW, and DESCRIBE statements are allowed")
 
     validate_read_only_shape(cleaned)
     return cleaned
+
+
+def leading_keyword(query: str) -> str:
+    """Match a whole SQL keyword, not the beginning of an identifier."""
+    match = re.match(r"[\w$]+", query.lstrip("(\n\r\t "))
+    return match.group().upper() if match else ""
 
 
 def strip_quoted_sql(text: str) -> str:
@@ -62,6 +67,8 @@ def strip_quoted_sql(text: str) -> str:
             continue
         result.append(char)
         index += 1
+    if quote is not None:
+        raise ValueError("query has an unterminated quoted value")
     return "".join(result)
 
 

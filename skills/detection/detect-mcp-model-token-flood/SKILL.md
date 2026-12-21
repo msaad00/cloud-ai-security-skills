@@ -15,6 +15,13 @@ description: >-
   replace, the wrapper rate-limit RLIMITs.
 purpose: Detect prompt-token flooding against a model endpoint over MCP (OWASP LLM10:2025 Unbounded Consumption).
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -25,6 +32,9 @@ side_effects: none
 input_formats: canonical, native, ocsf
 output_formats: native, ocsf
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/detection/detect-mcp-model-token-flood
 ---
 
 # detect-mcp-model-token-flood

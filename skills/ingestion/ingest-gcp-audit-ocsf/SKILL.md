@@ -16,6 +16,13 @@ description: >-
   normalises events.
 purpose: Convert raw GCP Cloud Audit Logs (Admin Activity, Data Access, System Event, or Policy Denied) into OCSF 1.8 API Activity events (class 6003). Reads the protoPayload format that GCP exports to Cloud Logging, BigQuery,...
 capability: ingest
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -26,6 +33,9 @@ side_effects: none
 input_formats: raw
 output_formats: ocsf, native
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/ingestion/ingest-gcp-audit-ocsf
 ---
 
 # ingest-gcp-audit-ocsf

@@ -16,6 +16,13 @@ description: >-
   — those have their own detectors.
 purpose: Detect credential-stuffing and password-spraying bursts against Okta user accounts from OCSF 1.8 Authentication (3002) events or the native authentication projection produced by ingest-okta-system-log-ocsf. Tracks one...
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

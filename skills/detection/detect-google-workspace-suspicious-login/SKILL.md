@@ -16,6 +16,13 @@ description: >-
   detector or for non-Workspace identity sources.
 purpose: Detect suspicious Google Workspace login bursts from OCSF 1.8 Authentication (3002) events or the native authentication projection produced by ingest-google-workspace-login-ocsf. The first slice stays narrow and verif...
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

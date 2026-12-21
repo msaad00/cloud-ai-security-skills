@@ -53,6 +53,7 @@ FRONTMATTER_KEY_ORDER = (
     # field definitions.
     "purpose",
     "capability",
+    "capabilities",
     "persistence",
     "telemetry",
     "privilege_escalation",

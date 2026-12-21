@@ -11,6 +11,13 @@ description: >-
   finding and this skill only validates and normalizes it.
 purpose: Convert GCP Security Command Center findings into OCSF 1.8 Detection Finding (class 2004). Validates the minimal finding contract, preserves SCC metadata such as category, severity, state, and resource name, and emits...
 capability: ingest
+capabilities:
+  read_findings: true
+  read_inventory: false
+  read_audit_log: false
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -21,6 +28,9 @@ side_effects: none
 input_formats: raw
 output_formats: ocsf, native
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/ingestion/ingest-gcp-scc-ocsf
 ---
 
 # ingest-gcp-scc-ocsf

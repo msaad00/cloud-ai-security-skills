@@ -17,6 +17,13 @@ description: >-
   detection skill — this only normalises network flows.
 purpose: Convert raw AWS VPC Flow Logs (v5 format, space-delimited) into OCSF 1.8 Network Activity events (class 4001). Handles both the canonical v5 field order and custom field orders via a header-driven parser. Maps source...
 capability: ingest
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -27,6 +34,9 @@ side_effects: none
 input_formats: raw
 output_formats: ocsf, native
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/ingestion/ingest-vpc-flow-logs-ocsf
 ---
 
 # ingest-vpc-flow-logs-ocsf

@@ -16,6 +16,13 @@ description: >-
   on non-Slack API Activity 6003.
 purpose: Detect third-party Slack apps installed with broad OAuth scopes (chat:write plus a read scope, or a wildcard) and not on the operator pre-approved allow-list.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

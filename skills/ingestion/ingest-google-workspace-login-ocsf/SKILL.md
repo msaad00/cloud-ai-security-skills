@@ -14,6 +14,13 @@ description: >-
   skill only normalizes verified Workspace login audit payloads.
 purpose: Convert verified Google Workspace Admin SDK Reports API login audit events into OCSF 1.8 Identity & Access Management events. The first slice maps Google Workspace login success, login failure, logout, and 2-step veri...
 capability: ingest
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

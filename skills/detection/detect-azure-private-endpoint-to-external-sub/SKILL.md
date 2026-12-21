@@ -20,6 +20,13 @@ description: >-
   detector), or on raw Azure Activity JSON before OCSF normalization.
 purpose: Detect Azure private endpoint creation that pins the link to a target service in an external subscription as a T1071.001 / T1567 exfiltration vector.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

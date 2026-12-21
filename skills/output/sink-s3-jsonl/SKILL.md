@@ -10,6 +10,13 @@ description: >-
   an ingest, detect, or evaluation skill.
 purpose: Persist JSONL records from stdin into a new immutable object under a pre-provisioned Amazon S3 bucket and prefix.
 capability: write-sink
+capabilities:
+  read_findings: true
+  read_inventory: true
+  read_audit_log: true
+  write_findings: true
+  outbound_http: true
+  shell_exec: false
 persistence: audit_log
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -24,6 +31,9 @@ network_egress: "*.amazonaws.com"
 caller_roles: security_engineer, platform_engineer
 approver_roles: security_lead, data_platform_owner
 min_approvers: 1
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/output/sink-s3-jsonl
 ---
 
 # sink-s3-jsonl

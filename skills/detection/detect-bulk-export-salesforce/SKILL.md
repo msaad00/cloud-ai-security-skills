@@ -12,6 +12,13 @@ description: >-
   or as remediation.
 purpose: Detect Salesforce bulk data export followed by session close.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

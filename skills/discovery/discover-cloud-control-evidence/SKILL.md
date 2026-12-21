@@ -13,6 +13,13 @@ description: >-
   on raw logs or OCSF findings.
 purpose: Generate deterministic technical-control evidence from raw cross-cloud inventory snapshots.
 capability: discover
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

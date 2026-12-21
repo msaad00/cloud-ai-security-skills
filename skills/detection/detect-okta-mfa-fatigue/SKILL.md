@@ -14,6 +14,13 @@ description: >-
   detector or credential-stuffing rule.
 purpose: Detect repeated Okta Verify push-challenge and denial bursts from OCSF 1.8 Authentication (3002) events or the native authentication projection produced by ingest-okta-system-log-ocsf. Tracks one user at a time, looks...
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

@@ -11,6 +11,13 @@ description: >-
   content payloads, or as remediation.
 purpose: Convert Salesforce Event Monitoring audit exports into OCSF Application Activity events.
 capability: ingest
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

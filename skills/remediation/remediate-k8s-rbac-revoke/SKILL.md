@@ -22,6 +22,13 @@ description: >-
   skipped_no_binding_pointer record telling the operator to triage manually.
 purpose: Revoke a Kubernetes RoleBinding or ClusterRoleBinding flagged by an RBAC self-grant finding.
 capability: write-cloud
+capabilities:
+  read_findings: true
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: cloud_state
 telemetry: stderr_jsonl
 privilege_escalation: read_write
@@ -52,6 +59,8 @@ metadata:
     - SOC 2
   cloud:
     - kubernetes
+  optional_bins:
+    - terraform
 ---
 
 # remediate-k8s-rbac-revoke

@@ -27,6 +27,13 @@ description: >-
   the worker on a tenant `Global Administrator` ObjectId.
 purpose: Use when Azure Entra ID user departure manifest needs surgical IAM teardown for departed employees.
 capability: write-cloud
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: cloud_state
 telemetry: stderr_jsonl
 privilege_escalation: read_write
@@ -61,6 +68,8 @@ metadata:
     - CIS Azure Foundations v2.1
   cloud:
     - azure
+  optional_bins:
+    - terraform
 ---
 
 # IAM Departures Remediation — Azure Entra ID

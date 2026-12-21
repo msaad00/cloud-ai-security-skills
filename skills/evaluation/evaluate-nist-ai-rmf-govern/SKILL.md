@@ -19,6 +19,13 @@ description: >-
   — those ship as sibling skills.
 purpose: Implements 10 of the NIST AI RMF 1.0 GOVERN function's ~25 documented subcategories. Use when an org wants to programmatically validate their NIST AI RMF posture against a manifest of policies, role assignments, train...
 capability: evaluate
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

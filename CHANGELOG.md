@@ -11,6 +11,17 @@ The format is loosely based on Keep a Changelog.
 
 ## [Unreleased]
 
+### Security
+
+- Restrict IAM departures role trust to the named Step Functions pipeline and
+  exclude execution payloads from new CloudWatch logs after deployment. See
+  [the wildcard review](docs/IAM_WILDCARD_REVIEW.md) before updating stacks.
+- Reject malformed query prefixes and unterminated quoted values before
+  connecting to warehouse or S3 Select providers. Use doubled SQL quote
+  delimiters for embedded quotes.
+- Declare skill capabilities, source locations and optional deployment tools.
+  Existing execution permissions and approval gates remain unchanged.
+
 ## [0.18.0] — 2026-12-20 — Koda AI Studio and local agent triage
 
 ### Changed (breaking)
