@@ -1,6 +1,6 @@
 # Local security triage
 
-Use Python 3.11+ on macOS or Linux. Verify the [v0.18.0 release](../../docs/INSTALL.md)
+Use Python 3.11+ on macOS or Linux. Verify the [v0.18.1 release](../../docs/INSTALL.md)
 before use. Each optional instruction folder here is MIT-0. The separately installed
 engine and its source remain Apache-2.0. The three wrappers use existing rules
 and add no credentials, cloud calls or remediation capabilities.

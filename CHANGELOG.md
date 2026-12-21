@@ -11,6 +11,16 @@ The format is loosely based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.18.1] — 2026-12-21 — Skill boundaries and IAM hardening
+
+### Updated
+
+- Refresh the three OpenClaw workflows and the five-tool read-only MCP
+  bundle for v0.18.1. Point `KODA_SKILLS_ROOT` at the verified v0.18.1
+  checkout before running a workflow.
+- Refresh the locked versions of boto3, FastAPI and Ruff. Re-sync the
+  dependency groups you use with `uv sync --frozen`.
+
 ### Security
 
 - Restrict IAM departures role trust to the named Step Functions pipeline and

@@ -29,8 +29,8 @@ Clone a signed tag:
 git clone https://github.com/koda-ai-studio/cloud-ai-security-skills.git
 cd cloud-ai-security-skills
 git fetch --tags
-git tag -v v0.18.0
-git checkout v0.18.0
+git tag -v v0.18.1
+git checkout v0.18.1
 ```
 
 Or download the source tarball from the matching GitHub Release.
@@ -40,7 +40,7 @@ Or download the source tarball from the matching GitHub Release.
 For release tarballs, verify the GitHub attestation before use:
 
 ```bash
-tag=v0.18.0
+tag=v0.18.1
 tarball="cloud-ai-security-skills-${tag}-source.tar.gz"
 
 gh attestation verify "${tarball}" \
