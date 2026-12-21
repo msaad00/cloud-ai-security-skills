@@ -19,6 +19,13 @@ description: >-
   or as a generic cross-cloud share detector for non-Databricks platforms.
 purpose: Detect Databricks Unity Catalog cross-workspace or external Delta Sharing.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

@@ -16,6 +16,13 @@ description: >-
   will cover that). Do NOT use for GPU cluster posture (use gpu-cluster-security).
 purpose: Audit the security posture of AI model serving infrastructure.
 capability: evaluate
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

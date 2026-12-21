@@ -12,6 +12,13 @@ description: >-
   for the gap.
 purpose: Assess Azure subscriptions against a curated subset of CIS Azure Foundations Benchmark v2.1. Automates 32 high-impact read-only checks across Identity, Defender for Cloud, Storage, Database, Logging, Networking, Compu...
 capability: evaluate
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: true
+  outbound_http: true
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

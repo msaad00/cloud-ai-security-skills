@@ -21,6 +21,13 @@ description: >-
   192.168.0.0/16, VirtualNetwork tag, AzureLoadBalancer tag, etc.).
 purpose: "Use when Azure activity log shows Microsoft.Network/networkSecurityGroups/securityRules/write opening * / Internet / 0.0.0.0/0 / ::/0 to risky admin/DB/cache ports; ATT&CK T1190. Reads OCSF 1.8 API Activity (class 600..."
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

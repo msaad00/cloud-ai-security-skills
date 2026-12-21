@@ -13,6 +13,13 @@ description: >-
   alerts. Do NOT use on AWS or GCP flow-log formats.
 purpose: Convert Azure NSG Flow Logs tuples into OCSF 1.8 Network Activity (class 4001). Parses the nested Azure Network Watcher flow-log export structure, supports tuple versions 1 and 2, normalizes allow or deny decisions, a...
 capability: ingest
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -23,6 +30,9 @@ side_effects: none
 input_formats: raw
 output_formats: ocsf, native
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/ingestion/ingest-nsg-flow-logs-azure-ocsf
 ---
 
 # ingest-nsg-flow-logs-azure-ocsf

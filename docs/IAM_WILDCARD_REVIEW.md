@@ -36,3 +36,22 @@ This change does not deploy infrastructure. Existing stacks need the reviewed
 Terraform/CloudFormation update to remove the three permissions. GitHub alert
 state is updated only after the merged main-branch scan is processed; a PR
 scan does not establish that the main alerts are closed.
+
+## Review after v0.18.0
+
+Both templates enable log delivery and X-Ray tracing. The reviewed action lists
+still match the AWS examples above. The two exceptions stay visible with their
+original expiry. Neither permits arbitrary Lambda invocation.
+
+The role trust now requires both the current account and the exact regional
+`iam-departures-pipeline` state machine ARN. The templates construct the ARN
+without referencing the state machine resource, which depends on the role.
+If you rename the pipeline, update the condition in the same change.
+See [AWS guidance on Step Functions role trust](https://docs.aws.amazon.com/step-functions/latest/dg/procedure-create-iam-role.html).
+
+Both templates retain event logging at ALL and set
+[IncludeExecutionData](https://docs.aws.amazon.com/step-functions/latest/apireference/API_LoggingConfiguration.html)
+to false. This keeps task inputs and outputs out of new CloudWatch execution
+log events. It does not erase prior logs, change execution history, or replace
+the worker audit records. Review a deployment plan before rollout. Verify
+delivery, tracing and the audit trail through the existing EventBridge path.

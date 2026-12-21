@@ -16,6 +16,13 @@ description: >-
   the audit table by hand. Do NOT use for access provisioning.
 purpose: Auto-remediate AWS IAM users belonging to departed employees.
 capability: remediate
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: true
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: cloud_state
 telemetry: stderr_jsonl
 privilege_escalation: read_write
@@ -50,6 +57,8 @@ metadata:
     - gcp
     - snowflake
     - databricks
+  optional_bins:
+    - terraform
 ---
 
 # IAM Departures Remediation

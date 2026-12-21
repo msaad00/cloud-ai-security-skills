@@ -26,6 +26,13 @@ description: >-
   has authenticated to.
 purpose: "Use when a GCP VPC firewall rule has been flagged as opening 0.0.0.0/0 or ::/0 to risky admin / DB / cache ports and you need to contain it. Consumes an OCSF 1.8 Detection Finding (class 2004) emitted by detect-gcp-op..."
 capability: write-cloud
+capabilities:
+  read_findings: true
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: cloud_state
 telemetry: stderr_jsonl
 privilege_escalation: read_write
@@ -59,6 +66,8 @@ metadata:
     - CIS GCP Foundations
   cloud:
     - gcp
+  optional_bins:
+    - terraform
 ---
 
 # remediate-gcp-firewall-revoke

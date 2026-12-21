@@ -40,6 +40,8 @@ Optional:
 - `description`
 - `purpose`
 - `capability`
+- `capabilities`
+- `metadata.homepage` and `metadata.source` pointing to the repository and skill directory
 - `persistence`
 - `telemetry`
 - `privilege_escalation`
@@ -57,6 +59,34 @@ Optional:
 - `approver_roles`
 - `min_approvers`
 - `mcp_timeout_seconds`
+
+## Capability map
+
+The singular `capability` remains the layer verb. The six booleans under
+`capabilities` describe what the shipped skill can do across supported modes,
+including optional live and apply paths. These declarations do not authorize
+execution or replace `side_effects`, approvals, IAM, or sandbox restrictions.
+
+| Field | Meaning |
+| --- | --- |
+| `read_findings` | Accepts security findings or compliance results. |
+| `read_inventory` | Reads resource state, manifests, configurations or registered baselines. |
+| `read_audit_log` | Processes activity records, telemetry or stored audit checkpoints. |
+| `write_findings` | Emits or persists findings. A detector writing JSONL to stdout can have no persistent side effects. |
+| `outbound_http` | A supported mode may use HTTP directly or via a provider SDK. |
+| `shell_exec` | The skill itself invokes a shell. CLI examples and the MCP launcher's fixed Python entrypoints do not count. |
+
+Generic source adapters and sinks can handle all three input types. Rendering
+a finding as a diagram or SARIF is a view operation. Writing a remediation audit
+record is tracked in `side_effects`. The network flag describes possible use
+even if a particular sandbox blocks it. For example, live cloud discovery
+and the Azure and GCP benchmarks need SDK access while offline modes do not.
+The map never opens a network path.
+
+Use `metadata.optional_bins` for an actual optional command, such as Terraform
+deployment or the audit log collection example using kubectl. A reference to
+a Kubernetes event, a Dockerfile input or a Helm chart directory alone does not
+require the respective executable.
 
 ## Trust-heuristic fields
 

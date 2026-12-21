@@ -16,6 +16,13 @@ description: >-
   Resources Inventory Info [5023] while preserving the graph under `unmapped`.
 purpose: Discover cloud infrastructure and map it to a security graph with MITRE ATT&CK and ATLAS technique overlays.
 capability: discover
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

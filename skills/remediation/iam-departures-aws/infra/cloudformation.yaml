@@ -308,6 +308,8 @@ Resources:
             Condition:
               StringEquals:
                 aws:SourceAccount: !Ref AWS::AccountId
+              ArnEquals:
+                aws:SourceArn: !Sub 'arn:${AWS::Partition}:states:${AWS::Region}:${AWS::AccountId}:stateMachine:iam-departures-pipeline'
       Policies:
         - PolicyName: StepFunctionPolicy
           PolicyDocument:
@@ -552,7 +554,7 @@ Resources:
         Enabled: true
       LoggingConfiguration:
         Level: ALL
-        IncludeExecutionData: true
+        IncludeExecutionData: false
         Destinations:
           - CloudWatchLogsLogGroup:
               LogGroupArn: !GetAtt StepFunctionLogGroup.Arn

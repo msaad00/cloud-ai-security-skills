@@ -22,6 +22,13 @@ description: >-
   NSG (separate skills per #307 phases B + C), or to bypass the deny-list.
 purpose: Revoke an AWS Security Group ingress rule flagged as open to the internet.
 capability: write-cloud
+capabilities:
+  read_findings: true
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: cloud_state
 telemetry: stderr_jsonl
 privilege_escalation: read_write
@@ -52,6 +59,8 @@ metadata:
     - CIS AWS Foundations
   cloud:
     - aws
+  optional_bins:
+    - terraform
 ---
 
 # remediate-aws-sg-revoke

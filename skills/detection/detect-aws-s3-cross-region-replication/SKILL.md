@@ -17,6 +17,13 @@ description: >-
   or on raw CloudTrail JSON before OCSF normalization.
 purpose: Detect AWS S3 cross-region or cross-account replication-rule creation as a T1537 / T1567 exfiltration vector.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

@@ -18,6 +18,13 @@ description: >-
   into OCSF or native output.
 purpose: Convert verified Slack Audit Logs API records into OCSF 1.8 Authentication, API Activity, or User Access Management events while preserving Slack-native identifiers under `unmapped.slack.*`.
 capability: ingest
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

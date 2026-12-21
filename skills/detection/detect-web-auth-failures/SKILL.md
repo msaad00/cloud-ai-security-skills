@@ -17,6 +17,13 @@ description: >-
   or as a replacement for IdP-level rate limiting.
 purpose: "Detect OWASP Top 10 A07:2021 (Identification and Authentication Failures) signals in HTTP access logs."
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

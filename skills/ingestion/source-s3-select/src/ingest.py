@@ -13,10 +13,9 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from skills._shared import aws  # noqa: E402
+from skills._shared import aws, read_only_sql  # noqa: E402
 
 SKILL_NAME = "source-s3-select"
-ALLOWED_PREFIXES = ("SELECT",)
 MAX_RECORD_BYTES = 1024 * 1024
 
 
@@ -38,9 +37,9 @@ def _normalize_expression(expression: str) -> str:
     if ";" in cleaned:
         raise ValueError("multiple SQL statements are not allowed")
 
-    head = cleaned.lstrip("(\n\t ").upper()
-    if not any(head.startswith(prefix) for prefix in ALLOWED_PREFIXES):
+    if read_only_sql.leading_keyword(cleaned) != "SELECT":
         raise ValueError("only SELECT statements are allowed")
+    read_only_sql.validate_balanced_parentheses(read_only_sql.strip_quoted_sql(cleaned))
     return cleaned
 
 

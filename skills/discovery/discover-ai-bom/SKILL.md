@@ -13,6 +13,13 @@ description: >-
   point-in-time inventory artifact and never mutates cloud state.
 purpose: Generate a deterministic, CycloneDX-aligned AI BOM from point-in-time AI asset inventory snapshots.
 capability: discover
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

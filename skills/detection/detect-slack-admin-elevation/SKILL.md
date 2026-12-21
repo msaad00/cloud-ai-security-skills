@@ -14,6 +14,13 @@ description: >-
   Access Management 3005 events.
 purpose: Detect Slack Workspace Admin / Owner role grants by unauthorized identities or outside an authorized UTC change window.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

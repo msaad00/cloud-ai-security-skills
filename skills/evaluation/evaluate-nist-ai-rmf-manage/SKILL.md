@@ -21,6 +21,13 @@ description: >-
   skills.
 purpose: Implements 10 of the NIST AI RMF 1.0 MANAGE function's ~14 documented subcategories. Use when an org wants to programmatically validate their NIST AI RMF MANAGE posture against a manifest of risk-register rows, respon...
 capability: evaluate
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

@@ -15,6 +15,13 @@ description: >-
   detector.
 purpose: Detect successful Microsoft Entra app-role grants to service principals from OCSF 1.8 API Activity (6003) events or the native API activity projection produced by ingest-entra-directory-audit-ocsf. This slice stays in...
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

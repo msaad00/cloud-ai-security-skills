@@ -17,6 +17,13 @@ description: >-
   detector for non-Databricks platforms.
 purpose: Detect Databricks secret-scope read bursts (pre-exfil credential enumeration).
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

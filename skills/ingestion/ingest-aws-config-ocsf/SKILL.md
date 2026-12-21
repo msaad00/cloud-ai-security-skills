@@ -15,6 +15,13 @@ description: >-
   live AWS API assessment.
 purpose: Convert AWS Config configuration-item and compliance-change events into OCSF 1.8 API Activity and Compliance Finding records.
 capability: ingest
+capabilities:
+  read_findings: true
+  read_inventory: true
+  read_audit_log: false
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -25,6 +32,9 @@ side_effects: none
 input_formats: raw
 output_formats: ocsf, native
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/ingestion/ingest-aws-config-ocsf
 ---
 
 # ingest-aws-config-ocsf

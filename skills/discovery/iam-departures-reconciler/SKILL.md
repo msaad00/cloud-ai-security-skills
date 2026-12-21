@@ -14,6 +14,13 @@ description: >-
   an HR system of record or a generic provisioning workflow.
 purpose: Build a deterministic IAM departures manifest from HR termination sources before any cloud-specific remediation runs.
 capability: read-only
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

@@ -16,6 +16,13 @@ description: >-
   structure this skill expects.
 purpose: Convert OCSF 1.8 Detection Findings (class 2004) into Mermaid flowchart syntax suitable for inline rendering in PR comments, README files, and Markdown wikis. Produces a left-to-right attack flow showing each finding...
 capability: view
+capabilities:
+  read_findings: true
+  read_inventory: false
+  read_audit_log: false
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -26,6 +33,9 @@ side_effects: none
 input_formats: ocsf
 output_formats: native
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/view/convert-ocsf-to-mermaid-attack-flow
 ---
 
 # convert-ocsf-to-mermaid-attack-flow

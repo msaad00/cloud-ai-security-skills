@@ -12,6 +12,13 @@ description: >-
   isolation (use gpu-cluster-security).
 purpose: Audit container image and runtime security against the CIS Docker Benchmark.
 capability: evaluate
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

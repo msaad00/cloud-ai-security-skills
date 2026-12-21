@@ -16,6 +16,13 @@ description: >-
   the detector; this skill is a passthrough normaliser.
 purpose: Convert raw AWS GuardDuty findings (native JSON finding format from the GuardDuty API, EventBridge, or S3 export) into OCSF 1.8 Detection Finding events (class 2004). Extracts MITRE ATT&CK technique and tactic from th...
 capability: ingest
+capabilities:
+  read_findings: true
+  read_inventory: false
+  read_audit_log: false
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -26,6 +33,9 @@ side_effects: none
 input_formats: raw
 output_formats: ocsf, native
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/ingestion/ingest-guardduty-ocsf
 ---
 
 # ingest-guardduty-ocsf

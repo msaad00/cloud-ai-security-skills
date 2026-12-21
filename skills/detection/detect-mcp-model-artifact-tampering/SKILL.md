@@ -16,6 +16,13 @@ description: >-
   scoped to MCP tool responses that publish a model artifact hash.
 purpose: Detect MCP tool calls whose returned model artifact hash diverges from a session baseline (ATLAS AML.T0010 · OWASP LLM03).
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -26,6 +33,9 @@ side_effects: none
 input_formats: canonical, native, ocsf
 output_formats: native, ocsf
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/detection/detect-mcp-model-artifact-tampering
 ---
 
 # detect-mcp-model-artifact-tampering

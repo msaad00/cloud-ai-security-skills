@@ -17,6 +17,13 @@ description: >-
   OCSF or native output.
 purpose: Convert Databricks audit-log records into OCSF 1.8 API Activity (6003) or native records by resolving each (serviceName, actionName) pair into a canonical api.operation and an unmapped.databricks.* block for the shipped Databricks detectors.
 capability: ingest
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

@@ -29,6 +29,13 @@ description: >-
   deny list at runtime.
 purpose: Use when GCP/Workspace user departure manifest needs surgical IAM teardown across Cloud Identity / Workspace, project-level IAM bindings, folder and organisation IAM bindings, BigQuery dataset-level IAM, Cloud Storage...
 capability: write-cloud
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: true
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: cloud_state
 telemetry: stderr_jsonl
 privilege_escalation: read_write
@@ -67,6 +74,8 @@ metadata:
   cross_cloud_planned:
     - aws
     - azure
+  optional_bins:
+    - terraform
 ---
 
 # iam-departures-gcp
