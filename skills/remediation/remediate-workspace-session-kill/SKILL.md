@@ -29,6 +29,13 @@ description: >-
   unwind (the suspicious-login finding doesn't carry that context).
 purpose: Contain a Google Workspace account takeover by signing the user out and forcing a password change at next login.
 capability: write-identity
+capabilities:
+  read_findings: true
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: cloud_state
 telemetry: stderr_jsonl
 privilege_escalation: read_write
@@ -59,6 +66,8 @@ metadata:
     - SOC 2
   cloud:
     - google-workspace
+  optional_bins:
+    - terraform
 ---
 
 # remediate-workspace-session-kill

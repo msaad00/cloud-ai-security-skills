@@ -19,6 +19,13 @@ description: >-
   output.
 purpose: Convert Snowflake ACCOUNT_USAGE.LOGIN_HISTORY rows into OCSF 1.8 Authentication (3002) or native records, mapping IS_SUCCESS / the authentication factors / ERROR_CODE into an unmapped.snowflake.* block for the Snowflake failed-MFA-burst detector.
 capability: ingest
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

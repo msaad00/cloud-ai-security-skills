@@ -20,6 +20,13 @@ description: >-
   on non-GitHub API Activity 6003 events.
 purpose: Detect GitHub org-level secret scope widening (visibility flip or large selected_repositories expansion).
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

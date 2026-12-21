@@ -14,6 +14,13 @@ description: >-
   scanner; the contract is scoped to inputSchema URLs in tools/list responses.
 purpose: Detect MCP tools/list tools whose inputSchema points at a hostname outside the operator allowlist (OWASP LLM05).
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -24,6 +31,9 @@ side_effects: none
 input_formats: canonical, native, ocsf
 output_formats: native, ocsf
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/detection/detect-mcp-plugin-supply-chain
 ---
 
 # detect-mcp-plugin-supply-chain

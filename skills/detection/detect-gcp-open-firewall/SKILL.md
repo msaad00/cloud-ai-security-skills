@@ -20,6 +20,13 @@ description: >-
   on the create/patch event so response can be near-real-time).
 purpose: "Use when GCP audit log shows compute.firewalls.insert or compute.firewalls.patch opening 0.0.0.0/0 or ::/0 to risky admin / DB / cache ports; ATT&CK T1190 (Exploit Public-Facing Application). Reads OCSF 1.8 API Activi..."
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

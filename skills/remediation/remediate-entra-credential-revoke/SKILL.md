@@ -24,6 +24,13 @@ description: >-
   and tenant-wide policy changes.
 purpose: Contain a Microsoft Entra credential-addition or app-role-grant escalation by disabling the targeted service principal (accountEnabled=false) and emitting a triage payload that lists the SP's current keyCredentials, p...
 capability: write-identity
+capabilities:
+  read_findings: true
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: cloud_state
 telemetry: stderr_jsonl
 privilege_escalation: read_write
@@ -56,6 +63,8 @@ metadata:
   cloud:
     - azure
     - entra
+  optional_bins:
+    - terraform
 ---
 
 # remediate-entra-credential-revoke

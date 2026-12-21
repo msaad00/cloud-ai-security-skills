@@ -13,6 +13,13 @@ description: >-
   diagnostic-settings delete events.
 purpose: Detect successful Azure `Microsoft.Insights/diagnosticSettings/delete` operations from OCSF 1.8 API Activity records emitted by ingest-azure-activity-ocsf. Emits an OCSF 1.8 Detection Finding (class 2004) tagged with...
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

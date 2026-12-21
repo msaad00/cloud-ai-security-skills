@@ -16,6 +16,13 @@ description: >-
   detection skill — this only converts.
 purpose: Convert OCSF 1.8 Detection Findings (class 2004) into SARIF 2.1.0 results for upload to GitHub code scanning. Maps each finding's MITRE ATT&CK technique to a SARIF rule (ruleId = technique.uid), maps severity_id to SA...
 capability: view
+capabilities:
+  read_findings: true
+  read_inventory: false
+  read_audit_log: false
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none
@@ -26,6 +33,9 @@ side_effects: none
 input_formats: ocsf
 output_formats: native
 concurrency_safety: stateless
+metadata:
+  homepage: https://github.com/koda-ai-studio/cloud-ai-security-skills
+  source: https://github.com/koda-ai-studio/cloud-ai-security-skills/tree/main/skills/view/convert-ocsf-to-sarif
 ---
 
 # convert-ocsf-to-sarif

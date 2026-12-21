@@ -20,6 +20,13 @@ description: >-
   an active detection skill.
 purpose: Detect MCP tool schema drift mid-session — the MCP tool-poisoning / rug-pull attack pattern.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

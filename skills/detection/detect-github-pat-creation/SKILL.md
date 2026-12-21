@@ -18,6 +18,13 @@ description: >-
   a generic credential-issuance detector for non-GitHub platforms.
 purpose: Detect creation of GitHub personal access tokens (PATs) at the organization scope.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

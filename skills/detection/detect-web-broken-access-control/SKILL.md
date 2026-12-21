@@ -19,6 +19,13 @@ description: >-
   substitute for application-layer authorization tests in CI.
 purpose: "Detect OWASP Top 10 A01:2021 (Broken Access Control) signals in HTTP access logs."
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

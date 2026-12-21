@@ -12,6 +12,13 @@ description: >-
   for the remaining gap.
 purpose: Assess GCP projects against a curated subset of CIS GCP Foundations Benchmark v3.0 controls. Automates 30 high-impact read-only checks across IAM, Cloud Storage, logging/monitoring, VPC networking, Compute Engine, Clo...
 capability: evaluate
+capabilities:
+  read_findings: false
+  read_inventory: true
+  read_audit_log: false
+  write_findings: true
+  outbound_http: true
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

@@ -10,7 +10,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 INFRA = ROOT / "skills/remediation/iam-departures-aws/infra"
 REQUIRED = {
-    "CloudWatchLogs": {
+    "CloudWatchLogs": [
         "logs:CreateLogDelivery",
         "logs:GetLogDelivery",
         "logs:UpdateLogDelivery",
@@ -19,62 +19,133 @@ REQUIRED = {
         "logs:PutResourcePolicy",
         "logs:DescribeResourcePolicies",
         "logs:DescribeLogGroups",
-    },
-    "XRayTracing": {
+    ],
+    "XRayTracing": [
         "xray:PutTraceSegments",
         "xray:PutTelemetryRecords",
         "xray:GetSamplingRules",
         "xray:GetSamplingTargets",
-    },
+    ],
 }
 
 
+def _tf_block(terraform: str, kind: str, name: str) -> str:
+    matches = re.findall(rf'^resource "{kind}" "{name}" \{{(.*?)^\}}', terraform, re.M | re.S)
+    if len(matches) != 1:
+        raise ValueError(f"expected exactly one literal {kind}.{name}")
+    return re.sub(r"(?m)^\s*#.*$", "", matches[0])
+
+
+def _tokens(block: str) -> list[str]:
+    # Retain quoted strings (including spaces), operators and interpolation.
+    return re.findall(r'"[^"]*"|[\w.:-]+|[^\s]', block)
+
+
+def _validate_terraform(terraform: str) -> None:
+    role = _tf_block(terraform, "aws_iam_role", "sfn")
+    expected_role = """
+      name = "iam-departures-sfn-role"
+      assume_role_policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [{
+          Effect = "Allow"
+          Principal = { Service = "states.amazonaws.com" }
+          Action = "sts:AssumeRole"
+          Condition = {
+            StringEquals = { "aws:SourceAccount" = local.account_id }
+            ArnEquals = { "aws:SourceArn" = "arn:aws:states:${local.region}:${local.account_id}:stateMachine:iam-departures-pipeline" }
+          }
+        }]
+      })
+      tags = var.tags
+    """
+    if _tokens(role) != _tokens(expected_role):
+        raise ValueError("Step Functions trust must be scoped to this account and pipeline")
+    pipeline = _tf_block(terraform, "aws_sfn_state_machine", "pipeline")
+    if not re.search(r'(?m)^\s*name\s*=\s*"iam-departures-pipeline"\s*$', pipeline):
+        raise ValueError("state machine name must match the role trust condition")
+    if not re.search(r"(?m)^\s*role_arn\s*=\s*aws_iam_role\.sfn\.arn\s*$", pipeline):
+        raise ValueError("unreviewed Step Functions execution role")
+    logging = re.findall(r"logging_configuration\s*\{([^{}]*(?:\$\{[^}]*\}[^{}]*)*)\}", pipeline)
+    if len(logging) != 1 or not re.search(
+        r"(?m)^\s*include_execution_data\s*=\s*false\s*$", logging[0]
+    ):
+        raise ValueError("exclude execution payloads from Step Functions logs")
+
+    # Pin the complete statement structure. Checking only quoted strings would
+    # miss dynamic expressions in the action list or additional policy fields.
+    policy = _tf_block(terraform, "aws_iam_role_policy", "sfn")
+    expected = """
+      name = "StepFunctionPolicy"
+      role = aws_iam_role.sfn.id
+      policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [
+          {
+            Sid = "InvokeLambdas"
+            Effect = "Allow"
+            Action = "lambda:InvokeFunction"
+            Resource = [aws_lambda_function.parser.arn, aws_lambda_function.worker.arn]
+          },
+          { Sid = "CloudWatchLogs" Effect = "Allow" Action = [LOG_ACTIONS] Resource = "*" },
+          { Sid = "XRayTracing" Effect = "Allow" Action = [TRACE_ACTIONS] Resource = "*" }
+        ]
+      })
+    """
+    for sid, placeholder in (("CloudWatchLogs", "LOG_ACTIONS"), ("XRayTracing", "TRACE_ACTIONS")):
+        actions = ", ".join(f'"{action}"' for action in REQUIRED[sid])
+        expected = expected.replace(placeholder, actions)
+    if _tokens(policy) != _tokens(expected):
+        raise ValueError("Terraform policy differs from reviewed AWS requirements")
+
+
 def validate(terraform: str, cloudformation: str) -> None:
-    # Deliberately accept only this checked-in literal policy shape. A refactor
-    # to dynamic statements needs review instead of silently bypassing the gate.
-    match = re.search(r'resource "aws_iam_role_policy" "sfn" \{(.*?)\n\}', terraform, re.S)
-    if not match:
-        raise ValueError("missing literal Step Functions Terraform policy")
-    block = re.sub(r"#.*", "", match[1])
-    statements = re.findall(r"\{([^{}]+)\}", block)
-    if len(statements) != 3:
-        raise ValueError("expected exactly three literal policy statements")
-    wildcard = {}
-    for statement in statements:
-        if re.search(r'Resource\s*=\s*"\*"', statement):
-            sid = re.search(r'Sid\s*=\s*"([^"]+)"', statement)
-            actions = re.search(r"Action\s*=\s*\[([^\]]+)\]", statement, re.S)
-            if not sid or not actions or not re.search(r'Effect\s*=\s*"Allow"', statement):
-                raise ValueError("unrecognized wildcard statement")
-            if sid[1] in wildcard:
-                raise ValueError("duplicate wildcard statement")
-            wildcard[sid[1]] = set(re.findall(r'"([^"]+)"', actions[1]))
-    invocation = next((s for s in statements if re.search(r'Sid\s*=\s*"InvokeLambdas"', s)), "")
-    if not re.search(r'Action\s*=\s*"lambda:InvokeFunction"', invocation) or not re.search(
-        r"Resource\s*=\s*\[aws_lambda_function.parser.arn,\s*aws_lambda_function.worker.arn\]",
-        invocation,
-    ):
-        raise ValueError("Lambda invocation must remain scoped to the two workers")
-    if wildcard != REQUIRED or len(re.findall(r'Resource\s*=\s*"\*"', block)) != 2:
-        raise ValueError("Terraform wildcard actions differ from reviewed AWS requirements")
-    # BaseLoader preserves CloudFormation intrinsic tags without executing them.
-    # BaseLoader has no Python-object constructors (including unknown tags).
+    _validate_terraform(terraform)
+    # BaseLoader reads CloudFormation intrinsic values without executing tags.
     doc = yaml.load(cloudformation, Loader=yaml.BaseLoader)  # nosec B506
-    policies = doc["Resources"]["StepFunctionRole"]["Properties"]["Policies"]
-    statements = next(
-        p["PolicyDocument"]["Statement"]
-        for p in policies
-        if p["PolicyName"] == "StepFunctionPolicy"
-    )
-    if len(statements) != 3:
-        raise ValueError("expected exactly three CloudFormation statements")
-    wild = [s for s in statements if s.get("Resource") == "*"]
+    role = doc["Resources"]["StepFunctionRole"]["Properties"]
+    pipeline = doc["Resources"]["DeparturesPipeline"]["Properties"]
     if (
-        len(wild) != 2
-        or any(s.get("Effect") != "Allow" for s in wild)
-        or {s["Sid"]: set(s["Action"]) for s in wild} != REQUIRED
+        pipeline.get("RoleArn") != "StepFunctionRole.Arn"
+        or pipeline["StateMachineName"] != "iam-departures-pipeline"
+        or pipeline["LoggingConfiguration"].get("IncludeExecutionData") != "false"
     ):
-        raise ValueError("CloudFormation wildcard actions differ from reviewed AWS requirements")
+        raise ValueError("unexpected Step Functions name or payload logging")
+    if role["AssumeRolePolicyDocument"]["Statement"] != [
+        {
+            "Effect": "Allow",
+            "Principal": {"Service": "states.amazonaws.com"},
+            "Action": "sts:AssumeRole",
+            "Condition": {
+                "StringEquals": {"aws:SourceAccount": "AWS::AccountId"},
+                "ArnEquals": {
+                    "aws:SourceArn": "arn:${AWS::Partition}:states:${AWS::Region}:${AWS::AccountId}:stateMachine:iam-departures-pipeline"
+                },
+            },
+        }
+    ]:
+        raise ValueError("CloudFormation trust must be scoped to this account and pipeline")
+    policies = role["Policies"]
+    if (
+        len(policies) != 1
+        or policies[0]["PolicyName"] != "StepFunctionPolicy"
+        or role.get("ManagedPolicyArns")
+    ):
+        raise ValueError("unexpected policies attached to Step Functions role")
+    expected = [
+        {
+            "Sid": "InvokeLambdas",
+            "Effect": "Allow",
+            "Action": "lambda:InvokeFunction",
+            "Resource": ["ParserFunction.Arn", "WorkerFunction.Arn"],
+        },
+        *(
+            {"Sid": sid, "Effect": "Allow", "Action": actions, "Resource": "*"}
+            for sid, actions in REQUIRED.items()
+        ),
+    ]
+    if policies[0]["PolicyDocument"]["Statement"] != expected:
+        raise ValueError("CloudFormation policy differs from reviewed AWS requirements")
 
 
 def main() -> int:

@@ -13,6 +13,13 @@ description: >-
   controls remain intentionally out of scope for this decoupled slice.
 purpose: Evaluate AWS Config OCSF evidence against the Config-backed slice of CIS AWS Foundations Benchmark v3.0.
 capability: evaluate
+capabilities:
+  read_findings: true
+  read_inventory: true
+  read_audit_log: false
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: read

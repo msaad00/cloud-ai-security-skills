@@ -16,6 +16,13 @@ description: >-
   generic credential-issuance detector for non-Databricks platforms.
 purpose: Detect creation of Databricks personal access tokens (PATs) on a workspace.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

@@ -29,6 +29,13 @@ description: >-
   Outbound NSG rules, or to bypass the deny-list.
 purpose: Use when the user mentions "revoke open Azure NSG rule," "close Azure NSG public exposure," "respond to detect-azure-open-nsg," or "re-verify Azure NSG revoke." Surgical revoke of an Azure Network Security Group inbou...
 capability: write-cloud
+capabilities:
+  read_findings: true
+  read_inventory: true
+  read_audit_log: false
+  write_findings: false
+  outbound_http: true
+  shell_exec: false
 persistence: cloud_state
 telemetry: stderr_jsonl
 privilege_escalation: read_write
@@ -61,6 +68,8 @@ metadata:
     - CIS Azure Foundations
   cloud:
     - azure
+  optional_bins:
+    - terraform
 ---
 
 # remediate-azure-nsg-revoke

@@ -13,6 +13,13 @@ description: >-
   collector, on Gmail/Drive content logs, or as a detector.
 purpose: Convert Google Workspace Admin SDK Reports API login, token, and admin activities into OCSF Authentication and Account Change events.
 capability: ingest
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: false
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

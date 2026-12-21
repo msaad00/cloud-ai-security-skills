@@ -17,6 +17,13 @@ description: >-
   audit-log events.
 purpose: Detect GCP outbound VPC peering created with an external project as a C2 / exfiltration path.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

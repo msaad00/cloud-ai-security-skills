@@ -17,6 +17,13 @@ description: >-
   note below), or on raw CloudTrail JSON before OCSF normalization.
 purpose: Detect AWS CloudTrail audit-scope tampering via PutEventSelectors / UpdateTrail as a T1685.002 defense-evasion vector.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

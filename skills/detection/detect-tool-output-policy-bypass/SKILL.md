@@ -12,6 +12,13 @@ description: >-
   descriptions, generic unsafe text, or semantic jailbreak claims.
 purpose: Detect MCP tool-call responses that try to override an agent's safety or approval policy.
 capability: detect
+capabilities:
+  read_findings: false
+  read_inventory: false
+  read_audit_log: true
+  write_findings: true
+  outbound_http: false
+  shell_exec: false
 persistence: none
 telemetry: stderr_jsonl
 privilege_escalation: none

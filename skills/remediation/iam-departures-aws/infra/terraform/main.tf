@@ -449,6 +449,7 @@ resource "aws_iam_role" "sfn" {
       Action    = "sts:AssumeRole"
       Condition = {
         StringEquals = { "aws:SourceAccount" = local.account_id }
+        ArnEquals    = { "aws:SourceArn" = "arn:aws:states:${local.region}:${local.account_id}:stateMachine:iam-departures-pipeline" }
       }
     }]
   })
@@ -770,7 +771,7 @@ resource "aws_sfn_state_machine" "pipeline" {
 
   logging_configuration {
     log_destination        = "${aws_cloudwatch_log_group.sfn.arn}:*"
-    include_execution_data = true
+    include_execution_data = false
     level                  = "ALL"
   }
 
