@@ -18,32 +18,25 @@ This README describes `main`. Tagged releases may lag these changes; check the
 
 ## Quickstart
 
-No cloud credentials needed — the demo replays a synthetic CloudTrail fixture.
+Run the demo on four synthetic CloudTrail events with [uv](https://docs.astral.sh/uv/).
+No AWS credentials are required.
 
 ```bash
 git clone https://github.com/koda-ai-studio/cloud-ai-security-skills.git
 cd cloud-ai-security-skills
-uv sync --frozen             # install uv first: https://docs.astral.sh/uv/
-uv run make demo             # ingest -> detect -> SARIF, then prints the findings
+uv sync --frozen
+uv run make demo
 ```
 
-**Expected result:** four input events produce one finding, `AWS IAM access key created`,
-with SARIF rule `T1098`. The report is written to
-`$TMPDIR/cloud-security-demo.sarif` (`/tmp` when `TMPDIR` is unset).
+```text
+1 finding(s) emitted
+  - T1098: AWS IAM access key created
+```
 
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/images/access-key-walkthrough-mobile.svg">
-  <img src="docs/images/access-key-walkthrough.svg" width="960" alt="Synthetic example: role session alice successfully calls CreateAccessKey for IAM user bob. A rule match does not establish malicious intent.">
-</picture>
+In this sample, the `alice` session of the `Admin` role created a key for IAM user `bob`.
+[Review the SARIF report](docs/WALKTHROUGH.md) and check whether the key creation was authorized.
 
-A legitimate key rotation also matches this rule; a finding alone does not
-establish compromise. The [walkthrough](docs/WALKTHROUGH.md) explains this
-annotated example, the pipeline and the investigation steps. Each stage reads
-stdin and writes stdout. See [installation](docs/INSTALL.md) for cloud SDK groups.
-
-Try [MCP prompt injection and cloud lateral-movement demos](docs/OFFLINE_DEMOS.md)
-with just Python—no credentials or cloud SDKs. Each produces local findings,
-SARIF, and a checked evidence receipt.
+[More offline demos](docs/OFFLINE_DEMOS.md) · [Install cloud SDKs](docs/INSTALL.md)
 
 ## Skills at a glance
 
