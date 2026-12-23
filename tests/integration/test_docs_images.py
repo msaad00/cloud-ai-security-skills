@@ -40,8 +40,6 @@ def test_readme_embedded_svgs_exist_and_parse():
     )
     assert {
         "docs/images/hero-banner.svg",
-        "docs/images/access-key-walkthrough.svg",
-        "docs/images/access-key-walkthrough-mobile.svg",
         "docs/images/runtime-architecture.svg",
         "docs/images/runtime-architecture-mobile.svg",
     } <= set(embedded)
@@ -49,3 +47,12 @@ def test_readme_embedded_svgs_exist_and_parse():
         path = ROOT / rel
         assert path.is_file(), f"README embeds missing image {rel}"
         ET.parse(path)
+
+
+def test_walkthrough_embeds_both_access_key_diagrams():
+    walkthrough = ROOT / "docs" / "WALKTHROUGH.md"
+    content = walkthrough.read_text(encoding="utf-8")
+    for suffix, attribute in (("", "src"), ("-mobile", "srcset")):
+        rel = f"images/access-key-walkthrough{suffix}.svg"
+        assert f'{attribute}="{rel}"' in content
+        ET.parse(walkthrough.parent / rel)
