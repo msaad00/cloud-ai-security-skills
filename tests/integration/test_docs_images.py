@@ -38,21 +38,23 @@ def test_readme_embedded_svgs_exist_and_parse():
     embedded = README_IMAGE_RE.findall(readme) + re.findall(
         r'(?:src|srcset)="(docs/images/[^" ]+\.svg)"', readme
     )
-    assert {
-        "docs/images/hero-banner.svg",
-        "docs/images/runtime-architecture.svg",
-        "docs/images/runtime-architecture-mobile.svg",
-    } <= set(embedded)
+    assert "docs/images/hero-banner.svg" in embedded
     for rel in embedded:
         path = ROOT / rel
         assert path.is_file(), f"README embeds missing image {rel}"
         ET.parse(path)
 
 
-def test_walkthrough_embeds_both_access_key_diagrams():
-    walkthrough = ROOT / "docs" / "WALKTHROUGH.md"
-    content = walkthrough.read_text(encoding="utf-8")
+@pytest.mark.parametrize(
+    ("guide", "diagram"),
+    [
+        ("WALKTHROUGH.md", "access-key-walkthrough"),
+        ("ARCHITECTURE.md", "runtime-architecture"),
+    ],
+)
+def test_guide_embeds_desktop_and_mobile_diagrams(guide: str, diagram: str) -> None:
+    content = (ROOT / "docs" / guide).read_text(encoding="utf-8")
     for suffix, attribute in (("", "src"), ("-mobile", "srcset")):
-        rel = f"images/access-key-walkthrough{suffix}.svg"
+        rel = f"images/{diagram}{suffix}.svg"
         assert f'{attribute}="{rel}"' in content
-        ET.parse(walkthrough.parent / rel)
+        ET.parse(ROOT / "docs" / rel)
