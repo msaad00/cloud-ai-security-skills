@@ -9,12 +9,10 @@
   <a href="docs/COVERAGE_SNAPSHOT.md"><img alt="Coverage gated" src="https://img.shields.io/badge/coverage-CI_gated-0f766e"></a>
 </p>
 
-<p align="center"><strong>Cloud and AI security, from investigation to response.</strong> 134 composable skills for ingestion, detection, posture checks, and controlled remediation. Run locally, in CI, or through MCP.</p>
+Normalize cloud and AI logs, detect suspicious activity, and plan a response.
+Run skills locally, in CI, or through MCP.
 
-[Quickstart](#quickstart) · [Skills](#skills-at-a-glance) · [Architecture](#architecture) · [Agent setup](#agent-and-mcp-integrations) · [Evidence and limits](#evidence-and-operating-limits)
-
-This README describes `main`. Tagged releases may lag these changes; check the
-[changelog and migration notes](CHANGELOG.md) before upgrading or replaying stored findings.
+[Quickstart](#quickstart) · [Skills](#skills-at-a-glance) · [Architecture](#architecture) · [Agent setup](#agent-and-mcp-integrations) · [Operating limits](#evidence-and-operating-limits)
 
 ## Quickstart
 
@@ -33,7 +31,7 @@ uv run make demo
   - T1098: AWS IAM access key created
 ```
 
-In this sample, the `alice` session of the `Admin` role created a key for IAM user `bob`.
+The `Admin/alice` role session created a key for IAM user `bob`.
 [Review the SARIF report](docs/WALKTHROUGH.md) and check whether the key creation was authorized.
 
 [More offline demos](docs/OFFLINE_DEMOS.md) · [Install cloud SDKs](docs/INSTALL.md)
@@ -59,78 +57,47 @@ In this sample, the `alice` session of the `Admin` role created a key for IAM us
 </tr>
 </table>
 
-Coverage by provider and framework: [`docs/COVERAGE_SNAPSHOT.md`](docs/COVERAGE_SNAPSHOT.md). Vendor ingest matrix: [`docs/INGEST_COVERAGE.md`](docs/INGEST_COVERAGE.md).
+[Browse all 134 composable skills](docs/SKILL_INDEX.md) · [Supported log sources](docs/INGEST_COVERAGE.md) · [Provider coverage](docs/COVERAGE_SNAPSHOT.md) · [Framework mappings](docs/FRAMEWORK_COVERAGE.md)
 
 ## Architecture
 
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/images/runtime-architecture-mobile.svg">
-  <img src="docs/images/runtime-architecture.svg" width="960" alt="Choose CLI, MCP, webhook or library execution with distinct controls and operator responsibilities.">
-</picture>
+Pipe OCSF events and findings between skills using stdin and stdout.
+[Execution controls](docs/ARCHITECTURE.md#runtime-boundaries) depend on how you run them.
 
-The skill contract is shared; runtime protections are surface-specific. MCP
-rejects write-capable `--apply` calls at its boundary, even with approval metadata.
-The Python library also keeps writes in safe mode. The webhook accepts only
-allowlisted atomic ingesters and can forward results to configured sinks.
-Approved remediation uses the skill's documented CLI or provider workflow.
-See the [runtime boundary table](docs/ARCHITECTURE.md#runtime-boundaries).
-
-`persistent` means a skill can run inside a long-lived workflow. It does not
-install a scheduler: the repo ships reference runners, and operators configure
-queues, credentials, storage, monitoring, and re-verification.
-
-For design tradeoffs, scale, cost and reproducible checks, start with the
-[engineering review](docs/ENGINEERING_REVIEW.md). The
-[architecture guide](docs/ARCHITECTURE.md) explains deployment boundaries.
-
-## Evidence and operating limits
-
-- **Mapping integrity:** [pinned ATT&CK and ATLAS catalogs](skills/detection-engineering/frameworks/README.md) check IDs, names, tactic relationships and retirement. OCSF fixtures are replayed through the wire-contract validator.
-- **Detection evidence:** framework tags identify rule mappings, not full ATT&CK
-  or ATLAS coverage. The [quality gate](skills/detection-engineering/golden/README.md)
-  uses synthetic positives and negatives; it does not establish production precision.
-- **Delivery:** cloud runners checkpoint only after broker acknowledgement.
-  Retries and concurrent deliveries can produce duplicates; consumers must deduplicate
-  by finding UID. Configure retention, retries and DLQs using the
-  [runner contracts](runners/README.md).
-- **Bounded execution:** MCP and webhook admission limits cap concurrent work and request bursts. Warm workers enforce deadlines, isolate per-call identity context, and restart when credentials or runtime configuration change. Limits apply per process; see [performance controls](docs/PERFORMANCE.md).
-- **Capacity:** [runtime profiles](docs/RUNTIME_PROFILES.md) distinguish local tests
-  from provider evidence. Validate throughput and failure recovery in your deployment.
+- **MCP and the Python client (`SkillsClient`)** reject `--apply` for write-capable skills, even with approval metadata.
+- **Webhooks** run only allowlisted atomic ingesters and can forward results to configured sinks.
+- **Remediation** starts with a dry run. Apply approved changes through the skill’s documented CLI or provider workflow.
+- **Persistent workflows** require an operator-managed runner. You configure queues, credentials, storage and monitoring.
 
 ## Agent and MCP integrations
 
-[Try three local OpenClaw, Claude Code and Codex workflows](integrations/openclaw/README.md)
-or [review MCP alerts alongside Agent-BOM and GRC Lake evidence](docs/KODA_WALKTHROUGH.md).
-See the [v0.18 migration notes](CHANGELOG.md) for the updated vendor identifier.
-
-Use the [agent quickstart](docs/AGENT_QUICKSTART.md) to connect Claude, Codex,
-Cursor or another MCP client to the local server. Optional
-[native skill adapters](docs/NATIVE_SKILLS.md) provide discovery instructions
-backed by the same MCP tools.
-
-For application integration, use the [Python client](skills/_shared/library.py)
-or [agent examples](examples/agents/). For event-driven execution, start with
-[reference runners](runners/) and their deployment requirements.
+- [Connect an MCP client](docs/AGENT_QUICKSTART.md) or [enable native skill discovery](docs/NATIVE_SKILLS.md).
+- [Try three local workflows](integrations/openclaw/README.md) in OpenClaw, Claude Code or Codex.
+- [Investigate MCP alerts](docs/KODA_WALKTHROUGH.md) alongside [Agent-BOM](https://github.com/koda-ai-studio/agent-bom) and GRC Lake evidence.
+- [Explore MCP agent examples](examples/agents/) or use the [Python client](skills/_shared/library.py) directly.
 
 ## Use it on your data
 
-The [adoption pilot](docs/ADOPTION_PILOT.md) walks through choosing a source,
-checking findings against analyst expectations, and testing failure recovery.
-[ClickHouse](docs/CLICKHOUSE_DATA_LAKE.md) and
-[Snowflake](docs/SNOWFLAKE_DATA_LAKE.md) guides cover storing and replaying
-results in an operator-owned warehouse. Persistence is explicitly configured;
-a detector invocation does not store its output automatically.
+Start with [one log source](docs/ADOPTION_PILOT.md). Review the findings with an analyst
+and test how the pipeline recovers from failures. To store and replay findings,
+configure [ClickHouse](docs/CLICKHOUSE_DATA_LAKE.md) or [Snowflake](docs/SNOWFLAKE_DATA_LAKE.md).
+Detectors do not save results automatically.
+
+## Evidence and operating limits
+
+- **Detection quality.** [Pinned ATT&CK and ATLAS catalogs](skills/detection-engineering/frameworks/README.md)
+  validate rule mappings. [Synthetic tests](skills/detection-engineering/golden/README.md)
+  check expected matches and misses. Measure precision on your own data.
+- **Delivery.** [Cloud runners](runners/README.md) checkpoint after broker acknowledgement.
+  Retries and concurrent deliveries can produce duplicates. Deduplicate by finding UID.
+- **Capacity.** MCP and webhook [request limits](docs/PERFORMANCE.md) apply per process.
+  Check which [runtime measurements](docs/RUNTIME_PROFILES.md) used live providers
+  before estimating throughput.
 
 ## Explore further
 
-- [Skill catalog](docs/SKILL_INDEX.md) — choose a tool and read its contract.
-- [Framework coverage](docs/FRAMEWORK_COVERAGE.md) — inspect ATT&CK, ATLAS and benchmark mappings.
-- [SOC workflows](docs/HARNESS.md) — compose investigation and approved response.
-- [Security policy](SECURITY.md) and [controls](SECURITY_BAR.md) — understand safeguards and reporting.
-- [Documentation index](docs/README.md) — find installation, testing, supply-chain and operating guides.
+This README tracks `main`. Check the [migration notes](CHANGELOG.md) before upgrading or replaying stored findings.
 
-## Roadmap · contributing
+[Documentation](docs/README.md) · [SOC workflows](docs/HARNESS.md) · [Engineering review](docs/ENGINEERING_REVIEW.md) · [Security policy](SECURITY.md) · [Security controls](SECURITY_BAR.md)
 
 [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE)
-
-Companion scanner: [agent-bom](https://github.com/koda-ai-studio/agent-bom).
